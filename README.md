@@ -1,5 +1,7 @@
 # Gretzky (`@Zefa77`) — `ZEFA-01` Disassembling Workstation Portfolio
 
+**[Live Portfolio](https://zefa77.github.io/portfolio/)** · **[GitHub Profile](https://github.com/Zefa77)**
+
 Interactive scroll-driven 3D hardware portfolio built with **React 19**, **TypeScript**, **Vite**, and **Three.js (WebGL2 PBR)** in an **Atelier Cobalt** colorway with flowing gradient titles, interactive per-project mini-widgets, a night-mode live terminal, an overhead 3D knolling bench, and full **"How it works"** architectural breakdowns for all 8 builds.
 
 ## Hardware Modules Inside `ZEFA-01`
