@@ -65,36 +65,36 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
-/** Assembled CAD coordinates (1 unit = 10cm, desk floor y = 0) */
+/** Assembled CAD coordinates (1 unit = 10cm, desk floor y = 0, zero collisions) */
 export const ASSEMBLED_POSES: Record<PartName, PartPose> = {
-  display_module: { pos: [0.0, 2.18, -0.23], rot: [-0.05, 0, 0] },
+  display_module: { pos: [0.0, 2.179, -0.218], rot: [-0.05, 0, 0] },
   monitor_front_bezel: { pos: [0.0, 2.18, -0.19], rot: [-0.05, 0, 0] },
-  monitor_back_shell: { pos: [0.0, 2.18, -0.34], rot: [-0.05, 0, 0] },
+  monitor_back_shell: { pos: [0.0, 2.173, -0.336], rot: [-0.05, 0, 0] },
   chassis_tub: { pos: [0.0, 0.0, -0.25], rot: [0, 0, 0] },
-  glass_panel: { pos: [0.0, 0.785, -0.25], rot: [0, 0, 0] },
+  glass_panel: { pos: [0.0, 0.791, -0.25], rot: [0, 0, 0] },
   motherboard_module: { pos: [-0.34, 0.175, -0.28], rot: [0, 0, 0] },
   gpu_module: { pos: [-0.34, 0.56, -0.2], rot: [0, 0, 0] },
-  rf_module: { pos: [0.82, 0.23, -0.34], rot: [0, 0, 0] },
-  rf_antenna: { pos: [1.02, 0.78, -0.78], rot: [0, 0, -0.06] },
-  psu_block: { pos: [0.84, 0.36, 0.25], rot: [0, 0, 0] },
-  nvme_blade: { pos: [-0.96, 0.58, -0.82], rot: [0, 0, 0] },
-  keyboard_module: { pos: [0.0, 0.0, 1.12], rot: [0.105, 0, 0] },
+  rf_module: { pos: [0.83, 0.175, -0.43], rot: [0, 0, 0] },
+  rf_antenna: { pos: [1.06, 0.54, -1.11], rot: [0, 0, -0.05] },
+  psu_block: { pos: [0.84, 0.34, 0.23], rot: [0, 0, 0] },
+  nvme_blade: { pos: [-0.96, 0.46, -0.84], rot: [0, 0, 0] },
+  keyboard_module: { pos: [0.0, 0.049, 1.12], rot: [0.095, 0, 0] },
 };
 
-/** Full Exploded View coordinates (t = 0.16..0.24) — balanced 4-quadrant pinned showcase */
+/** Full Exploded View coordinates (t = 0.16..0.24) — wide 4-quadrant showcase with level-horizon PCBs */
 export const EXPLODED_POSES: Record<PartName, PartPose> = {
-  display_module: { pos: [-1.58, 2.26, 0.48], rot: [0.02, 0.28, 0] },
-  motherboard_module: { pos: [1.52, 2.3, 0.22], rot: [1.44, -0.26, 0.05] },
-  gpu_module: { pos: [0.02, 3.22, -0.08], rot: [1.14, -0.14, 0.03] },
-  rf_module: { pos: [1.58, 1.14, 0.88], rot: [1.34, -0.22, 0.0] },
-  keyboard_module: { pos: [-1.62, 0.62, 1.05], rot: [0.36, 0.24, -0.04] },
-  monitor_front_bezel: { pos: [-3.12, 2.22, 0.62], rot: [0.0, 0.4, 0] },
-  monitor_back_shell: { pos: [3.1, 2.38, -0.88], rot: [0.0, -0.22, 0] },
-  chassis_tub: { pos: [0.16, 0.26, -0.62], rot: [0.0, -0.16, 0] },
-  glass_panel: { pos: [0.12, 1.32, -0.58], rot: [0.14, -0.16, -0.03] },
-  psu_block: { pos: [-0.36, 1.48, 0.28], rot: [0.08, 0.22, 0] },
-  nvme_blade: { pos: [0.88, 3.45, -0.42], rot: [0.0, -0.14, 0] },
-  rf_antenna: { pos: [2.52, 3.25, -0.25], rot: [0.0, 0.0, -0.12] },
+  display_module: { pos: [-1.75, 2.38, 0.45], rot: [0.02, 0.24, 0] },
+  motherboard_module: { pos: [1.72, 2.42, 0.22], rot: [1.424, -0.036, 0.237] },
+  gpu_module: { pos: [0.0, 3.24, -0.14], rot: [1.14, -0.04, 0.12] },
+  rf_module: { pos: [1.78, 1.06, 0.85], rot: [1.345, -0.05, 0.214] },
+  keyboard_module: { pos: [-1.75, 0.64, 1.02], rot: [0.34, 0.22, -0.03] },
+  monitor_front_bezel: { pos: [-3.05, 2.28, 0.52], rot: [0.0, 0.36, 0] },
+  monitor_back_shell: { pos: [3.02, 2.36, -0.82], rot: [0.0, -0.24, 0] },
+  chassis_tub: { pos: [0.08, 0.22, -0.68], rot: [0.0, -0.14, 0] },
+  glass_panel: { pos: [0.1, 1.32, -0.58], rot: [0.14, -0.14, -0.02] },
+  psu_block: { pos: [-0.34, 1.48, 0.28], rot: [0.08, 0.2, 0] },
+  nvme_blade: { pos: [0.92, 3.45, -0.42], rot: [0.0, -0.14, 0] },
+  rf_antenna: { pos: [2.56, 3.25, -0.25], rot: [0.0, 0.0, -0.12] },
 };
 
 interface CloseupSpec {
@@ -109,7 +109,7 @@ interface CloseupSpec {
   mobileLook: [number, number, number];
 }
 
-/** 4 generous close-up plateaus covering 0.24..0.84 (0.15 each) for Zefa77's 4 real projects */
+/** 4 generous close-up plateaus covering 0.24..0.84 (0.15 each) — right-half desktop (X 53..95%), top-third mobile (Y 9..38%) */
 const CLOSEUPS: CloseupSpec[] = [
   {
     beat: 'foxback',
@@ -117,47 +117,47 @@ const CLOSEUPS: CloseupSpec[] = [
     start: 0.24,
     end: 0.39,
     inspectRot: [0.02, -0.14, 0.0],
-    desktopCam: [-2.72, 2.3, 7.25],
-    desktopLook: [-2.62, 2.26, 0.48],
-    // Mobile part center: (-1.58 * 0.56, 2.26 * 1.05, 0.48) = (-0.885, 2.373, 0.48)
-    mobileCam: [-0.885, 0.62, 12.48],
-    mobileLook: [-0.885, 0.62, 0.48],
+    desktopCam: [-3.82, 2.4, 10.65],
+    desktopLook: [-3.82, 2.38, 0.45],
+    // Mobile part center: (-1.75 * 0.60, 2.38 * 1.08, 0.45) = (-1.05, 2.57, 0.45)
+    mobileCam: [-1.05, 0.6, 12.6],
+    mobileLook: [-1.05, 0.6, 0.45],
   },
   {
     beat: 'lynxpace',
     slot: 'motherboard_module',
     start: 0.39,
     end: 0.54,
-    inspectRot: [1.52, -0.14, 0.03],
-    desktopCam: [0.52, 2.34, 4.18],
-    desktopLook: [0.6, 2.3, 0.22],
-    // Mobile part center: (1.52 * 0.56, 2.30 * 1.05, 0.22) = (0.851, 2.415, 0.22)
-    mobileCam: [0.851, 1.28, 7.62],
-    mobileLook: [0.851, 1.28, 0.22],
+    inspectRot: [1.461, -0.018, 0.159],
+    desktopCam: [0.48, 2.46, 6.22],
+    desktopLook: [0.48, 2.42, 0.22],
+    // Mobile part center: (1.72 * 0.60, 2.42 * 1.08, 0.22) = (1.032, 2.614, 0.22)
+    mobileCam: [1.032, 1.38, 7.65],
+    mobileLook: [1.032, 1.38, 0.22],
   },
   {
     beat: 'ghostcheck',
     slot: 'rf_module',
     start: 0.54,
     end: 0.69,
-    inspectRot: [1.48, -0.15, 0.0],
-    desktopCam: [0.8, 1.24, 3.55],
-    desktopLook: [0.87, 1.14, 0.88],
-    // Mobile part center: (1.58 * 0.56, 1.14 * 1.05, 0.88) = (0.885, 1.197, 0.88)
-    mobileCam: [0.885, 0.37, 6.28],
-    mobileLook: [0.885, 0.37, 0.88],
+    inspectRot: [1.442, -0.021, 0.159],
+    desktopCam: [1.0, 1.12, 4.38],
+    desktopLook: [1.0, 1.06, 0.85],
+    // Mobile part center: (1.78 * 0.60, 1.06 * 1.08, 0.85) = (1.068, 1.145, 0.85)
+    mobileCam: [1.068, 0.24, 6.25],
+    mobileLook: [1.068, 0.24, 0.85],
   },
   {
     beat: 'vocab-ai',
     slot: 'keyboard_module',
     start: 0.69,
     end: 0.84,
-    inspectRot: [0.56, -0.14, -0.02],
-    desktopCam: [-2.68, 2.18, 6.65],
-    desktopLook: [-2.56, 0.62, 1.05],
-    // Mobile part center: (-1.62 * 0.56, 0.62 * 1.05, 1.05) = (-0.907, 0.651, 1.05)
-    mobileCam: [-0.907, 0.85, 11.65],
-    mobileLook: [-0.907, -0.95, 1.05],
+    inspectRot: [0.54, -0.14, -0.02],
+    desktopCam: [-3.76, 2.48, 10.45],
+    desktopLook: [-3.76, 0.64, 1.02],
+    // Mobile part center: (-1.75 * 0.60, 0.64 * 1.08, 1.02) = (-1.05, 0.691, 1.02)
+    mobileCam: [-1.05, 0.72, 12.5],
+    mobileLook: [-1.05, -0.96, 1.02],
   },
 ];
 
@@ -174,42 +174,42 @@ const CAM_WAYPOINTS: CamWaypoint[] = [
   {
     t: 0.0,
     fov: 34,
-    dPos: [-1.92, 2.28, 9.05],
+    dPos: [-2.05, 2.34, 9.65],
     dLook: [-1.72, 1.48, 0.0],
-    mPos: [0.22, 2.45, 11.2],
-    mLook: [0.0, 1.02, 0.0],
+    mPos: [0.24, 2.52, 12.25],
+    mLook: [0.0, 1.06, 0.0],
   },
   {
     t: 0.08,
     fov: 34,
-    dPos: [-1.88, 2.42, 8.45],
-    dLook: [-0.95, 1.5, 0.0],
-    mPos: [-0.75, 2.52, 11.2],
-    mLook: [0.0, 1.25, 0.0],
+    dPos: [-1.96, 2.44, 8.95],
+    dLook: [-0.95, 1.52, 0.0],
+    mPos: [-0.72, 2.56, 12.2],
+    mLook: [0.0, 1.28, 0.0],
   },
   {
     t: 0.125,
     fov: 34,
-    dPos: [-2.05, 2.55, 8.55],
-    dLook: [0.0, 1.65, 0.0],
-    mPos: [-1.45, 2.6, 11.8],
-    mLook: [0.0, 1.5, 0.0],
+    dPos: [-2.05, 2.54, 9.15],
+    dLook: [0.0, 1.66, 0.0],
+    mPos: [-1.35, 2.6, 13.0],
+    mLook: [0.0, 1.52, 0.0],
   },
   {
     t: 0.175,
     fov: 34,
-    dPos: [0.1, 2.28, 10.6],
-    dLook: [0.02, 1.84, 0.0],
-    mPos: [0.08, 2.32, 14.6],
-    mLook: [0.0, 1.86, 0.0],
+    dPos: [0.12, 2.25, 11.45],
+    dLook: [0.02, 1.82, 0.0],
+    mPos: [0.08, 2.28, 18.6],
+    mLook: [0.0, 1.82, 0.0],
   },
   {
     t: 0.23,
     fov: 34,
-    dPos: [-0.15, 2.34, 10.7],
-    dLook: [0.0, 1.84, 0.0],
-    mPos: [-0.08, 2.32, 14.6],
-    mLook: [0.0, 1.86, 0.0],
+    dPos: [-0.12, 2.28, 11.5],
+    dLook: [0.0, 1.82, 0.0],
+    mPos: [-0.08, 2.28, 18.6],
+    mLook: [0.0, 1.82, 0.0],
   },
   // 4 Close-up plateaus (0.24-0.39, 0.39-0.54, 0.54-0.69, 0.69-0.84)
   {
@@ -280,18 +280,18 @@ const CAM_WAYPOINTS: CamWaypoint[] = [
   {
     t: 0.895,
     fov: 34,
-    dPos: [0.42, 2.24, 7.6],
-    dLook: [0.35, 1.58, 0.0],
-    mPos: [0.0, 2.28, 9.2],
-    mLook: [0.0, 1.12, 0.0],
+    dPos: [0.82, 2.28, 9.15],
+    dLook: [0.72, 1.56, 0.0],
+    mPos: [0.0, 2.18, 12.8],
+    mLook: [0.0, 0.55, 0.0],
   },
   {
     t: 1.0,
     fov: 33,
-    dPos: [0.76, 2.12, 6.75],
-    dLook: [0.68, 1.56, 0.0],
-    mPos: [0.0, 2.14, 8.65],
-    mLook: [0.0, 1.02, 0.0],
+    dPos: [1.18, 2.22, 8.65],
+    dLook: [1.08, 1.56, 0.0],
+    mPos: [0.0, 2.05, 12.65],
+    mLook: [0.0, 0.32, 0.0],
   },
 ];
 
@@ -390,14 +390,19 @@ export function evaluateTimeline(
     }
   }
 
-  // Evaluate part transforms
-  const mobileXScale = isMobile ? 0.56 : 1.0;
-  const mobileYScale = isMobile ? 1.05 : 1.0;
+  // Evaluate part transforms (tighter mobile X on outer shell halves prevents 390px edge clipping)
+  const mobileYScale = isMobile ? 1.08 : 1.0;
 
   PART_NAMES.forEach((name, idx) => {
     const a = ASSEMBLED_POSES[name];
     const e = EXPLODED_POSES[name];
     const target = out.partPoses[name];
+
+    const mobileXScale = isMobile
+      ? name === 'monitor_front_bezel' || name === 'monitor_back_shell'
+        ? 0.48
+        : 0.6
+      : 1.0;
 
     const ex = e.pos[0] * mobileXScale;
     const ey = e.pos[1] * mobileYScale;
@@ -419,14 +424,19 @@ export function evaluateTimeline(
     let ry = lerp(a.rot[1], e.rot[1], explodeFactor);
     let rz = lerp(a.rot[2], e.rot[2], explodeFactor);
 
-    // Automatic slow inspection sway during close-ups so hardware gleams alive
+    // Automatic slow inspection sway during close-ups (world-Y yaw on pitched PCBs via rz, zero roll wobble)
     if (activeCloseup && name === activeCloseup.slot && focusWeight > 0) {
       rx = lerp(rx, activeCloseup.inspectRot[0], focusWeight);
       ry = lerp(ry, activeCloseup.inspectRot[1], focusWeight);
       rz = lerp(rz, activeCloseup.inspectRot[2], focusWeight);
       if (!reducedMotion) {
-        ry += Math.sin(elapsedSec * 0.85) * 0.058 * focusWeight;
-        rx += Math.cos(elapsedSec * 0.58) * 0.018 * focusWeight;
+        if (Math.abs(rx) > 1.0) {
+          rz -= Math.sin(elapsedSec * 0.85) * 0.058 * focusWeight;
+          rx += Math.cos(elapsedSec * 0.58) * 0.016 * focusWeight;
+        } else {
+          ry += Math.sin(elapsedSec * 0.85) * 0.058 * focusWeight;
+          rx += Math.cos(elapsedSec * 0.58) * 0.018 * focusWeight;
+        }
       }
     }
 
@@ -442,8 +452,8 @@ export function evaluateTimeline(
       _delta.subVectors(p, _activePos);
       if (_delta.lengthSq() < 0.001) _delta.set(1, 0.5, -1);
       _delta.normalize();
-      p.addScaledVector(_delta, 10.5 * focusWeight);
-      p.z -= 6.5 * focusWeight;
+      p.addScaledVector(_delta, 20.0 * focusWeight);
+      p.z -= 5.0 * focusWeight;
     });
   }
 

@@ -22,7 +22,8 @@ function useSceneAutoPlay(
   containerRef: RefObject<HTMLDivElement | null>,
   manualPauseUntil: number,
   hoveredOrFocused: boolean,
-): { isPlaying: boolean; reducedMotion: boolean } {
+  forcePlay = false,
+): { isPlaying: boolean; isPausedByUser: boolean; reducedMotion: boolean } {
   const reducedMotion = usePrefersReducedMotion();
   const [sceneVisible, setSceneVisible] = useState(true);
   const [docVisible, setDocVisible] = useState(() =>
@@ -67,10 +68,11 @@ function useSceneAutoPlay(
   }, [manualPauseUntil]);
 
   const inManualPause = manualPauseUntil > nowTick;
+  const isPausedByUser = !forcePlay && (hoveredOrFocused || inManualPause);
   const isPlaying =
-    !reducedMotion && sceneVisible && docVisible && !hoveredOrFocused && !inManualPause;
+    !reducedMotion && sceneVisible && docVisible && (forcePlay || !isPausedByUser);
 
-  return { isPlaying, reducedMotion };
+  return { isPlaying, isPausedByUser, reducedMotion };
 }
 
 /* ─── 1. FOXBACK: Auto-Playing Meltdown Detector & Secret Scrubber ─── */
@@ -79,7 +81,7 @@ const FOXBACK_ORDER = ['retry', 'thinking', 'risky'] as const;
 const FOXBACK_SCENARIOS = {
   retry: {
     label: 'Retry Loop',
-    sig: 'ERR_MODULE_NOT_FOUND :: src/auth.ts',
+    sig: 'ERR_MODULE_NOT_FOUND · src/auth.ts',
     steps: [
       'step 14: vitest run -> FAIL (sig #8a2c)',
       'step 15: edit src/auth.ts -> vitest FAIL (sig #8a2c)',
@@ -101,7 +103,7 @@ const FOXBACK_SCENARIOS = {
   },
   risky: {
     label: 'Risky Shortcut',
-    sig: 'git reset --hard + test skip detected',
+    sig: 'git reset --hard + test skip',
     steps: [
       'step 21: agent proposes --no-verify commit',
       'step 22: mass deletion flagged (14 files)',
@@ -123,17 +125,20 @@ export function FoxbackWidget() {
   const [rescued, setRescued] = useState(() => reducedInit);
   const [hovered, setHovered] = useState(false);
   const [manualPauseUntil, setManualPauseUntil] = useState(0);
+  const [replaying, setReplaying] = useState(false);
 
-  const { isPlaying, reducedMotion } = useSceneAutoPlay(
+  const { isPlaying, isPausedByUser, reducedMotion } = useSceneAutoPlay(
     rootRef,
     manualPauseUntil,
     hovered,
+    replaying,
   );
 
   useEffect(() => {
     if (reducedMotion) {
       setStepCount(3);
       setRescued(true);
+      setReplaying(false);
     }
   }, [reducedMotion]);
 
@@ -142,9 +147,13 @@ export function FoxbackWidget() {
 
     const delay =
       !rescued && stepCount < 3
-        ? 1150
+        ? replaying
+          ? 700
+          : 1150
         : !rescued && stepCount >= 3
-          ? 1250
+          ? replaying
+            ? 800
+            : 1250
           : 2800;
 
     const id = window.setTimeout(() => {
@@ -152,6 +161,9 @@ export function FoxbackWidget() {
         setStepCount((s) => s + 1);
       } else if (!rescued) {
         setRescued(true);
+        if (replaying) {
+          setReplaying(false);
+        }
       } else {
         const nextIdx = (FOXBACK_ORDER.indexOf(scenario) + 1) % FOXBACK_ORDER.length;
         setScenario(FOXBACK_ORDER[nextIdx]!);
@@ -161,9 +173,12 @@ export function FoxbackWidget() {
     }, delay);
 
     return () => window.clearTimeout(id);
-  }, [isPlaying, scenario, stepCount, rescued]);
+  }, [isPlaying, scenario, stepCount, rescued, replaying]);
 
-  const pauseBriefly = () => setManualPauseUntil(Date.now() + 6500);
+  const pauseBriefly = () => {
+    setReplaying(false);
+    setManualPauseUntil(Date.now() + 6500);
+  };
 
   const cur = FOXBACK_SCENARIOS[scenario];
   const severity = stepCount >= 3 ? 'danger' : stepCount === 2 ? 'warn' : 'ok';
@@ -201,7 +216,17 @@ export function FoxbackWidget() {
           />
           {statusLabel}
         </span>
-        <span className="mini-console__meta">{cur.sig}</span>
+        <div className="mini-console__right-meta">
+          <span className="mini-console__meta">{cur.sig}</span>
+          {!reducedMotion && (
+            <span
+              className="mini-console__state"
+              data-paused={isPausedByUser ? 'true' : 'false'}
+            >
+              {isPausedByUser ? 'PAUSED' : 'LIVE'}
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="mini-console__tabs">
@@ -234,20 +259,21 @@ export function FoxbackWidget() {
           </div>
         ))}
         {rescued && (
-          <div className="mini-console__accent" style={{ marginTop: 6 }}>
+          <div className="mini-console__accent" style={{ marginTop: 8 }}>
             [r] {cur.rescue}
           </div>
         )}
       </div>
 
-      <div className="mini-console__tabs" style={{ marginBottom: 0 }}>
+      <div className="mini-console__actions">
         <button
           type="button"
           className="mini-btn"
           onClick={() => {
-            pauseBriefly();
+            setManualPauseUntil(0);
             setStepCount(1);
             setRescued(false);
+            setReplaying(true);
           }}
         >
           Replay Stream
@@ -300,7 +326,11 @@ export function LynxpaceWidget() {
   const [hovered, setHovered] = useState(false);
   const [manualPauseUntil, setManualPauseUntil] = useState(0);
 
-  const { isPlaying } = useSceneAutoPlay(rootRef, manualPauseUntil, hovered);
+  const { isPlaying, isPausedByUser, reducedMotion } = useSceneAutoPlay(
+    rootRef,
+    manualPauseUntil,
+    hovered,
+  );
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -313,7 +343,6 @@ export function LynxpaceWidget() {
           return INITIAL_LYNX_STATE;
         }
 
-        // Tick 5: automatic +24s scope spike when agent opens extra files/tests
         if (nextTick === 5) {
           return {
             tick: nextTick,
@@ -325,7 +354,6 @@ export function LynxpaceWidget() {
           };
         }
 
-        // Tick 9: automatic recovery after spike settles
         if (nextTick === 9) {
           return {
             tick: nextTick,
@@ -391,13 +419,23 @@ export function LynxpaceWidget() {
           />
           ETA {etaSec}s [{p20}s–{p80}s]
         </span>
-        <span className={state.spikeSec > 0 ? 'mini-console__danger' : 'mini-console__accent'}>
-          ~${estCost} · {state.deltaLabel}
-        </span>
+        <div className="mini-console__right-meta">
+          <span className={state.spikeSec > 0 ? 'mini-console__danger' : 'mini-console__accent'}>
+            ~${estCost} · {state.deltaLabel}
+          </span>
+          {!reducedMotion && (
+            <span
+              className="mini-console__state"
+              data-paused={isPausedByUser ? 'true' : 'false'}
+            >
+              {isPausedByUser ? 'PAUSED' : 'LIVE'}
+            </span>
+          )}
+        </div>
       </div>
 
       <label className="mini-slider-row">
-        <span>Rem tokens</span>
+        <span>Tokens</span>
         <input
           type="range"
           min={600}
@@ -414,7 +452,7 @@ export function LynxpaceWidget() {
       </label>
 
       <label className="mini-slider-row">
-        <span>Live tok/s</span>
+        <span>Speed</span>
         <input
           type="range"
           min={20}
@@ -431,7 +469,7 @@ export function LynxpaceWidget() {
       </label>
 
       <label className="mini-slider-row">
-        <span>Tool steps</span>
+        <span>Steps</span>
         <input
           type="range"
           min={1}
@@ -454,7 +492,26 @@ export function LynxpaceWidget() {
         <span className="mini-bar__seg--4" style={{ width: '16%' }} />
       </div>
 
-      <div className="mini-console__tabs" style={{ marginBottom: 0 }}>
+      <div className="mini-bar-legend" aria-label="Phase breakdown">
+        <span>
+          <i className="mini-bar-legend__dot mini-bar__seg--1" />
+          Think
+        </span>
+        <span>
+          <i className="mini-bar-legend__dot mini-bar__seg--2" />
+          Read
+        </span>
+        <span>
+          <i className="mini-bar-legend__dot mini-bar__seg--3" />
+          Code
+        </span>
+        <span>
+          <i className="mini-bar-legend__dot mini-bar__seg--4" />
+          Shell
+        </span>
+      </div>
+
+      <div className="mini-console__actions">
         <button
           type="button"
           className={`mini-btn ${state.spikeSec > 0 ? 'mini-btn--active' : ''}`}
@@ -503,10 +560,14 @@ export function GhostcheckWidget() {
   const [hovered, setHovered] = useState(false);
   const [manualPauseUntil, setManualPauseUntil] = useState(0);
 
-  const { isPlaying, reducedMotion } = useSceneAutoPlay(
+  const scanning = progress < TOTAL_CELLS;
+
+  // Sweep always completes even while hovered; hover only pauses switching to next profile
+  const { isPlaying, isPausedByUser, reducedMotion } = useSceneAutoPlay(
     rootRef,
     manualPauseUntil,
     hovered,
+    scanning,
   );
 
   useEffect(() => {
@@ -521,26 +582,25 @@ export function GhostcheckWidget() {
     if (progress < TOTAL_CELLS) {
       const id = window.setTimeout(() => {
         setProgress((p) => Math.min(TOTAL_CELLS, p + 2));
-      }, 115);
+      }, 95);
       return () => window.clearTimeout(id);
     }
 
     const holdId = window.setTimeout(() => {
       setProfileIdx((idx) => (idx + 1) % GHOST_PROFILES.length);
-      setProgress(0);
+      setProgress(1);
     }, 2600);
     return () => window.clearTimeout(holdId);
   }, [isPlaying, progress, profileIdx]);
 
   const profile = GHOST_PROFILES[profileIdx]!;
-  const scanning = progress < TOTAL_CELLS;
   const scannedSites = Math.round((progress / TOTAL_CELLS) * 550);
   const confirmed = Array.from(profile.hits).filter((i) => i < progress).length;
 
   const startManualScan = (idx: number) => {
-    setManualPauseUntil(Date.now() + 2500);
+    setManualPauseUntil(0);
     setProfileIdx(idx);
-    setProgress(0);
+    setProgress(1);
   };
 
   return (
@@ -560,9 +620,19 @@ export function GhostcheckWidget() {
           <span className={`mini-console__dot ${scanning ? 'mini-console__dot--warn' : ''}`} />
           127.0.0.1:4177 · 0 DB rows
         </span>
-        <span className="mini-console__accent">
-          {scannedSites}/550 · {confirmed} hits
-        </span>
+        <div className="mini-console__right-meta">
+          <span className="mini-console__accent">
+            {scannedSites}/550 · {confirmed} hits
+          </span>
+          {!reducedMotion && (
+            <span
+              className="mini-console__state"
+              data-paused={isPausedByUser ? 'true' : 'false'}
+            >
+              {isPausedByUser ? 'PAUSED' : 'LIVE'}
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="mini-dot-grid" aria-hidden="true">
@@ -584,7 +654,7 @@ export function GhostcheckWidget() {
         <span className="mini-console__accent">{profile.verified}</span>
       </div>
 
-      <div className="mini-console__tabs" style={{ marginBottom: 0 }}>
+      <div className="mini-console__actions">
         {GHOST_PROFILES.map((p, idx) => (
           <button
             key={p.id}
@@ -638,17 +708,26 @@ type VocabModeKey = (typeof VOCAB_ORDER)[number];
 
 export function VocabWidget() {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const manualMaskTimerRef = useRef<number | null>(null);
 
   const [mode, setMode] = useState<VocabModeKey>('Technical');
   const [phase, setPhase] = useState<'mask' | 'restored'>('restored');
   const [hovered, setHovered] = useState(false);
   const [manualPauseUntil, setManualPauseUntil] = useState(0);
 
-  const { isPlaying, reducedMotion } = useSceneAutoPlay(
+  const { isPlaying, isPausedByUser, reducedMotion } = useSceneAutoPlay(
     rootRef,
     manualPauseUntil,
     hovered,
   );
+
+  useEffect(() => {
+    return () => {
+      if (manualMaskTimerRef.current !== null) {
+        window.clearTimeout(manualMaskTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -659,7 +738,7 @@ export function VocabWidget() {
   useEffect(() => {
     if (!isPlaying) return;
 
-    const delay = phase === 'mask' ? 950 : 2700;
+    const delay = phase === 'mask' ? 900 : 2700;
     const id = window.setTimeout(() => {
       if (phase === 'mask') {
         setPhase('restored');
@@ -672,6 +751,24 @@ export function VocabWidget() {
 
     return () => window.clearTimeout(id);
   }, [isPlaying, mode, phase]);
+
+  const handleModeClick = (m: VocabModeKey) => {
+    if (manualMaskTimerRef.current !== null) {
+      window.clearTimeout(manualMaskTimerRef.current);
+      manualMaskTimerRef.current = null;
+    }
+    setManualPauseUntil(Date.now() + 6500);
+    setMode(m);
+    if (reducedMotion) {
+      setPhase('restored');
+      return;
+    }
+    setPhase('mask');
+    manualMaskTimerRef.current = window.setTimeout(() => {
+      setPhase('restored');
+      manualMaskTimerRef.current = null;
+    }, 550);
+  };
 
   const cur = VOCAB_MODES[mode];
   const modeIndex = VOCAB_ORDER.indexOf(mode);
@@ -698,9 +795,19 @@ export function VocabWidget() {
           />
           Qwen3.5-0.8B LoRA · 509.9 MiB
         </span>
-        <span className="mini-console__accent">
-          {phase === 'mask' ? 'Locking __KEEP_N__...' : '100% token lock · -55.1% PPL'}
-        </span>
+        <div className="mini-console__right-meta">
+          <span className="mini-console__accent">
+            {phase === 'mask' ? 'Locking __KEEP_N__...' : '100% token lock'}
+          </span>
+          {!reducedMotion && (
+            <span
+              className="mini-console__state"
+              data-paused={isPausedByUser ? 'true' : 'false'}
+            >
+              {isPausedByUser ? 'PAUSED' : 'LIVE'}
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="mini-console__tabs">
@@ -709,19 +816,15 @@ export function VocabWidget() {
             key={m}
             type="button"
             className={`mini-btn ${mode === m ? 'mini-btn--active' : ''}`}
-            onClick={() => {
-              setManualPauseUntil(Date.now() + 6500);
-              setMode(m);
-              setPhase('restored');
-            }}
+            onClick={() => handleModeClick(m)}
           >
             {m}
           </button>
         ))}
       </div>
 
-      <div className="mini-console__readout" style={{ marginBottom: 0 }}>
-        <div style={{ opacity: 0.72, marginBottom: 6 }}>Input: {cur.raw}</div>
+      <div className="mini-console__readout mini-console__readout--flush">
+        <div className="mini-console__input-line">Input: {cur.raw}</div>
         <div>
           Output: <strong>{cur.out}</strong>{' '}
           <span className="token-pill">

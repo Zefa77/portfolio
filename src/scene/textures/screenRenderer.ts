@@ -38,7 +38,16 @@ export function createScreenRenderer(): ScreenRenderer {
   let lastHeroChars = -1;
   let lastHeroPulseTime = -1;
   let dirty = true;
+  let disposed = false;
   let foxbackPhase = -1;
+
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+      if (!disposed) {
+        dirty = true;
+      }
+    });
+  }
 
   const drawScanlinesAndVignette = (isNight: boolean) => {
     const grad = ctx.createRadialGradient(
@@ -73,7 +82,7 @@ export function createScreenRenderer(): ScreenRenderer {
 
     // Subtle status bar at top of workstation OLED
     ctx.fillStyle = 'rgba(244, 201, 122, 0.72)';
-    ctx.font = '500 22px "IBM Plex Mono", monospace';
+    ctx.font = '500 22px "JetBrains Mono", monospace';
     ctx.fillText('ZEFA-01 // Zefa77', 54, 66);
 
     ctx.fillStyle = '#E05A2B';
@@ -83,7 +92,7 @@ export function createScreenRenderer(): ScreenRenderer {
     const lines = visible.split('\n');
 
     ctx.fillStyle = '#F2EFE9';
-    ctx.font = '700 72px "Space Grotesk", sans-serif';
+    ctx.font = '700 72px "Satoshi", sans-serif';
     const startY = 226;
     const lineH = 92;
 
@@ -114,7 +123,7 @@ export function createScreenRenderer(): ScreenRenderer {
 
     // Bottom quiet hint
     ctx.fillStyle = 'rgba(242, 239, 233, 0.66)';
-    ctx.font = '500 23px "IBM Plex Mono", monospace';
+    ctx.font = '500 23px "JetBrains Mono", monospace';
     ctx.fillText('4 MODULES · LOCAL-FIRST · github.com/Zefa77', 54, height - 54);
   };
 
@@ -125,7 +134,7 @@ export function createScreenRenderer(): ScreenRenderer {
     ctx.fillStyle = '#1B1D22';
     ctx.fillRect(28, 28, width - 56, 60);
     ctx.fillStyle = '#F4C97A';
-    ctx.font = '600 25px "IBM Plex Mono", monospace';
+    ctx.font = '600 25px "JetBrains Mono", monospace';
     ctx.fillText('FOXBACK // AGENT SMOKE DETECTOR', 48, 66);
     ctx.fillStyle = '#E05A2B';
     ctx.fillText('READ-ONLY · 0 HOOKS', width - 344, 66);
@@ -157,7 +166,7 @@ export function createScreenRenderer(): ScreenRenderer {
       ctx.fillRect(36, y, width - 72, 56);
 
       ctx.fillStyle = '#F2EFE9';
-      ctx.font = '600 23px "IBM Plex Mono", monospace';
+      ctx.font = '600 23px "JetBrains Mono", monospace';
       ctx.fillText(ag.name, 56, y + 36);
 
       // Animated live telemetry bar
@@ -170,7 +179,7 @@ export function createScreenRenderer(): ScreenRenderer {
       ctx.fillRect(bx, y + 20, bw * Math.max(0.1, Math.min(0.98, pulse)), 16);
 
       ctx.fillStyle = ag.color;
-      ctx.font = '600 21px "IBM Plex Mono", monospace';
+      ctx.font = '600 21px "JetBrains Mono", monospace';
       ctx.fillText(ag.status, 634, y + 36);
     });
 
@@ -182,10 +191,10 @@ export function createScreenRenderer(): ScreenRenderer {
     ctx.strokeRect(36, 514, width - 72, 82);
 
     ctx.fillStyle = '#F4C97A';
-    ctx.font = '600 22px "IBM Plex Mono", monospace';
+    ctx.font = '600 22px "JetBrains Mono", monospace';
     ctx.fillText('[r] RESCUE PROMPT   [h] HANDOFF   [u] GIT UNDO', 56, 550);
     ctx.fillStyle = '#F2EFE9';
-    ctx.font = '500 20px "IBM Plex Mono", monospace';
+    ctx.font = '500 20px "JetBrains Mono", monospace';
     ctx.fillText('SCRUBBER: sk-ant-*** -> [REDACTED] · 62 TESTS PASSING', 56, 582);
   };
 
@@ -196,7 +205,7 @@ export function createScreenRenderer(): ScreenRenderer {
     ctx.fillStyle = 'rgba(244, 201, 122, 0.11)';
     ctx.fillRect(24, 24, width - 48, 44);
     ctx.fillStyle = '#F4C97A';
-    ctx.font = '600 21px "IBM Plex Mono", monospace';
+    ctx.font = '600 21px "JetBrains Mono", monospace';
     ctx.fillText('zefa77@zefa-01 ~ %', 42, 53);
     ctx.fillStyle = '#E05A2B';
     ctx.fillText('LIVE TTY', width - 160, 53);
@@ -214,14 +223,14 @@ export function createScreenRenderer(): ScreenRenderer {
       } else {
         ctx.fillStyle = '#F2EFE9';
       }
-      ctx.font = '500 24px "IBM Plex Mono", monospace';
+      ctx.font = '500 24px "JetBrains Mono", monospace';
       ctx.fillText(line.slice(0, 56), 44, y);
     });
 
     // Active prompt line
     const promptY = startY + visibleLines.length * lineH + 10;
     ctx.fillStyle = '#E05A2B';
-    ctx.font = '600 25px "IBM Plex Mono", monospace';
+    ctx.font = '600 25px "JetBrains Mono", monospace';
     ctx.fillText('> ', 44, promptY);
 
     ctx.fillStyle = '#F2EFE9';
@@ -296,6 +305,7 @@ export function createScreenRenderer(): ScreenRenderer {
     },
     update: (elapsedSec: number) => redraw(elapsedSec),
     dispose: () => {
+      disposed = true;
       texture.dispose();
     },
   };

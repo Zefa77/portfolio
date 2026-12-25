@@ -1,64 +1,215 @@
 :root {
-  /* ─── Primary Studio Surface: Warm Matte Architectural Stone / Putty ─── */
-  --studio: #d8d3c8;
-  --studio-spot: #e5e0d5;
-  --studio-deep: #cbc5b7;
-  --studio-ink: #16171a;
-  --studio-ink-2: #3a3d44;
-  --studio-ink-3: #5b5e66;
+  /* ─── Primary Studio Surface: Warm Daylight Architectural Stone ─── */
+  --studio-peak: #efeae0;
+  --studio-spot: #e7e2d7;
+  --studio: #dcd7cc;
+  --studio-deep: #c8c1b3;
+  --studio-horizon: rgba(245, 214, 162, 0.22);
+  --studio-ink: #141311;
+  --studio-ink-2: #38342e;
+  --studio-ink-3: #48433b;
 
-  /* ─── Architectural Shell: Tactile Warm Parchment ─── */
+  /* ─── Light Architectural Surfaces ─── */
   --shell: #e8e3d8;
   --shell-deep: #dfd9cc;
-  --surface: #e1dbd0;
-  --surface-2: #d0c9ba;
+  --surface: #f3eee5;
+  --surface-2: #d2cbbe;
 
-  /* ─── Carbon Ink & Architectural Rules ─── */
-  --ink: #16171a;
-  --ink-2: #3a3d44;
-  --ink-3: #5b5e66;
-  --hair: rgba(22, 23, 26, 0.2);
-  --hair-light: rgba(242, 239, 233, 0.14);
-  --rule: #16171a;
+  /* ─── Smoked Obsidian Surface Ladder ─── */
+  --obsidian-void: #07080b;
+  --obsidian-canvas: #0b0d11;
+  --obsidian-atelier: #101218;
+  --obsidian-spot: #232732;
+  --obsidian-card-top: #1e222b;
+  --obsidian-card-mid: #14171e;
+  --obsidian-card-bot: #0f1117;
+  --obsidian-raised: #272c38;
+  --obsidian-well: #0c0e13;
 
-  /* ─── Matte Oxidized Charcoal (Expanded Rows, Consoles, Dark Plates) ─── */
-  --charcoal: #1b1d22;
-  --charcoal-2: #24272e;
-  --charcoal-deep: #131519;
-  --bone: #f2efe9;
-  --bone-muted: #b8b2a6;
+  /* ─── Charcoal & Night Studio Aliases ─── */
+  --charcoal: #151820;
+  --charcoal-2: #222631;
+  --charcoal-deep: #0d0f14;
+  --night-bg: #0b0d11;
+  --night-spot: #1d212b;
+  --night-glow: rgba(245, 201, 123, 0.22);
+  --console-bg: #101319;
 
-  /* ─── Signal Amber Accents & Accessible Links ─── */
-  --accent: #e05a2b;
-  --accent-hover: #c94c20;
-  --accent-ink: #b54018;
-  --accent-soft: rgba(224, 90, 43, 0.14);
-  --link: #b54018;
+  /* ─── Warm Carbon & Bone Inks ─── */
+  --ink: #141311;
+  --ink-2: #38342e;
+  --ink-3: #48433b;
+  --bone: #f5f2eb;
+  --bone-muted: #cbc4b8;
+  --bone-dim: #a8a196;
+  --night-ink: #f5f2eb;
+  --night-ink-2: #cbc4b8;
+  --placeholder-dark: #a8a196;
 
-  /* ─── Night Studio: Deep Matte Carbon & Warm Amber-Cream Phosphor ─── */
-  --night-bg: #111215;
-  --night-spot: #1c1e24;
-  --night-glow: rgba(244, 201, 122, 0.2);
-  --night-ink: #f2efe9;
-  --night-ink-2: #b8b2a6;
-  --phosphor: #f4c97a;
-  --console-bg: #15171c;
+  /* ─── Warm Champagne & Forged Signal Amber Accents ─── */
+  --phosphor: #f5c97b;
+  --champagne-mid: #e2be82;
+  --champagne-soft: rgba(245, 201, 123, 0.14);
+  --accent: #e86a33;
+  --accent-hi: #f08046;
+  --accent-lo: #d95a26;
+  --accent-fill: #b83f15;
+  --accent-fill-hi: #c24418;
+  --accent-fill-hover: #9e3410;
+  --accent-ink: #8c2f0e;
+  --accent-on-dark: #f3794b;
+  --accent-soft: rgba(232, 106, 51, 0.16);
+  --link: #8c2f0e;
 
   /* ─── Hardware Instrument LEDs ─── */
-  --led-ok: #78c488;
-  --led-warn: #f4c97a;
-  --led-danger: #e05a2b;
+  --led-ok: #7fd190;
+  --led-warn: #f5c97b;
+  --led-danger: #f3794b;
 
-  /* ─── Static Tactile SVG Grain Tile & Precision Drafting Grid ─── */
-  --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  --grid-hairline: rgba(22, 23, 26, 0.048);
-  --grid-major: rgba(22, 23, 26, 0.072);
-  --grid-hairline-night: rgba(244, 201, 122, 0.036);
+  /* ─── Architectural Rules & Specular Borders ─── */
+  --hair: rgba(20, 19, 17, 0.22);
+  --hair-light: rgba(245, 242, 235, 0.14);
+  --rule: #141311;
+  --rule-specular-dark: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 201, 123, 0.28) 50%,
+    transparent 100%
+  );
+  --border-obsidian-rest: rgba(255, 243, 218, 0.11);
+  --border-obsidian-active: rgba(245, 201, 123, 0.44);
 
-  /* ─── Typography ─── */
-  --font-display: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* ─── Smooth Directional Linear Atmospheric & Metallic Gradients (Zero Radial Orbs) ─── */
+  --grad-studio-day: linear-gradient(
+    158deg,
+    var(--studio-peak) 0%,
+    var(--studio-spot) 32%,
+    var(--studio) 66%,
+    var(--studio-deep) 100%
+  );
+  --grad-stage-night: linear-gradient(
+    180deg,
+    #151820 0%,
+    var(--night-bg) 58%,
+    var(--obsidian-void) 100%
+  );
+  --grad-bench-spotlight: linear-gradient(
+    180deg,
+    #151821 0%,
+    var(--obsidian-atelier) 56%,
+    var(--obsidian-canvas) 100%
+  );
+  --grad-showcase-canvas: linear-gradient(
+    180deg,
+    var(--obsidian-canvas) 0%,
+    var(--obsidian-atelier) 52%,
+    var(--obsidian-canvas) 100%
+  );
+  --grad-about-canvas: linear-gradient(
+    180deg,
+    var(--obsidian-atelier) 0%,
+    var(--obsidian-canvas) 100%
+  );
+  --grad-contact-canvas: linear-gradient(
+    180deg,
+    var(--obsidian-canvas) 0%,
+    var(--obsidian-void) 100%
+  );
+  --grad-hud-obsidian: linear-gradient(
+    180deg,
+    var(--obsidian-card-top) 0%,
+    var(--obsidian-card-mid) 56%,
+    var(--obsidian-card-bot) 100%
+  );
+  --grad-card-obsidian: linear-gradient(
+    165deg,
+    var(--obsidian-card-top) 0%,
+    var(--obsidian-card-mid) 48%,
+    var(--obsidian-card-bot) 100%
+  );
+  --grad-card-selected: linear-gradient(
+    165deg,
+    #232834 0%,
+    var(--obsidian-card-mid) 54%,
+    var(--obsidian-card-bot) 100%
+  );
+  --grad-amber-active: linear-gradient(
+    135deg,
+    var(--accent-hi) 0%,
+    var(--accent) 55%,
+    var(--accent-lo) 100%
+  );
+  --grad-amber-cta: linear-gradient(
+    135deg,
+    var(--accent-fill-hi) 0%,
+    var(--accent-fill) 100%
+  );
+  --grad-text-studio: linear-gradient(180deg, #141311 0%, #27241f 62%, #433d35 100%);
+  --grad-text-obsidian-display: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    var(--bone) 48%,
+    var(--champagne-mid) 100%
+  );
+  --grad-text-obsidian-silver: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    var(--bone) 58%,
+    var(--bone-muted) 100%
+  );
+
+  /* ─── Tactile Depth & Specular Shadows (Offset Only, Zero Halos) ─── */
+  --shadow-hud:
+    0 20px 44px -10px rgba(7, 8, 11, 0.36),
+    inset 0 1px 0 rgba(255, 243, 218, 0.11);
+  --shadow-card-dark:
+    0 18px 38px -12px rgba(4, 5, 8, 0.48),
+    inset 0 1px 0 rgba(255, 243, 218, 0.08);
+  --shadow-card-hover:
+    0 24px 48px -14px rgba(4, 5, 8, 0.62),
+    inset 0 1px 0 rgba(255, 243, 218, 0.14);
+  --shadow-amber-glow: 0 10px 24px -8px rgba(7, 8, 11, 0.42);
+
+  /* ─── Typography Families (Sleek Modern Hardware Monograph) ─── */
+  --font-display: 'Satoshi', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* ─── Purpose-Driven Typographic Role Scale ─── */
+  --type-wall-hero: clamp(3.5rem, 6.4vw, 6.25rem);
+  --type-section-display: clamp(2.65rem, 5vw, 4.35rem);
+  --type-scene-title: clamp(2.55rem, 4.2vw, 4rem);
+  --type-project-row: clamp(2.125rem, 3vw, 2.75rem);
+  --type-night-title: clamp(2.25rem, 3.2vw, 3.125rem);
+  --type-modal-title: clamp(2.125rem, 3.2vw, 2.875rem);
+
+  --type-pin-title: clamp(1.1875rem, 1.45vw, 1.375rem);
+  --type-pin-role: clamp(0.875rem, 0.95vw, 0.9375rem);
+
+  --type-panel-heading: clamp(1.25rem, 1.5vw, 1.5rem);
+  --type-arch-heading: clamp(1.375rem, 1.75vw, 1.625rem);
+
+  --type-step-tab: clamp(0.9375rem, 1.05vw, 1rem);
+  --type-step-meta: 0.9375rem;
+  --type-step-title-compact: clamp(1.45rem, 1.75vw, 1.65rem);
+  --type-step-body-compact: clamp(1.0625rem, 1.16vw, 1.125rem);
+  --type-step-io: 0.92rem;
+  --type-step-cli: 0.95rem;
+  --type-step-title-full: clamp(1.22rem, 1.4vw, 1.35rem);
+  --type-step-body-full: 1rem;
+
+  --type-lead: clamp(1.125rem, 1.45vw, 1.375rem);
+  --type-about-lead: clamp(1.25rem, 1.85vw, 1.625rem);
+  --type-body: 1rem;
+  --type-body-lg: clamp(1.0625rem, 1.16vw, 1.125rem);
+  --type-ui: clamp(0.9375rem, 1vw, 1rem);
+  --type-mono-ui: 0.95rem;
+  --type-mono-meta: 0.875rem;
+
+  /* ─── Reading Measures ─── */
+  --measure-narrow: 48ch;
+  --measure-prose: 62ch;
+  --measure-wide: 68ch;
 
   /* ─── Canonical Motion Curves ─── */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

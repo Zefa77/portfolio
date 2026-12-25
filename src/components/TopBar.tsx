@@ -19,7 +19,7 @@ export function TopBar({ onJumpTop }: TopBarProps) {
       </a>
       <nav className="top-nav__links" aria-label="Primary navigation">
         <a href="#work" className="top-nav__link">
-          Work
+          Builds
         </a>
         <a href="#about" className="top-nav__link">
           About
@@ -31,9 +31,6 @@ export function TopBar({ onJumpTop }: TopBarProps) {
           className="top-nav__link"
         >
           GitHub
-        </a>
-        <a href="#contact" className="top-nav__link">
-          Connect
         </a>
       </nav>
     </header>

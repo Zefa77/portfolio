@@ -106,6 +106,22 @@ export function createMechanicalKeyboard(
   tray.receiveShadow = true;
   group.add(tray);
 
+  // Machined dark-metal rear tilt foot bar + slim front contact rubber strip (grounds tilted deck flush on y = 0)
+  const rearBarGeo = createBeveledBoxGeometry(2.28, 0.08, 0.06, 0.016, 0.008, {
+    bevelSegments: 1,
+    curveSegments: 3,
+  });
+  const rearBar = new THREE.Mesh(rearBarGeo, darkTrimMat);
+  rearBar.position.set(0, -0.04, -0.39);
+  rearBar.castShadow = true;
+  rearBar.receiveShadow = true;
+  group.add(rearBar);
+
+  const frontPadGeo = new THREE.BoxGeometry(2.28, 0.006, 0.044);
+  const frontPad = new THREE.Mesh(frontPadGeo, darkTrimMat);
+  frontPad.position.set(0, -0.003, 0.44);
+  group.add(frontPad);
+
   // Recessed dark switch well
   const wellGeo = new THREE.BoxGeometry(2.5, 0.03, 0.86);
   const well = new THREE.Mesh(wellGeo, darkTrimMat);
@@ -254,6 +270,8 @@ export function createMechanicalKeyboard(
     },
     dispose: () => {
       trayGeo.dispose();
+      rearBarGeo.dispose();
+      frontPadGeo.dispose();
       wellGeo.dispose();
       plateGeo.dispose();
       capGeo.dispose();

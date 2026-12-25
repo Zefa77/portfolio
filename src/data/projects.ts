@@ -6,15 +6,19 @@ export type HardwareSlotId =
   | 'keyboard_module';
 
 export interface ArchitectureStep {
+  shortVerb: string;
   title: string;
   fileRef: string;
   detail: string;
+  ioBadge: string;
 }
 
 export interface ProjectItem {
   slug: string;
   name: string;
   shortLabel: string;
+  pinSubtitle: string;
+  category: string;
   tagline: string;
   summary: string;
   githubUrl: string;
@@ -32,55 +36,61 @@ export interface ProjectItem {
   whyItMatters: string;
 }
 
+const OWNER_BIO_LEAD =
+  'I build open-source developer tools, terminal interfaces, compact local models, and privacy software in TypeScript, Node.js, and Python—zero cloud accounts, zero telemetry, and $0 to run.';
+
 export const OWNER = {
   name: 'Zefa77',
   handle: 'Zefa77',
   githubUrl: 'https://github.com/Zefa77',
   pagesUrl: 'https://zefa77.github.io/',
   tagline:
-    'Local-first AI agent tools, terminal interfaces, and privacy software. This computer is made of them.',
-  bioParagraphs: [
-    'I build local-first developer tools, terminal UIs, compact local models, and privacy software in TypeScript, Node.js, and Python. Everything runs directly on your machine—zero cloud accounts, zero telemetry, and $0 to run.',
-    'Foxback and Lynxpace watch the exact same five local coding-agent log streams (Claude Code, Codex CLI, Cursor, Gemini CLI, and Antigravity) read-only with zero hooks—one catches retry spirals and destructive edits, while the other forecasts remaining tokens, steps, and finish time on CPU.',
-    'Ghostcheck audits public digital footprints across 550 sites and parses Google Takeout .mbox archives from 127.0.0.1 with zero database, and Vocab AI ships a LoRA fine-tuned 0.8B GGUF model (509.9 MiB) that sharpens prompts while keeping code and paths locked verbatim.',
-  ],
+    'Local-first AI tools, terminal HUDs, and privacy software—built into this machine.',
+  aboutHeadline: 'Built to run locally.',
+  bioLead: OWNER_BIO_LEAD,
   pillars: [
     {
-      title: 'AI Coding Agent Observability',
+      title: 'Local-first by default',
       description:
-        'Foxback and Lynxpace read five local JSONL agent log streams read-only with zero hooks—catching meltdowns and predicting live ETAs offline.',
+        'Runs offline on your hardware: loopback-only servers, built-in node:sqlite, and CPU-sized models.',
     },
     {
-      title: 'Local Privacy & OSINT Auditing',
+      title: 'Read-only & non-invasive',
       description:
-        'Ghostcheck checks 550 sites from 127.0.0.1 with zero database and parses Google Takeout .mbox archives entirely inside the browser.',
+        'Zero hooks, zero cloud sync, and automatic secret redaction before alerts or recovery prompts.',
     },
     {
-      title: 'On-Device Specialist Models',
+      title: 'Tested, not hand-waved',
       description:
-        'Vocab AI runs a 12-layer LoRA fine-tuned 0.8B Q4_K_M GGUF (509.9 MiB) on 8 GB CPU laptops with 100% verbatim code and URL preservation.',
+        '124 automated unit tests across Vitest and node:test, plus 16 fixed multi-mode model evals.',
     },
   ],
-  stackLedger: [
+  stackGroups: [
     {
-      tech: 'TypeScript & Node.js 22+',
-      role: 'zero-hook CLI/TUIs, built-in node:sqlite WAL stores, and zero-dep loopback servers',
+      category: 'Runtime & CLI',
+      items: [
+        'TypeScript',
+        'Node.js 22+',
+        'ANSI TUI',
+        'chokidar',
+        'node:sqlite WAL',
+        'WebSockets',
+      ],
     },
     {
-      tech: 'React 19 & Vite',
-      role: 'live telemetry HUDs, streaming scan UIs, and static GitHub Pages builds',
+      category: 'Interface & 3D',
+      items: ['React 19', 'Vite', 'Three.js', 'NDJSON Streams'],
     },
     {
-      tech: 'Python, PyTorch & PEFT',
-      role: '12-layer LoRA fine-tuning, GGUF quantization, and XGBoost / RWKV-7 CPU inference',
-    },
-    {
-      tech: 'SQLite WAL, WebSockets & NDJSON',
-      role: 'local-first history persistence, live session broadcast, and batched HTTP streaming',
-    },
-    {
-      tech: 'Vitest, node:test & eval suites',
-      role: '124 automated unit tests plus fixed multi-mode model benchmarks across all 4 repos',
+      category: 'Local AI & Evals',
+      items: [
+        'Python',
+        'PyTorch',
+        'PEFT LoRA',
+        'GGUF / Ollama',
+        'XGBoost / RWKV-7',
+        'Vitest / node:test',
+      ],
     },
   ],
 } as const;
@@ -90,10 +100,12 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'foxback',
     name: 'Foxback',
     shortLabel: 'Foxback',
+    pinSubtitle: 'Agent Meltdown Guard',
+    category: 'Agent Safety',
     tagline:
-      'Terminal smoke detector that catches AI coding agent meltdowns before they burn your session.',
+      'Terminal smoke detector catching AI coding agent meltdowns before tokens burn.',
     summary:
-      'Watches local session logs from Claude Code, Codex CLI, Cursor, Gemini CLI, and Antigravity in real time—read-only, zero hooks, zero config. Detects retry loops, reasoning spirals, token spikes, and mass deletions, scrubs secrets automatically, and builds 1-key recovery prompts.',
+      'Watches Claude Code, Codex CLI, Cursor, Gemini CLI, and Antigravity logs read-only with zero hooks—flagging retry loops, spirals, and mass deletions with 1-key recovery.',
     githubUrl: 'https://github.com/Zefa77/foxback',
     githubLabel: 'Zefa77/foxback',
     isRepoDirect: true,
@@ -106,31 +118,39 @@ export const PROJECTS: ProjectItem[] = [
     metrics: ['62 Vitest tests', '5 coding agents', '6 meltdown detectors', '1 runtime dep'],
     stack: ['TypeScript', 'Node.js 22+', 'chokidar', 'ANSI TUI', 'Vitest'],
     whyItMatters:
-      'Runs 100% locally with zero network calls and one runtime dependency—catching runaway loops before wasted tokens or broken git state pile up.',
+      'Runs 100% locally with zero network calls and one runtime dependency—stopping runaway loops before git state breaks.',
     howItWorks: [
       {
+        shortVerb: 'Watch',
         title: 'Read-only tail watcher',
         fileRef: 'desktop/cli/watcher.ts',
+        ioBadge: '5 JSONL roots -> 512 KB tail',
         detail:
-          'SessionWatcher monitors all 5 coding agent log roots via chokidar without locking files. For transcripts above 512 KB, it reads the initial 32 KB header to recover the real chat title and tails only the final 512 KB.',
+          'Monitors all 5 coding-agent log roots via chokidar without file locks, reading a 32 KB title header plus tail.',
       },
       {
+        shortVerb: 'Parse',
         title: 'Unified transcript parsers',
         fileRef: 'desktop/src/core/parsers/',
+        ioBadge: 'Raw logs -> Typed timeline',
         detail:
-          'Five agent plugins (claude, codex, antigravity, gemini, cursor) plus open-json normalize heterogeneous JSONL logs into one typed timeline tracking file diffs, exit codes, context usage, and per-token USD cost.',
+          'Five agent plugins plus open-json normalize heterogeneous JSONL streams into one timeline of diffs, exit codes, and USD cost.',
       },
       {
+        shortVerb: 'Detect',
         title: '6-detector pure analyzer',
         fileRef: 'desktop/src/core/analyzer/',
+        ioBadge: 'Timeline -> Severity alerts',
         detail:
-          'analyzeSession() runs 6 idempotent detectors. retry-loop strips timestamps, ports, PIDs, and hex hashes into normalized error signatures to catch repeats and A-B-A-B ping-ponging; thinking-loop scores Jaccard similarity (>= 0.58) and 6-word n-grams while ignoring checklists.',
+          'Idempotent detectors catch normalized error repeats, A-B-A-B ping-ponging, Jaccard >= 0.58 reasoning spirals, token spikes, and mass deletions.',
       },
       {
-        title: 'Secret scrubbing & 1-key recovery',
+        shortVerb: 'Rescue',
+        title: 'Secret scrubbing & recovery',
         fileRef: 'privacy/scrubber.ts · rescue/prompt-builder.ts',
+        ioBadge: 'Secrets -> Redacted 1-key rescue',
         detail:
-          'Redacts 10 secret classes (API keys, Bearer tokens, PEM blocks, .env secrets) and home paths before firing zero-dep native OS toasts and generating 1-key Rescue Prompts, Fresh Handoffs, or git checkout undo commands.',
+          'Redacts 10 secret classes and home paths before native OS toasts, 1-key Rescue Prompts, handoffs, or git checkout undo.',
       },
     ],
   },
@@ -138,10 +158,12 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'lynxpace',
     name: 'Lynxpace',
     shortLabel: 'Lynxpace',
+    pinSubtitle: 'Live ETA Engine',
+    category: 'ETA Telemetry',
     tagline:
-      'Local flight tracker & live ETA speedometer predicting remaining tokens, steps, seconds, and cost.',
+      'Local flight tracker predicting remaining tokens, steps, cost, and live finish time.',
     summary:
-      'Companion to Foxback: tails the same 5 coding agent logs and pairs them with lynxhorizon-1 (4 MB CPU lite model plus optional RWKV-7 flash/pro checkpoints) to predict remaining work first, then convert to live seconds from your session velocity.',
+      'Tails the same 5 coding agent logs and runs a 4 MB CPU model (or optional RWKV-7) to predict remaining work before converting to live seconds.',
     githubUrl: 'https://github.com/Zefa77/lynxpace',
     githubLabel: 'Zefa77/lynxpace',
     isRepoDirect: true,
@@ -154,31 +176,39 @@ export const PROJECTS: ProjectItem[] = [
     metrics: ['31 automated tests', '50.4 ms CPU latency', '23.8 s median error', 'node:sqlite WAL'],
     stack: ['TypeScript', 'Node.js 22+', 'node:sqlite', 'React 19', 'WebSockets', 'XGBoost / RWKV-7'],
     whyItMatters:
-      'Predicts remaining work rather than raw wall-clock guesses, freezes timers while waiting on the user, and computes a unified ALL DONE BY clock across concurrent agents.',
+      'Forecasts work first, pauses while waiting on you, and computes one unified ALL DONE BY clock across concurrent agents.',
     howItWorks: [
       {
-        title: 'Incremental JSONL tail & phase tagging',
+        shortVerb: 'Tail',
+        title: 'Incremental tail & phases',
         fileRef: 'src/adapters/watcher.ts · phaseClassifier.ts',
+        ioBadge: '5 JSONL logs -> Phase events',
         detail:
-          'Tails active transcripts read-only via chokidar and IncrementalJsonlReader, backfilling up to 50 historical sessions per agent while tagging every tool event into thinking, reading, coding, or commands.',
+          'Reads active transcripts read-only via chokidar, backfills up to 50 sessions per agent, and tags thinking, reading, coding, commands.',
       },
       {
+        shortVerb: 'Predict',
         title: 'Work-first prediction bridge',
         fileRef: 'src/engine/etaProvider.ts',
+        ioBadge: 'Transcript -> 20/80 quantiles',
         detail:
-          'SubprocessEtaProvider streams active transcript paths over a persistent stdin/stdout pipe to predict.py (lite bge-small + dual-head 20/80 quantile XGBoost, or RWKV-7 0.4B/1.5B), falling back seamlessly to LocalBaselineEtaProvider when offline.',
+          'Pipes transcripts over stdin/stdout to predict.py (bge-small + dual-head XGBoost or RWKV-7 0.4B/1.5B) with a seamless offline baseline.',
       },
       {
-        title: 'Pause-aware 1 Hz live tracker',
+        shortVerb: 'Track',
+        title: 'Pause-aware 1 Hz tracker',
         fileRef: 'src/engine/sessionTracker.ts',
+        ioBadge: 'Work + Speed -> Live ETA',
         detail:
-          'Converts remaining work via ETA = (remaining_tokens / live_tok_s) + (remaining_steps * live_tool_s), freezes elapsed time when waiting_for_user, emits scope-spike deltas (+24s / -18s), and scores initial vs. actual accuracy on turn completion.',
+          'Divides remaining work by live token/tool speed, freezes during user waits, flags +24s / -18s spikes, and scores accuracy.',
       },
       {
-        title: 'SQLite WAL store & dual HUD',
+        shortVerb: 'Sync',
+        title: 'SQLite WAL & dual HUD',
         fileRef: 'src/store/sqliteStore.ts · src/server/wsHub.ts',
+        ioBadge: 'Snapshots -> TUI + React HUD',
         detail:
-          'Persists completed turns and phase breakdowns in ~/.lynxpace/history.db using Node built-in node:sqlite (WAL mode) and broadcasts live snapshots over WebSockets to both the ANSI terminal HUD and React 19 web dashboard.',
+          'Persists turns in built-in node:sqlite (WAL mode) and broadcasts live WebSocket snapshots to the ANSI TUI and React dashboard.',
       },
     ],
   },
@@ -186,10 +216,12 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'ghostcheck',
     name: 'Ghostcheck',
     shortLabel: 'Ghostcheck',
+    pinSubtitle: '550-Site OSINT Audit',
+    category: 'Local OSINT',
     tagline:
-      'Local-first OSINT & digital footprint self-auditor scanning 550 sites from 127.0.0.1 with zero database.',
+      'Local-first OSINT auditor scanning 550 sites and .mbox archives from 127.0.0.1 only.',
     summary:
-      'Audits your public digital footprint across 550 sites, email/MX/OpenPGP/Gravatar signals, and Google Takeout .mbox archives entirely on your own machine—no database, no query log, and zero third-party tracking.',
+      'Audits public handles across 550 sites, MX/OpenPGP/Gravatar signals, and local Google Takeout .mbox archives entirely on your machine—zero database, zero query log, zero tracking.',
     githubUrl: 'https://github.com/Zefa77/ghostcheck',
     githubLabel: 'Zefa77/ghostcheck',
     isRepoDirect: true,
@@ -202,31 +234,39 @@ export const PROJECTS: ProjectItem[] = [
     metrics: ['550 site checks', '31 automated tests', '0 server deps', '127.0.0.1 only'],
     stack: ['Node.js 22+', 'Vanilla JS', 'Three.js', 'NDJSON', 'React 19', 'node:test'],
     whyItMatters:
-      'Gives you an honest, evidence-linked audit of your own public footprint without handing usernames, emails, or .mbox archives to an external SaaS server.',
+      'Delivers an honest, source-linked footprint audit without handing usernames, emails, or .mbox archives to any cloud SaaS.',
     howItWorks: [
       {
+        shortVerb: 'Serve',
         title: 'Zero-dep loopback server',
         fileRef: 'source/server/server.mjs',
+        ioBadge: '127.0.0.1:4177 -> 0 DB / 0 deps',
         detail:
-          'Binds strictly to 127.0.0.1:4177 using native node:http and node:dns/promises (resolveMx) with zero runtime packages, zero database, and zero query history. Prioritizes 11 direct public JSON APIs and high-signal platforms first.',
+          'Binds strictly to 127.0.0.1:4177 with native node:http and node:dns/promises—zero runtime packages, zero database, and zero query history.',
       },
       {
-        title: 'NDJSON streaming & 5-worker retry engine',
+        shortVerb: 'Stream',
+        title: 'NDJSON 5-worker scanner',
         fileRef: 'source/engine/username-scan.mjs',
+        ioBadge: '550 rules -> Batched NDJSON',
         detail:
-          'Streams 550 site checks (11 JSON APIs + 26 primary rules + 513 extended WhatsMyName rules) as application/x-ndjson in batches of 6 via ReadableStream + AbortSignal.any, while 5 concurrent client workers retry only unresolved checkIds.',
+          'Streams 11 JSON APIs, 26 primary, and 513 WhatsMyName checks in batches of 6 while 5 workers retry unresolved hits.',
       },
       {
-        title: 'Evidence-first investigation graph',
+        shortVerb: 'Link',
+        title: 'Evidence-first graph',
         fileRef: 'source/engine/investigation.mjs · connections.mjs',
+        ioBadge: 'Raw hits -> Linked branches',
         detail:
-          'Aggregates GitHub profiles/commits, Gravatar links, Launchpad, OpenPGP keys, MX records, and optional breach catalogs into deduplicated, source-linked evidence branches without asserting identity ownership.',
+          'Deduplicates GitHub, Gravatar, Launchpad, OpenPGP, MX, and optional breach signals into source-linked branches without guessing ownership.',
       },
       {
-        title: 'In-browser zero-upload .mbox parser',
+        shortVerb: 'Parse',
+        title: 'Zero-upload .mbox parser',
         fileRef: 'source/engine/inbox.mjs',
+        ioBadge: '.mbox stream -> Masked audit',
         detail:
-          'Streams local Google Takeout .mbox archives via file.stream().getReader(), decodes RFC 2047 headers, matches signup and security alerts across 21 major services, masks 4+ digit verification codes, and blocks network calls on /inbox.',
+          'Streams local Takeout .mbox files in-browser across 21 services, decodes RFC 2047 headers, masks codes, and blocks /inbox calls.',
       },
     ],
   },
@@ -234,10 +274,12 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'vocab-ai',
     name: 'Vocab AI',
     shortLabel: 'Vocab AI',
+    pinSubtitle: '0.8B Prompt Model',
+    category: 'On-Device AI',
     tagline:
-      'Custom LoRA fine-tuned 0.8B local AI (509.9 MiB GGUF) sharpening vague prompts across 8 modes while locking code & paths verbatim.',
+      'Fine-tuned 0.8B GGUF model sharpening prompts across 8 modes while locking code.',
     summary:
-      'Fine-tuned Qwen3.5-0.8B across 12 linear projection layers on 2,500 curated multi-mode pairs and quantized to a single 509.9 MiB Q4_K_M GGUF for 8 GB CPU-only laptops—cutting validation perplexity by 55.1% and raising verbatim token preservation from 44.4% to 100%.',
+      '12-layer LoRA fine-tune of Qwen3.5-0.8B quantized to 509.9 MiB Q4_K_M GGUF for 8 GB CPU laptops—cutting perplexity 55.1% with 100% verbatim code and URL lock.',
     githubUrl: 'https://github.com/Zefa77/vocab-ai',
     githubLabel: 'Zefa77/vocab-ai',
     isRepoDirect: true,
@@ -250,31 +292,39 @@ export const PROJECTS: ProjectItem[] = [
     metrics: ['509.9 MiB GGUF', '-55.1% perplexity', '100% token lock', '8 rewrite modes'],
     stack: ['PyTorch', 'Transformers / PEFT LoRA', 'GGUF / Ollama', 'React 19', 'TypeScript', 'Three.js'],
     whyItMatters:
-      'Proves a focused 0.8B local specialist can run offline on an 8 GB laptop with deterministic 100% code/URL preservation instead of leaking prompts to a cloud API.',
+      'Proves a focused 0.8B offline specialist can sharpen prompts deterministically on 8 GB laptops without leaking code to APIs.',
     howItWorks: [
       {
-        title: '8-mode curated training corpus',
+        shortVerb: 'Curate',
+        title: '8-mode training corpus',
         fileRef: 'training/data_v2/',
+        ioBadge: '2,500 pairs -> ChatML dataset',
         detail:
-          '2,500 curated (input, mode) to output pairs (2,250 train / 250 val) spanning 8 modes (Normal, Advanced, Technical, Formal, Concise, Spec, Diagnostic, Polish) formatted in ChatML with assistant-only loss masking (-100 over prompt tokens).',
+          'Curated 2,250 train / 250 val pairs across 8 rewrite modes in ChatML with assistant-only -100 prompt loss masking.',
       },
       {
-        title: '12-layer LoRA specialist fine-tuning',
+        shortVerb: 'Train',
+        title: '12-layer LoRA fine-tuning',
         fileRef: 'training/train_qwen35_v2.py',
+        ioBadge: 'Qwen3.5-0.8B -> -55.1% PPL',
         detail:
-          'Dynamically targets attention, MLP, and gated recurrent projections (q/k/v/o, gate/up/down, in_proj_qkv/z/a/b, out_proj) across 2 epochs, merges LoRA adapters, and benchmarks 16 fixed multi-mode evals (perplexity 22.23 -> 9.99).',
+          'Tunes attention, MLP, and gated recurrent projections over 2 epochs; 16 fixed evals drop perplexity from 22.23 to 9.99.',
       },
       {
+        shortVerb: 'Lock',
         title: 'Protected-token masking',
         fileRef: 'website/src/lib/liveSharpener.ts',
+        ioBadge: 'Code/URLs -> __KEEP_N__ -> Verbatim',
         detail:
-          'Regex extraction isolates inline `code`, https:// URLs, Windows/Unix paths, and quoted strings into deterministic __KEEP_N__ placeholders before rewriting and restores them verbatim afterward—lifting preservation from 44.4% to 100.0%.',
+          'Isolates inline code, URLs, paths, and quotes into __KEEP_N__ placeholders before rewriting, lifting verbatim preservation from 44.4% to 100%.',
       },
       {
-        title: 'Quantized offline Ollama runtime',
+        shortVerb: 'Run',
+        title: 'Offline Ollama GGUF runtime',
         fileRef: 'models/Modelfile',
+        ioBadge: '509.9 MiB Q4_K_M -> 8 modes',
         detail:
-          'Exported as one 509.9 MiB Q4_K_M GGUF with temperature 0.2, top_p 0.9, repeat_penalty 1.15, and ChatML stop tokens so one weight file handles all 8 modes with zero model swaps on CPU.',
+          'Exports one 509.9 MiB Q4_K_M GGUF (temp 0.2, top_p 0.9) handling all 8 modes on CPU with zero swaps.',
       },
     ],
   },

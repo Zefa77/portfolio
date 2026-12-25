@@ -74,12 +74,12 @@ export function executeTerminalCommand(raw: string): CommandResult {
     return {
       lines: [
         'Commands:',
-        '  projects         list all 4 builds',
-        '  how <slug>       explain how a project works',
-        '  open <slug>      open GitHub repo for project',
+        '  projects         list all 4 local-first builds',
+        '  how <slug>       open 4-step pipeline for a build',
+        '  open <slug>      open GitHub repo for a build',
         '  github           open github.com/Zefa77',
-        '  whoami           about Zefa77 & stack',
-        '  bench            scroll to full project bench',
+        '  whoami           about Zefa77 & core stack',
+        '  bench            scroll to the project showcase',
         '  clear            reset screen',
       ],
     };
@@ -88,22 +88,22 @@ export function executeTerminalCommand(raw: string): CommandResult {
   if (cmd === 'projects' || cmd === 'ls') {
     return {
       lines: [
-        'ZEFA-01 Modules (4):',
-        '  foxback     github.com/Zefa77/foxback',
-        '  lynxpace    github.com/Zefa77/lynxpace',
-        '  ghostcheck  github.com/Zefa77/ghostcheck',
-        '  vocab-ai    github.com/Zefa77/vocab-ai',
+        `ZEFA-01 Builds (${PROJECTS.length}):`,
+        ...PROJECTS.map((p) => `  ${p.slug.padEnd(11)} ${p.pinSubtitle} · ${p.category}`),
         'Try: how foxback  |  open ghostcheck',
       ],
     };
   }
 
   if (cmd === 'whoami') {
+    const stackPreview = OWNER.stackGroups
+      .map((g) => g.items.slice(0, 2).join(', '))
+      .join(' · ');
     return {
       lines: [
         `${OWNER.handle} (${OWNER.githubUrl})`,
-        'Local-first AI agent tools, TUIs & privacy software.',
-        'TypeScript · Node.js 22+ · React 19 · Python',
+        OWNER.tagline,
+        stackPreview,
         'Zero cloud accounts. Zero telemetry. $0 to run.',
       ],
     };
@@ -118,7 +118,7 @@ export function executeTerminalCommand(raw: string): CommandResult {
 
   if (cmd === 'bench' || cmd === 'work') {
     return {
-      lines: ['Scrolling to the project bench...'],
+      lines: ['Scrolling to the project showcase...'],
       scrollToBench: true,
     };
   }
@@ -129,15 +129,17 @@ export function executeTerminalCommand(raw: string): CommandResult {
       return {
         lines: [
           'Usage: how <slug>  (e.g. how foxback)',
-          'Slugs: foxback, lynxpace, ghostcheck, vocab-ai',
+          `Slugs: ${PROJECTS.map((p) => p.slug).join(', ')}`,
         ],
       };
     }
     return {
       lines: [
-        `[${proj.name}] github.com/${proj.githubLabel}`,
-        ...proj.howItWorks.map((s, idx) => `  0${idx + 1}. ${s.title}`),
-        `Opened full architecture spec for ${proj.name}.`,
+        `[${proj.name}] ${proj.pinSubtitle}`,
+        ...proj.howItWorks.map(
+          (s, idx) => `  0${idx + 1} ${s.shortVerb.toUpperCase()} · ${s.ioBadge}`,
+        ),
+        `Opened pipeline spec for ${proj.name}.`,
       ],
       openModalProject: proj,
     };
@@ -149,7 +151,7 @@ export function executeTerminalCommand(raw: string): CommandResult {
       return {
         lines: [
           `Unknown project "${arg || ''}".`,
-          'Try: open foxback  |  open lynxpace  |  open ghostcheck  |  open vocab-ai',
+          `Try: ${PROJECTS.map((p) => `open ${p.slug}`).join('  |  ')}`,
         ],
       };
     }
@@ -164,9 +166,10 @@ export function executeTerminalCommand(raw: string): CommandResult {
   if (directProject) {
     return {
       lines: [
-        `[${directProject.name}] ${directProject.tagline.slice(0, 52)}`,
+        `[${directProject.name}] ${directProject.tagline}`,
+        ...(directProject.cliCommand ? [`Run: $ ${directProject.cliCommand}`] : []),
         `GitHub: ${directProject.githubUrl}`,
-        `Run "how ${directProject.slug}" for full architecture.`,
+        `Type "how ${directProject.slug}" for the 4-step pipeline.`,
       ],
     };
   }

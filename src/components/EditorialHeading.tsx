@@ -1,22 +1,20 @@
 import type { ElementType, ReactNode } from 'react';
 
-type HeadingSurface = 'studio' | 'shell' | 'night' | 'charcoal';
-type HeadingSpeed = 'hero' | 'section' | 'accordion';
+type HeadingSurface = 'studio' | 'shell' | 'night' | 'charcoal' | 'obsidian';
 
-interface GradientHeadingProps {
+interface EditorialHeadingProps {
   as?: ElementType;
   surface: HeadingSurface;
-  speed?: HeadingSpeed;
   className?: string;
   children: ReactNode;
 }
 
-export function GradientHeading({
+export function EditorialHeading({
   as: Tag = 'h2',
   surface,
   className = '',
   children,
-}: GradientHeadingProps) {
+}: EditorialHeadingProps) {
   return (
     <Tag
       className={`editorial-heading editorial-heading--${surface} ${className}`.trim()}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { KnollingBenchStage } from '../scene/KnollingBenchStage';
 import { isWebGLAvailable } from '../scene/webglSupport';
-import { GradientHeading } from './GradientHeading';
+import { EditorialHeading } from './EditorialHeading';
 
 export function KnollingBench() {
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -30,17 +30,16 @@ export function KnollingBench() {
         />
       )}
       <div className="bench-hero__inner">
-        <GradientHeading
+        <EditorialHeading
           as="h2"
-          surface="studio"
-          speed="section"
+          surface="obsidian"
           className="bench-hero__title"
         >
-          <span id="bench-heading">All 4 builds</span>
-        </GradientHeading>
+          <span id="bench-heading">Four local-first builds</span>
+        </EditorialHeading>
         <p className="bench-hero__sub">
-          Foxback, Lynxpace, Ghostcheck, and Vocab AI—every local-first tool inside
-          ZEFA-01. Open any row for its architecture, CLI command, and GitHub repo.
+          Inspect each tool’s architecture, copy its CLI command, or jump straight back
+          into 3D.
         </p>
       </div>
     </section>

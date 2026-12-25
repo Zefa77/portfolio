@@ -35,6 +35,7 @@ export interface HeroStageCallbacks {
   onKeyTypedFrom3D?: (char: string) => void;
   onComponentClick?: (slug: string) => void;
   onComponentHover?: (slug: string | null) => void;
+  onBeatChange?: (beat: BeatId) => void;
   onAutoTourChange?: (active: boolean) => void;
   onWebGLContextLost?: () => void;
 }
@@ -44,39 +45,50 @@ export const PIN_SPECS: PinAnchorSpec[] = [
     slotId: 'display_module',
     slug: 'foxback',
     label: 'Foxback',
-    anchorLocal: new THREE.Vector3(-0.15, 0.35, 0.06),
+    subtitle: 'Agent Meltdown Guard',
+    anchorLocal: new THREE.Vector3(-0.2, 0.55, 0.04),
     dir: 'up',
-    stemPx: 58,
+    stemPx: 54,
     targetT: 0.3,
   },
   {
     slotId: 'motherboard_module',
     slug: 'lynxpace',
     label: 'Lynxpace',
-    anchorLocal: new THREE.Vector3(0.0, 0.14, 0.0),
+    subtitle: 'Live ETA Engine',
+    anchorLocal: new THREE.Vector3(0.05, 0.14, -0.35),
     dir: 'up',
-    stemPx: 58,
+    stemPx: 54,
     targetT: 0.45,
   },
   {
     slotId: 'rf_module',
     slug: 'ghostcheck',
     label: 'Ghostcheck',
-    anchorLocal: new THREE.Vector3(0.0, 0.12, 0.0),
+    subtitle: '550-Site OSINT Audit',
+    anchorLocal: new THREE.Vector3(0.08, 0.1, 0.25),
     dir: 'down',
-    stemPx: 54,
+    stemPx: 48,
     targetT: 0.6,
   },
   {
     slotId: 'keyboard_module',
     slug: 'vocab-ai',
     label: 'Vocab AI',
-    anchorLocal: new THREE.Vector3(0.0, 0.16, 0.0),
+    subtitle: '0.8B Prompt Model',
+    anchorLocal: new THREE.Vector3(-0.15, 0.14, 0.2),
     dir: 'down',
-    stemPx: 56,
+    stemPx: 50,
     targetT: 0.75,
   },
 ];
+
+const MOBILE_PIN_STEM_PX: Record<PinnedSlotId, number> = {
+  display_module: 62,
+  motherboard_module: 34,
+  rf_module: 34,
+  keyboard_module: 62,
+};
 
 const PINNED_SLOTS: PinnedSlotId[] = [
   'display_module',
@@ -164,6 +176,7 @@ export class HeroWorkstationStage {
   private componentRaycaster = new THREE.Raycaster();
   private pointerNdc = new THREE.Vector2();
   private lastPinCoords = new Map<HardwareSlotId, { x: number; y: number; visible: boolean }>();
+  private lastPinMobileMode: boolean | null = null;
 
   private resizeObserver: ResizeObserver;
   private intersectionObserver: IntersectionObserver;
@@ -341,6 +354,13 @@ export class HeroWorkstationStage {
     // Paint initial frame synchronously so hero is instant on first paint
     this.renderFrame(0.016);
     this.wakeLoop();
+
+    // Wake loop once web fonts finish loading so repainted OLED & PCB textures render immediately
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!this.disposed) this.wakeLoop();
+      });
+    }
   }
 
   public setTerminalState(lines: string[], input: string): void {
@@ -362,15 +382,23 @@ export class HeroWorkstationStage {
     window.scrollTo({ top: y, behavior: instant ? 'auto' : 'smooth' });
   }
 
-  /** Focuses one of the 4 hardware modules by slug and triggers its "How it works" callback */
-  public focusComponent(slug: string): void {
+  /** Focuses one of the 4 hardware modules by slug, optionally triggering its click callback */
+  public focusComponent(slug: string, notifyClick = false): void {
     const spec = PIN_SPECS.find((p) => p.slug === slug);
     if (!spec) return;
     this.stopAutoTour();
     if (this.lastBeat !== spec.slug) {
       this.scrollToProgress(spec.targetT);
     }
-    this.callbacks.onComponentClick?.(spec.slug);
+    if (notifyClick) {
+      this.callbacks.onComponentClick?.(spec.slug);
+    }
+    this.wakeLoop();
+  }
+
+  /** Highlights a 3D hardware module & pin when hovered from DOM controls (e.g. Exploded Dock) */
+  public setHoveredSlotFromDom(slotId: PinnedSlotId | null): void {
+    this.setHoveredSlot(slotId);
     this.wakeLoop();
   }
 
@@ -442,12 +470,18 @@ export class HeroWorkstationStage {
     const raw = (window.scrollY - this.trackTop) / this.trackScrollable;
     this.targetProgress = Math.max(0, Math.min(1, raw));
 
-    const past = window.scrollY > this.trackTop + this.trackScrollable + this.viewportH * 0.16;
+    const past = window.scrollY >= this.trackTop + this.trackScrollable - 4;
     if (past !== this.lastPast) {
       this.lastPast = past;
       document.documentElement.dataset.past = past ? 'true' : 'false';
-      if (past && this.autoTourActive) {
-        this.stopAutoTour();
+      if (past) {
+        if (this.lastFilm !== 'night') {
+          this.lastFilm = 'night';
+          this.syncThemeColor('night');
+        }
+        if (this.autoTourActive) {
+          this.stopAutoTour();
+        }
       }
     }
   }
@@ -868,6 +902,21 @@ export class HeroWorkstationStage {
 
     // Project 4 Exploded Pins directly via transform: translate3d()
     const pinsVisible = ev.pinOpacity > 0.08;
+    const mobileChanged = this.lastPinMobileMode !== isMobile;
+    if (mobileChanged) {
+      this.lastPinMobileMode = isMobile;
+      for (const spec of PIN_SPECS) {
+        const el = this.bindings.pinEls.get(spec.slotId);
+        if (!el) continue;
+        const stem = isMobile ? MOBILE_PIN_STEM_PX[spec.slotId as PinnedSlotId] : spec.stemPx;
+        el.style.setProperty('--stem-h', `${stem}px`);
+      }
+    }
+
+    const clampX = isMobile ? 90 : 132;
+    const clampTop = 104;
+    const clampBot = 136;
+
     for (const spec of PIN_SPECS) {
       const el = this.bindings.pinEls.get(spec.slotId);
       if (!el) continue;
@@ -887,8 +936,8 @@ export class HeroWorkstationStage {
 
       const rawX = (this.tmpNdc.x * 0.5 + 0.5) * this.viewportW;
       const rawY = (-this.tmpNdc.y * 0.5 + 0.5) * this.viewportH;
-      const x = Math.max(68, Math.min(this.viewportW - 68, rawX));
-      const y = Math.max(76, Math.min(this.viewportH - 92, rawY));
+      const x = Math.max(clampX, Math.min(this.viewportW - clampX, rawX));
+      const y = Math.max(clampTop, Math.min(this.viewportH - clampBot, rawY));
 
       if (!prev || !prev.visible) {
         el.dataset.visible = 'true';
@@ -957,6 +1006,7 @@ export class HeroWorkstationStage {
       this.bindings.sceneEls.forEach((el, slug) => {
         el.dataset.active = slug === ev.beat ? 'true' : 'false';
       });
+      this.callbacks.onBeatChange?.(ev.beat);
     }
   }
 

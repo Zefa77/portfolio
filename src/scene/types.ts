@@ -91,6 +91,7 @@ export interface PinAnchorSpec {
   slotId: HardwareSlotId;
   slug: string;
   label: string;
+  subtitle: string;
   anchorLocal: THREE.Vector3;
   dir: 'up' | 'down';
   stemPx: number;

@@ -8,7 +8,16 @@ import {
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
-import { ExternalLink, Github, Pause, Play } from 'lucide-react';
+import {
+  Activity,
+  ArrowLeft,
+  ArrowUpRight,
+  ExternalLink,
+  GitFork,
+  Github,
+  Pause,
+  Play,
+} from 'lucide-react';
 import {
   FLAGSHIP_PROJECTS,
   OWNER,
@@ -16,20 +25,24 @@ import {
   type ProjectItem,
 } from '../data/projects';
 import { HeroWorkstationStage, PIN_SPECS } from '../scene/HeroWorkstationStage';
+import type { BeatId } from '../scene/choreography/timeline';
+import type { PinnedSlotId } from '../scene/types';
 import { isWebGLAvailable } from '../scene/webglSupport';
 import { autocompleteInput, executeTerminalCommand } from '../terminal/commands';
-import { GradientHeading } from './GradientHeading';
+import { ArchitecturePipeline } from './ArchitecturePipeline';
+import { EditorialHeading } from './EditorialHeading';
 import { ProjectSceneWidget } from './SceneWidgets';
+
+export type SceneViewMode = 'demo' | 'how';
 
 export interface StickyStageHandle {
   scrollToProgress: (p: number, opts?: { instant?: boolean }) => void;
+  focusComponent: (slug: string, viewMode?: SceneViewMode) => void;
 }
 
 interface StickyStageProps {
   onOpenHowItWorks: (project: ProjectItem) => void;
 }
-
-type SceneViewMode = 'demo' | 'how';
 
 const INITIAL_TERMINAL_LINES = [
   'It still works.',
@@ -40,6 +53,13 @@ const INITIAL_TERMINAL_LINES = [
 
 const QUICK_CHIPS = ['help', 'projects', 'how foxback', 'github', 'bench'] as const;
 
+const CLOSEUP_BEATS = new Set<BeatId>([
+  'foxback',
+  'lynxpace',
+  'ghostcheck',
+  'vocab-ai',
+]);
+
 export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
   function StickyStage({ onOpenHowItWorks }, ref) {
     const trackRef = useRef<HTMLElement | null>(null);
@@ -48,16 +68,20 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
     const progressBarRef = useRef<HTMLDivElement | null>(null);
     const wallTitleRef = useRef<HTMLDivElement | null>(null);
     const openingRef = useRef<HTMLDivElement | null>(null);
-    const explodedCaptionRef = useRef<HTMLParagraphElement | null>(null);
+    const explodedDockRef = useRef<HTMLDivElement | null>(null);
     const nightOverlayRef = useRef<HTMLDivElement | null>(null);
     const screenHitboxRef = useRef<HTMLButtonElement | null>(null);
     const terminalInputRef = useRef<HTMLInputElement | null>(null);
 
     const sceneRefs = useRef<Map<string, HTMLElement>>(new Map());
     const pinRefs = useRef<Map<HardwareSlotId, HTMLElement>>(new Map());
+    const viewTabRefs = useRef<
+      Record<string, { demo: HTMLButtonElement | null; how: HTMLButtonElement | null }>
+    >({});
     const stageCtrlRef = useRef<HeroWorkstationStage | null>(null);
 
     const [webglOk, setWebglOk] = useState(true);
+    const [activeBeat, setActiveBeat] = useState<BeatId>('hero');
     const [sceneModes, setSceneModes] = useState<Record<string, SceneViewMode>>({});
     const [tourActive, setTourActive] = useState(false);
     const [termLines, setTermLines] = useState<string[]>(INITIAL_TERMINAL_LINES);
@@ -68,6 +92,40 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
     const setProjectViewMode = useCallback((slug: string, mode: SceneViewMode) => {
       setSceneModes((prev) => (prev[slug] === mode ? prev : { ...prev, [slug]: mode }));
     }, []);
+
+    const scrollToTargetT = useCallback((targetT: number, instant = false) => {
+      if (stageCtrlRef.current) {
+        stageCtrlRef.current.stopAutoTour();
+        stageCtrlRef.current.scrollToProgress(targetT, { instant });
+      } else if (trackRef.current) {
+        const top = trackRef.current.offsetTop;
+        const span = Math.max(1, trackRef.current.offsetHeight - window.innerHeight);
+        const reduced =
+          instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({
+          top: Math.round(top + targetT * span),
+          behavior: reduced ? 'auto' : 'smooth',
+        });
+      }
+    }, []);
+
+    const focusComponentInternal = useCallback(
+      (slug: string, viewMode?: SceneViewMode) => {
+        const match = FLAGSHIP_PROJECTS.find((p) => p.slug === slug);
+        if (!match) return;
+        if (viewMode) {
+          setProjectViewMode(slug, viewMode);
+          scrollToTargetT(match.sceneTargetT);
+          return;
+        }
+        if (stageCtrlRef.current) {
+          stageCtrlRef.current.focusComponent(slug);
+        } else {
+          scrollToTargetT(match.sceneTargetT);
+        }
+      },
+      [scrollToTargetT, setProjectViewMode],
+    );
 
     const runCommand = useCallback(
       (raw: string) => {
@@ -123,7 +181,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
         !progressBarRef.current ||
         !wallTitleRef.current ||
         !openingRef.current ||
-        !explodedCaptionRef.current ||
+        !explodedDockRef.current ||
         !nightOverlayRef.current ||
         !screenHitboxRef.current
       ) {
@@ -138,7 +196,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
           progressBarEl: progressBarRef.current,
           wallTitleEl: wallTitleRef.current,
           openingEl: openingRef.current,
-          explodedCaptionEl: explodedCaptionRef.current,
+          explodedCaptionEl: explodedDockRef.current,
           nightOverlayEl: nightOverlayRef.current,
           screenHitboxEl: screenHitboxRef.current,
           sceneEls: sceneRefs.current,
@@ -158,6 +216,9 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
           },
           onComponentClick: (slug) => {
             setProjectViewModeRef.current(slug, 'how');
+          },
+          onBeatChange: (beat) => {
+            setActiveBeat(beat);
           },
           onAutoTourChange: (active) => {
             setTourActive(active);
@@ -192,8 +253,11 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
             });
           }
         },
+        focusComponent: (slug: string, viewMode?: SceneViewMode) => {
+          focusComponentInternal(slug, viewMode);
+        },
       }),
-      [],
+      [focusComponentInternal],
     );
 
     const handleTerminalSubmit = (e: FormEvent) => {
@@ -230,15 +294,40 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
       setProjectViewMode(slug, 'how');
       if (stageCtrlRef.current) {
         stageCtrlRef.current.focusComponent(slug);
-      } else if (trackRef.current) {
-        const top = trackRef.current.offsetTop;
-        const span = Math.max(1, trackRef.current.offsetHeight - window.innerHeight);
-        window.scrollTo({
-          top: Math.round(top + targetT * span),
-          behavior: 'smooth',
-        });
+      } else {
+        scrollToTargetT(targetT);
       }
     };
+
+    const handleCloseupSwitch = (targetSlug: string) => {
+      const currentMode: SceneViewMode = sceneModes[activeBeat] ?? 'demo';
+      const targetProject = FLAGSHIP_PROJECTS.find((p) => p.slug === targetSlug);
+      if (!targetProject) return;
+      setProjectViewMode(targetSlug, currentMode);
+      scrollToTargetT(targetProject.sceneTargetT);
+    };
+
+    const handleViewTabKeyDown = (
+      slug: string,
+      currentMode: SceneViewMode,
+      e: ReactKeyboardEvent<HTMLDivElement>,
+    ) => {
+      let nextMode: SceneViewMode | null = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        nextMode = currentMode === 'demo' ? 'how' : 'demo';
+      } else if (e.key === 'Home') {
+        nextMode = 'demo';
+      } else if (e.key === 'End') {
+        nextMode = 'how';
+      }
+      if (nextMode) {
+        e.preventDefault();
+        setProjectViewMode(slug, nextMode);
+        viewTabRefs.current[slug]?.[nextMode]?.focus();
+      }
+    };
+
+    const isCloseupBeat = CLOSEUP_BEATS.has(activeBeat);
 
     return (
       <section
@@ -248,29 +337,33 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
         aria-label="Zefa77 Disassembling Workstation"
       >
         <div className="stage-viewport">
-          {/* Tactile Day & Night Studio Backdrop */}
+          {/* Luminous Studio Day & Matte Night Backdrop */}
           <div className="stage-backdrop" aria-hidden="true">
             <div ref={nightBackdropRef} className="stage-backdrop__night" />
           </div>
 
-          {/* Wall Typography (behind 3D computer plane) — ONLY Zefa77 */}
+          {/* Unobstructed Hero Wall Typography — ONLY Zefa77 */}
           <div ref={wallTitleRef} className="stage-wall-title" data-active="true">
-            <GradientHeading
+            <EditorialHeading
               as="h1"
               surface="studio"
-              speed="hero"
               className="hero-wall-name"
             >
               {OWNER.handle}
-            </GradientHeading>
+            </EditorialHeading>
           </div>
 
           {/* 3D WebGL Canvas Mount */}
           {webglOk ? (
             <div ref={canvasHostRef} className="stage-canvas-host" />
           ) : (
-            <div className="stage-fallback" aria-hidden="true">
-              <svg viewBox="0 0 420 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <div className="stage-fallback">
+              <svg
+                viewBox="0 0 420 320"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
                 <rect
                   x="60"
                   y="24"
@@ -278,16 +371,16 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                   height="182"
                   rx="16"
                   fill="#26292E"
-                  stroke="#F2EFE9"
+                  stroke="#F4F1EA"
                   strokeWidth="6"
                 />
                 <rect x="78" y="42" width="264" height="146" rx="8" fill="#0D0E11" />
                 <text
-                  x="98"
-                  y="108"
+                  x="96"
+                  y="112"
                   fill="#F4C97A"
-                  fontFamily="Space Grotesk, sans-serif"
-                  fontSize="26"
+                  fontFamily="Satoshi, -apple-system, sans-serif"
+                  fontSize="24"
                   fontWeight="700"
                 >
                   Zefa77 · Scroll to inspect
@@ -309,10 +402,13 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                   height="28"
                   rx="8"
                   fill="#EFECE5"
-                  stroke="#16171A"
+                  stroke="#161513"
                   strokeWidth="3"
                 />
               </svg>
+              <a href="#work" className="action-link action-link--studio stage-fallback__link">
+                Browse all 4 builds
+              </a>
             </div>
           )}
 
@@ -332,7 +428,11 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                 className="studio-cta studio-cta--secondary"
                 onClick={() => stageCtrlRef.current?.toggleAutoTour()}
               >
-                {tourActive ? <Pause size={15} /> : <Play size={15} />}
+                {tourActive ? (
+                  <Pause size={15} aria-hidden="true" />
+                ) : (
+                  <Play size={15} aria-hidden="true" />
+                )}
                 <span>{tourActive ? 'Pause tour' : 'Auto tour'}</span>
               </button>
               <a
@@ -341,13 +441,13 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                 rel="noopener noreferrer"
                 className="action-link action-link--studio"
               >
-                <Github size={16} />
+                <Github size={16} aria-hidden="true" />
                 <span>github.com/{OWNER.handle}</span>
               </a>
             </div>
           </div>
 
-          {/* 4 Interactive 3D-Projected Exploded Pins */}
+          {/* 4 Interactive 3D-Projected 2-Line Exploded Pins */}
           <div className="stage-pins" aria-label="Exploded computer components">
             {PIN_SPECS.map((pin) => (
               <div
@@ -368,24 +468,99 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                   className="stage-pin__btn"
                   onClick={() => handlePinInspect(pin.slug, pin.targetT)}
                 >
-                  {pin.label}
+                  <span className="stage-pin__head">
+                    <span className="stage-pin__title">{pin.label}</span>
+                    <ArrowUpRight
+                      size={16}
+                      className="stage-pin__arrow"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="stage-pin__sub">{pin.subtitle}</span>
                 </button>
               </div>
             ))}
           </div>
 
-          {/* Exploded View Bottom-Right Prompt */}
-          <p
-            ref={explodedCaptionRef}
-            className="stage-exploded-caption"
+          {/* Exploded View Bottom Quick-Jump Component Dock */}
+          <div
+            ref={explodedDockRef}
+            className="stage-exploded-dock"
             data-active="false"
+            aria-label="Quick component selector"
           >
-            Click any component to see how it works, or keep scrolling.
-          </p>
+            <span className="stage-exploded-dock__hint">
+              Click any part to inspect, or scroll
+            </span>
+            <div className="stage-exploded-dock__items">
+              {PIN_SPECS.map((pin) => (
+                <button
+                  key={pin.slotId}
+                  type="button"
+                  className="stage-exploded-dock__btn"
+                  onMouseEnter={() =>
+                    stageCtrlRef.current?.setHoveredSlotFromDom(
+                      pin.slotId as PinnedSlotId,
+                    )
+                  }
+                  onMouseLeave={() =>
+                    stageCtrlRef.current?.setHoveredSlotFromDom(null)
+                  }
+                  onFocus={() =>
+                    stageCtrlRef.current?.setHoveredSlotFromDom(
+                      pin.slotId as PinnedSlotId,
+                    )
+                  }
+                  onBlur={() =>
+                    stageCtrlRef.current?.setHoveredSlotFromDom(null)
+                  }
+                  onClick={() => handlePinInspect(pin.slug, pin.targetT)}
+                >
+                  <span className="stage-exploded-dock__name">{pin.label}</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Close-Up Orientation & Module Switcher Bar */}
+          <nav
+            className="stage-closeup-nav"
+            data-active={isCloseupBeat ? 'true' : 'false'}
+            aria-label="Component close-up navigation"
+          >
+            <button
+              type="button"
+              className="stage-closeup-nav__back"
+              onClick={() => scrollToTargetT(0.195)}
+            >
+              <ArrowLeft size={15} aria-hidden="true" />
+              <span>All parts</span>
+            </button>
+
+            <div className="stage-closeup-nav__pills" role="group" aria-label="Switch component">
+              {FLAGSHIP_PROJECTS.map((project) => (
+                <button
+                  key={project.slug}
+                  type="button"
+                  className="stage-closeup-nav__pill"
+                  data-active={activeBeat === project.slug ? 'true' : 'false'}
+                  aria-current={activeBeat === project.slug ? 'step' : undefined}
+                  onClick={() => handleCloseupSwitch(project.slug)}
+                >
+                  {project.shortLabel}
+                </button>
+              ))}
+            </div>
+          </nav>
 
           {/* 4 Project Close-Up Inspection Scenes with In-Place Live Demo | How It Works */}
           {FLAGSHIP_PROJECTS.map((project) => {
             const viewMode: SceneViewMode = sceneModes[project.slug] ?? 'demo';
+            const demoTabId = `scene-tab-${project.slug}-demo`;
+            const howTabId = `scene-tab-${project.slug}-how`;
+            const panelId = `scene-panel-${project.slug}`;
+
             return (
               <article
                 key={project.slug}
@@ -398,82 +573,76 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                 data-view={viewMode}
                 aria-label={`${project.name} close-up`}
               >
-                <GradientHeading
+                <EditorialHeading
                   as="h2"
                   surface="studio"
-                  speed="section"
                   className="stage-scene__title"
                 >
                   {project.name}
-                </GradientHeading>
+                </EditorialHeading>
                 <p className="stage-scene__lead">{project.tagline}</p>
 
                 <div
                   className="scene-view-tabs"
                   role="tablist"
                   aria-label={`${project.name} inspection mode`}
+                  onKeyDown={(e) => handleViewTabKeyDown(project.slug, viewMode, e)}
                 >
                   <button
+                    ref={(el) => {
+                      const entry = (viewTabRefs.current[project.slug] ??= {
+                        demo: null,
+                        how: null,
+                      });
+                      entry.demo = el;
+                    }}
+                    id={demoTabId}
                     type="button"
                     role="tab"
                     aria-selected={viewMode === 'demo'}
+                    aria-controls={panelId}
+                    tabIndex={viewMode === 'demo' ? 0 : -1}
                     data-active={viewMode === 'demo' ? 'true' : 'false'}
-                    className={`scene-view-tab ${
-                      viewMode === 'demo' ? 'scene-view-tab--active' : ''
-                    }`}
+                    className="scene-view-tab"
                     onClick={() => setProjectViewMode(project.slug, 'demo')}
                   >
-                    <span className="scene-view-tab__dot" aria-hidden="true" />
+                    <Activity size={15} aria-hidden="true" />
                     <span>Live Demo</span>
                   </button>
                   <button
+                    ref={(el) => {
+                      const entry = (viewTabRefs.current[project.slug] ??= {
+                        demo: null,
+                        how: null,
+                      });
+                      entry.how = el;
+                    }}
+                    id={howTabId}
                     type="button"
                     role="tab"
                     aria-selected={viewMode === 'how'}
+                    aria-controls={panelId}
+                    tabIndex={viewMode === 'how' ? 0 : -1}
                     data-active={viewMode === 'how' ? 'true' : 'false'}
-                    className={`scene-view-tab ${
-                      viewMode === 'how' ? 'scene-view-tab--active' : ''
-                    }`}
+                    className="scene-view-tab"
                     onClick={() => setProjectViewMode(project.slug, 'how')}
                   >
-                    <span className="scene-view-tab__dot" aria-hidden="true" />
+                    <GitFork size={15} aria-hidden="true" />
                     <span>How it works</span>
                   </button>
                 </div>
 
-                {viewMode === 'demo' ? (
-                  <ProjectSceneWidget slug={project.slug} />
-                ) : (
-                  <div
-                    className="scene-how-panel"
-                    role="tabpanel"
-                    aria-label={`How ${project.name} works`}
-                  >
-                    <div className="scene-how-panel__head">
-                      <h3 className="scene-how-panel__title">How it works</h3>
-                      <span className="scene-how-panel__stack">
-                        {project.stack.slice(0, 4).join(' / ')}
-                      </span>
-                    </div>
-                    <ol className="scene-how-steps">
-                      {project.howItWorks.map((step, i) => (
-                        <li key={step.title} className="scene-how-step">
-                          <span className="scene-how-step__num">0{i + 1}</span>
-                          <div>
-                            <h4 className="scene-how-step__title">{step.title}</h4>
-                            <code className="scene-how-step__file">{step.fileRef}</code>
-                            <p className="scene-how-step__detail">{step.detail}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                    {project.cliCommand && (
-                      <div className="scene-how-panel__cli">
-                        <span>$ {project.cliCommand}</span>
-                      </div>
-                    )}
-                  </div>
-                )}
+                <div
+                  id={panelId}
+                  role="tabpanel"
+                  aria-labelledby={viewMode === 'demo' ? demoTabId : howTabId}
+                >
+                  {viewMode === 'demo' ? (
+                    <ProjectSceneWidget slug={project.slug} />
+                  ) : (
+                    <ArchitecturePipeline project={project} variant="compact" />
+                  )}
+                </div>
 
                 <div className="stage-scene__links">
                   <a
@@ -482,7 +651,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                     rel="noopener noreferrer"
                     className="action-link action-link--studio"
                   >
-                    <Github size={16} />
+                    <Github size={16} aria-hidden="true" />
                     <span>github.com/{project.githubLabel}</span>
                   </a>
                   {project.liveUrl && (
@@ -492,7 +661,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                       rel="noopener noreferrer"
                       className="action-link action-link--studio"
                     >
-                      <ExternalLink size={15} />
+                      <ExternalLink size={15} aria-hidden="true" />
                       <span>{project.liveLabel ?? 'Live site'}</span>
                     </a>
                   )}
@@ -513,17 +682,16 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
 
           {/* Night Reassembly Interactive Terminal Side Control */}
           <div ref={nightOverlayRef} className="stage-night" data-active="false">
-            <GradientHeading
+            <EditorialHeading
               as="h2"
               surface="night"
-              speed="section"
               className="stage-night__title"
             >
               It still works.
-            </GradientHeading>
+            </EditorialHeading>
             <p className="stage-night__copy">
-              Type a command or click the 3D keys directly. Keep scrolling for the
-              full breakdown.
+              Type a command or click the 3D keys directly. Keep scrolling for all
+              four builds.
             </p>
 
             <div className="stage-night__chips">
@@ -563,6 +731,18 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
               />
             </form>
           </div>
+
+          {/* Persistent Floating Pause Tour Pill */}
+          {tourActive && activeBeat !== 'hero' && (
+            <button
+              type="button"
+              className="stage-tour-pill"
+              onClick={() => stageCtrlRef.current?.toggleAutoTour()}
+            >
+              <Pause size={14} aria-hidden="true" />
+              <span>Pause tour</span>
+            </button>
+          )}
 
           {/* Minimal Scroll Progress Rail */}
           <div className="stage-progress-rail" aria-hidden="true">

@@ -1,21 +1,70 @@
-import { useEffect } from 'react';
-import { X, Github, ExternalLink } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { ExternalLink, Github, X } from 'lucide-react';
 import type { ProjectItem } from '../data/projects';
-import { GradientHeading } from './GradientHeading';
+import { ArchitecturePipeline } from './ArchitecturePipeline';
+import { EditorialHeading } from './EditorialHeading';
 
 interface HowItWorksModalProps {
   project: ProjectItem | null;
   onClose: () => void;
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function HowItWorksModal({ project, onClose }: HowItWorksModalProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
   useEffect(() => {
     if (!project) return;
+
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeBtnRef.current?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+
+        const first = focusables[0]!;
+        const last = focusables[focusables.length - 1]!;
+        const active = document.activeElement as HTMLElement | null;
+
+        if (e.shiftKey) {
+          if (!active || active === first || !dialogRef.current.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !dialogRef.current.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+      previouslyFocused?.focus();
+    };
   }, [project, onClose]);
 
   if (!project) return null;
@@ -29,103 +78,68 @@ export function HowItWorksModal({ project, onClose }: HowItWorksModalProps) {
       }}
     >
       <div
-        className="modal-dialog"
+        ref={dialogRef}
+        className="modal-dialog modal-dialog--obsidian"
         role="dialog"
         aria-modal="true"
         aria-labelledby="how-modal-title"
       >
         <div className="modal-header">
-          <div>
-            <GradientHeading
+          <div className="modal-header__copy">
+            <EditorialHeading
               as="h2"
-              surface="charcoal"
-              speed="section"
+              surface="obsidian"
               className="modal-title"
             >
               <span id="how-modal-title">{project.name}</span>
-            </GradientHeading>
-            <p
-              style={{
-                margin: 0,
-                color: 'var(--bone-muted)',
-                fontSize: '0.96rem',
-                maxWidth: '54ch',
-              }}
-            >
-              {project.tagline}
-            </p>
+            </EditorialHeading>
+            <p className="modal-tagline">{project.tagline}</p>
           </div>
 
           <button
+            ref={closeBtnRef}
             type="button"
             className="modal-close"
             onClick={onClose}
             aria-label="Close architecture view"
           >
-            <X size={18} strokeWidth={2.4} />
+            <X size={18} strokeWidth={2.2} aria-hidden="true" />
           </button>
         </div>
 
+        <div className="modal-metrics">
+          {project.metrics.map((metric) => (
+            <span key={metric} className="modal-metric">
+              {metric}
+            </span>
+          ))}
+        </div>
+
         <div className="modal-body">
-          <div className="bench-metrics" style={{ marginBottom: 18 }}>
-            {project.metrics.map((m) => (
-              <span key={m} className="bench-metric">
-                {m}
-              </span>
-            ))}
-          </div>
+          <ArchitecturePipeline project={project} variant="modal" />
+        </div>
 
-          <p className="about-prose" style={{ marginBottom: 20 }}>
-            {project.summary}
-          </p>
-
-          <div className="bench-arch-card" style={{ marginBottom: 22 }}>
-            <div className="bench-arch-card__head">
-              <h3 className="bench-arch-card__title">How it works</h3>
-              <span className="bench-arch-card__stack">{project.stack.join(' / ')}</span>
-            </div>
-            <ol className="arch-steps">
-              {project.howItWorks.map((step, i) => (
-                <li key={step.title} className="arch-step">
-                  <span className="arch-step__num">0{i + 1}</span>
-                  <div>
-                    <h4 className="arch-step__title">{step.title}</h4>
-                    <code className="arch-step__file">{step.fileRef}</code>
-                    <p className="arch-step__detail">{step.detail}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          {project.cliCommand && (
-            <div className="bench-cli-row" style={{ marginBottom: 20 }}>
-              <span>$ {project.cliCommand}</span>
-            </div>
-          )}
-
-          <div className="contact-card__actions">
+        <div className="modal-footer">
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ink-btn"
+          >
+            <Github size={16} aria-hidden="true" />
+            <span>github.com/{project.githubLabel}</span>
+          </a>
+          {project.liveUrl && (
             <a
-              href={project.githubUrl}
+              href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="ink-btn"
+              className="ink-btn ink-btn--ghost-dark"
             >
-              <Github size={16} />
-              <span>github.com/{project.githubLabel}</span>
+              <ExternalLink size={16} aria-hidden="true" />
+              <span>{project.liveLabel ?? 'Live site'}</span>
             </a>
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ink-btn ink-btn--ghost"
-              >
-                <ExternalLink size={16} />
-                <span>{project.liveLabel ?? 'Live site'}</span>
-              </a>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </div>

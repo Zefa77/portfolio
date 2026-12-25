@@ -1,7 +1,13 @@
 import { useState } from 'react';
-import { Check, Copy, ExternalLink, Github } from 'lucide-react';
+import {
+  ArrowUp,
+  ArrowUpRight,
+  Check,
+  Copy,
+  ExternalLink,
+  Github,
+} from 'lucide-react';
 import { OWNER, PROJECTS } from '../data/projects';
-import { GradientHeading } from './GradientHeading';
 
 interface ContactFooterProps {
   onJumpTop: () => void;
@@ -14,98 +20,114 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
     try {
       await navigator.clipboard.writeText(cmd);
       setCopiedCmd(cmd);
-      window.setTimeout(() => setCopiedCmd(null), 1600);
+      window.setTimeout(() => {
+        setCopiedCmd((prev) => (prev === cmd ? null : prev));
+      }, 1600);
     } catch {
       // Clipboard unavailable
     }
   };
 
+  const quickstarts = PROJECTS.filter((p) => Boolean(p.cliCommand));
+
   return (
     <>
-      <section id="contact" className="contact-section" aria-labelledby="contact-heading">
-        <div className="contact-grid">
-          <div>
-            <GradientHeading
-              as="h2"
-              surface="studio"
-              speed="section"
-              className="contact-title"
-            >
-              <span id="contact-heading">Run it locally.</span>
-            </GradientHeading>
-            <p className="contact-lead">
-              All 4 tools are open source under github.com/{OWNER.handle} with zero cloud
-              accounts, zero telemetry, and clear local quickstarts.
-            </p>
-            <a
-              href={OWNER.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="action-link action-link--studio"
-            >
-              <Github size={17} />
-              <span>github.com/{OWNER.handle}</span>
-            </a>
-          </div>
+      <section
+        id="contact"
+        className="contact-section"
+        aria-labelledby="contact-heading"
+      >
+        <div className="contact-inner">
+          <div className="contact-spotlight">
+            <div className="contact-header">
+              <h2 id="contact-heading" className="contact-title">
+                Run it locally.
+              </h2>
 
-          <div className="contact-card">
-            <h3 className="contact-card__title">GitHub repositories</h3>
-            <ul className="contact-repo-list">
-              {PROJECTS.map((repo) => (
-                <li key={repo.slug} className="contact-repo-item">
-                  <div>
-                    <div className="contact-repo-name">{repo.name}</div>
-                    <div className="contact-repo-cmd">
-                      {repo.cliCommand ?? `github.com/${repo.githubLabel}`}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    {repo.cliCommand && (
-                      <button
-                        type="button"
-                        className="bench-copy-btn"
-                        onClick={() => copyCommand(repo.cliCommand!)}
-                        aria-label={`Copy ${repo.cliCommand}`}
-                      >
-                        {copiedCmd === repo.cliCommand ? (
-                          <Check size={14} />
-                        ) : (
-                          <Copy size={14} />
-                        )}
-                      </button>
-                    )}
-                    <a
-                      href={repo.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="action-link action-link--charcoal"
+              <p className="contact-lead">
+                All four builds are open source on GitHub—zero cloud accounts,
+                zero telemetry, and instant local quickstarts.
+              </p>
+
+              <div className="contact-actions">
+                <a
+                  href={OWNER.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cta-btn cta-btn--amber"
+                >
+                  <Github size={17} aria-hidden="true" />
+                  <span>Explore on GitHub</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+                <a
+                  href={OWNER.pagesUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cta-btn cta-btn--glass"
+                >
+                  <ExternalLink size={16} aria-hidden="true" />
+                  <span>Live Hub</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="contact-cli-deck">
+              <p className="contact-cli-deck__label">
+                Instant local quickstarts · Click to copy
+              </p>
+              <div
+                className="contact-cli-grid"
+                aria-label="One-click local quickstart commands"
+              >
+                {quickstarts.map((repo) => {
+                  const cmd = repo.cliCommand!;
+                  const isCopied = copiedCmd === cmd;
+                  return (
+                    <button
+                      key={repo.slug}
+                      type="button"
+                      className="contact-cli-card"
+                      data-copied={isCopied ? 'true' : 'false'}
+                      onClick={() => copyCommand(cmd)}
+                      aria-label={`Copy ${repo.name} quickstart command: ${cmd}`}
                     >
-                      {repo.githubLabel}
-                    </a>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            <div className="contact-card__actions">
-              <a
-                href={OWNER.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ink-btn"
-              >
-                <Github size={16} />
-                <span>github.com/{OWNER.handle}</span>
-              </a>
-              <a
-                href={OWNER.pagesUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ink-btn ink-btn--ghost"
-              >
-                <ExternalLink size={16} />
-                <span>Live Hub</span>
-              </a>
+                      <span className="contact-cli-card__top">
+                        <span className="contact-cli-card__meta">
+                          <span className="contact-cli-card__name">
+                            {repo.shortLabel}
+                          </span>
+                          <span className="contact-cli-card__role">
+                            {repo.pinSubtitle}
+                          </span>
+                        </span>
+                        <span className="contact-cli-card__status">
+                          {isCopied ? (
+                            <>
+                              <Check size={13} aria-hidden="true" />
+                              <span>Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy size={13} aria-hidden="true" />
+                              <span>Copy</span>
+                            </>
+                          )}
+                        </span>
+                      </span>
+                      <code className="contact-cli-card__cmd">
+                        <span
+                          className="contact-cli-card__prompt"
+                          aria-hidden="true"
+                        >
+                          $
+                        </span>{' '}
+                        {cmd}
+                      </code>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
@@ -113,33 +135,50 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
 
       <footer className="site-footer">
         <div className="site-footer__inner">
-          <div className="site-footer__id">{OWNER.handle}</div>
-          <div className="site-footer__links">
+          <div className="site-footer__brand">
+            <span className="site-footer__id">{OWNER.handle}</span>
+          </div>
+
+          <nav className="site-footer__links" aria-label="Footer navigation">
             <a
               href="#top"
+              className="site-footer__link site-footer__top-link"
               onClick={(e) => {
                 e.preventDefault();
                 onJumpTop();
               }}
             >
-              Reassemble
+              <span>Reassemble</span>
+              <ArrowUp size={14} aria-hidden="true" />
             </a>
-            <a href="#work">Projects</a>
-            <a href="#about">About</a>
-            <a href={OWNER.githubUrl} target="_blank" rel="noopener noreferrer">
+            <span className="site-footer__sep" aria-hidden="true">
+              ·
+            </span>
+            <a href="#work" className="site-footer__link">
+              Builds
+            </a>
+            <span className="site-footer__sep" aria-hidden="true">
+              ·
+            </span>
+            <a href="#about" className="site-footer__link">
+              About
+            </a>
+            <span className="site-footer__sep" aria-hidden="true">
+              ·
+            </span>
+            <a
+              href={OWNER.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="site-footer__link"
+            >
               GitHub
             </a>
-            {PROJECTS.map((project) => (
-              <a
-                key={project.slug}
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {project.name}
-              </a>
-            ))}
-          </div>
+          </nav>
+
+          <p className="site-footer__note">
+            Local-first open-source software · Zero cloud · Built for your machine
+          </p>
         </div>
       </footer>
     </>

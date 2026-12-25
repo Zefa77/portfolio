@@ -38,6 +38,26 @@ function toTexture(canvas: HTMLCanvasElement, isColor: boolean, repeat = false):
   return tex;
 }
 
+/**
+ * Repaints a text-bearing procedural CanvasTexture once fonts ("Satoshi" + "JetBrains Mono")
+ * finish loading, safely guarded against already-disposed textures.
+ */
+function attachFontRepaint(tex: THREE.CanvasTexture, drawFn: () => void): THREE.CanvasTexture {
+  if (typeof document === 'undefined' || !document.fonts?.ready) return tex;
+  let disposed = false;
+  const origDispose = tex.dispose.bind(tex);
+  tex.dispose = () => {
+    disposed = true;
+    origDispose();
+  };
+  document.fonts.ready.then(() => {
+    if (disposed) return;
+    drawFn();
+    tex.needsUpdate = true;
+  });
+  return tex;
+}
+
 function hexToRgb(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
   const n = parseInt(clean, 16);
@@ -303,31 +323,158 @@ export function createMotherboardTextures(palette: WorkstationPalette): PcbTextu
     mCtx.fill();
   });
 
-  // Crisp Warm Bone Silkscreen Legends
-  aCtx.fillStyle = 'rgba(242, 239, 233, 0.92)';
-  aCtx.font = '600 26px "IBM Plex Mono", monospace';
-  aCtx.fillText('ZEFA77 // LYNX-REV 2.4', 110, 748);
-  aCtx.font = '500 20px "IBM Plex Mono", monospace';
-  aCtx.fillStyle = 'rgba(242, 239, 233, 0.78)';
-  aCtx.fillText('U1 LYNXHORIZON', 420, 275);
-  aCtx.fillText('CLK 24.000M', 710, 185);
-  aCtx.fillText('SQLITE WAL', 110, 185);
+  const drawAlbedo = () => {
+    // Base moss-green solder mask
+    aCtx.fillStyle = palette.pcbSolderMask;
+    aCtx.fillRect(0, 0, S, S);
 
-  // Port silkscreens below the 3 front sockets
-  aCtx.textAlign = 'center';
-  aCtx.font = '600 24px "IBM Plex Mono", monospace';
-  aCtx.fillStyle = '#F2EFE9';
-  aCtx.fillText('CLAUDE', 220, 976);
-  aCtx.fillText('CODEX', 512, 976);
-  aCtx.fillText('GEMINI', 804, 976);
-  aCtx.textAlign = 'left';
+    // Subtle woven FR4 fiberglass grid micro-texture
+    aCtx.strokeStyle = 'rgba(242, 239, 233, 0.038)';
+    aCtx.lineWidth = 1;
+    for (let i = 0; i < S; i += 16) {
+      aCtx.beginPath();
+      aCtx.moveTo(i, 0);
+      aCtx.lineTo(i, S);
+      aCtx.stroke();
+      aCtx.beginPath();
+      aCtx.moveTo(0, i);
+      aCtx.lineTo(S, i);
+      aCtx.stroke();
+    }
 
-  // Warm bone silkscreen border lines
-  aCtx.strokeStyle = 'rgba(242, 239, 233, 0.42)';
-  aCtx.lineWidth = 3;
-  aCtx.strokeRect(356, 292, 312, 278);
+    const drawAlbedoTrace = (points: Array<[number, number]>, width = 5, gold = true) => {
+      aCtx.beginPath();
+      points.forEach(([x, y], idx) => {
+        if (idx === 0) aCtx.moveTo(x, y);
+        else aCtx.lineTo(x, y);
+      });
+      aCtx.lineWidth = width;
+      aCtx.lineCap = 'round';
+      aCtx.lineJoin = 'round';
+      aCtx.strokeStyle = gold ? '#D8B35A' : '#2D5C49';
+      aCtx.stroke();
+    };
 
-  const map = toTexture(albedoC, true);
+    // Top edge gold contact fingers
+    for (let i = 0; i < 22; i++) {
+      const x = 230 + i * 26;
+      aCtx.fillStyle = '#DFBA62';
+      aCtx.fillRect(x, 16, 15, 58);
+    }
+
+    // Routed 45-degree bus traces from central CPU socket (512, 430) to 3 front ports
+    portCenters.forEach((px, pIdx) => {
+      for (let j = -3; j <= 3; j++) {
+        const sx = 512 + (pIdx - 1) * 95 + j * 12;
+        const sy = 560;
+        const ex = px + j * 14;
+        const midY = 670 + Math.abs(j) * 14;
+        drawAlbedoTrace(
+          [
+            [sx, sy],
+            [sx, midY],
+            [ex, midY + 46],
+            [ex, 845],
+          ],
+          4.5,
+          true,
+        );
+      }
+    });
+
+    // Left & right memory / power buses
+    for (let k = 0; k < 8; k++) {
+      const y = 260 + k * 28;
+      drawAlbedoTrace(
+        [
+          [135, y],
+          [240, y],
+          [285, y + 32],
+          [375, y + 32],
+        ],
+        4,
+        k % 2 === 0,
+      );
+      drawAlbedoTrace(
+        [
+          [650, y + 14],
+          [755, y + 14],
+          [795, y - 16],
+          [905, y - 16],
+        ],
+        4,
+        k % 2 === 0,
+      );
+    }
+
+    // Upper clock traces
+    for (let k = 0; k < 6; k++) {
+      const x = 350 + k * 58;
+      drawAlbedoTrace(
+        [
+          [x, 76],
+          [x, 165],
+          [x + (k < 3 ? 26 : -26), 215],
+          [x + (k < 3 ? 26 : -26), 295],
+        ],
+        4,
+        true,
+      );
+    }
+
+    // Via drill rings
+    vias.forEach(([vx, vy]) => {
+      aCtx.beginPath();
+      aCtx.arc(vx, vy, 9, 0, Math.PI * 2);
+      aCtx.fillStyle = '#DFBA62';
+      aCtx.fill();
+      aCtx.beginPath();
+      aCtx.arc(vx, vy, 4, 0, Math.PI * 2);
+      aCtx.fillStyle = '#0D1F18';
+      aCtx.fill();
+    });
+
+    // 4 Gold mounting corner rings
+    corners.forEach(([cx, cy]) => {
+      aCtx.beginPath();
+      aCtx.arc(cx, cy, 34, 0, Math.PI * 2);
+      aCtx.fillStyle = '#D9B45A';
+      aCtx.fill();
+      aCtx.beginPath();
+      aCtx.arc(cx, cy, 18, 0, Math.PI * 2);
+      aCtx.fillStyle = '#0A1712';
+      aCtx.fill();
+    });
+
+    // Crisp Warm Bone Silkscreen Legends (clear of CMOS cell at ~184,706 and front I/O sockets at ~915)
+    aCtx.textAlign = 'left';
+    aCtx.fillStyle = 'rgba(242, 239, 233, 0.94)';
+    aCtx.font = '600 25px "JetBrains Mono", monospace';
+    aCtx.fillText('ZEFA77 // LYNX-REV 2.4', 340, 638);
+    aCtx.font = '500 20px "JetBrains Mono", monospace';
+    aCtx.fillStyle = 'rgba(242, 239, 233, 0.8)';
+    aCtx.fillText('U1 LYNXHORIZON', 420, 275);
+    aCtx.fillText('CLK 24.000M', 598, 128);
+    aCtx.fillText('SQLITE WAL', 110, 185);
+
+    // Port silkscreens cleanly ABOVE the 3 front sockets (y = 812, clear of socket bodies at y ~ 865..965)
+    aCtx.textAlign = 'center';
+    aCtx.font = '600 24px "JetBrains Mono", monospace';
+    aCtx.fillStyle = '#F2EFE9';
+    aCtx.fillText('CLAUDE', 220, 812);
+    aCtx.fillText('CODEX', 512, 812);
+    aCtx.fillText('GEMINI', 804, 812);
+    aCtx.textAlign = 'left';
+
+    // Warm bone silkscreen border lines
+    aCtx.strokeStyle = 'rgba(242, 239, 233, 0.42)';
+    aCtx.lineWidth = 3;
+    aCtx.strokeRect(356, 292, 312, 278);
+  };
+
+  drawAlbedo();
+
+  const map = attachFontRepaint(toTexture(albedoC, true), drawAlbedo);
   const metalnessMap = toTexture(metalC, false);
   const roughnessMap = toTexture(roughC, false);
   const bumpMap = toTexture(bumpC, false);
@@ -349,178 +496,188 @@ export function createMotherboardTextures(palette: WorkstationPalette): PcbTextu
 /** Laser-etched brushed aluminum CPU IHS texture */
 export function createCpuIhsTexture(): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(512, 512);
-  const grad = ctx.createLinearGradient(0, 0, 512, 512);
-  grad.addColorStop(0, '#E4E6EA');
-  grad.addColorStop(0.5, '#D2D6DC');
-  grad.addColorStop(1, '#BCC1C9');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 512);
+  const draw = () => {
+    const grad = ctx.createLinearGradient(0, 0, 512, 512);
+    grad.addColorStop(0, '#E4E6EA');
+    grad.addColorStop(0.5, '#D2D6DC');
+    grad.addColorStop(1, '#BCC1C9');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle horizontal brushed lines
-  ctx.fillStyle = 'rgba(22, 23, 26, 0.04)';
-  for (let y = 0; y < 512; y += 3) {
-    ctx.fillRect(0, y, 512, 1);
-  }
+    // Subtle horizontal brushed lines
+    ctx.fillStyle = 'rgba(22, 23, 26, 0.04)';
+    for (let y = 0; y < 512; y += 3) {
+      ctx.fillRect(0, y, 512, 1);
+    }
 
-  // Border etch
-  ctx.strokeStyle = 'rgba(22, 23, 26, 0.24)';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(26, 26, 460, 460);
+    // Border etch
+    ctx.strokeStyle = 'rgba(22, 23, 26, 0.24)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(26, 26, 460, 460);
 
-  // Pin 1 signal-amber triangle
-  ctx.fillStyle = '#E05A2B';
-  ctx.beginPath();
-  ctx.moveTo(42, 470);
-  ctx.lineTo(74, 470);
-  ctx.lineTo(42, 438);
-  ctx.closePath();
-  ctx.fill();
+    // Pin 1 signal-amber triangle
+    ctx.fillStyle = '#E05A2B';
+    ctx.beginPath();
+    ctx.moveTo(42, 470);
+    ctx.lineTo(74, 470);
+    ctx.lineTo(42, 438);
+    ctx.closePath();
+    ctx.fill();
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#16171A';
-  ctx.font = '700 66px "Space Grotesk", sans-serif';
-  ctx.fillText('Lynxpace', 256, 248);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#16171A';
+    ctx.font = '700 64px "Satoshi", sans-serif';
+    ctx.fillText('Lynxpace', 256, 248);
 
-  ctx.fillStyle = '#333740';
-  ctx.font = '600 24px "IBM Plex Mono", monospace';
-  ctx.fillText('lynxhorizon-1 · ETA', 256, 298);
+    ctx.fillStyle = '#1f2127';
+    ctx.font = '600 26px "JetBrains Mono", monospace';
+    ctx.fillText('lynxhorizon-1 · ETA', 256, 300);
 
-  ctx.fillStyle = '#555A65';
-  ctx.font = '500 18px "IBM Plex Mono", monospace';
-  ctx.fillText('Zefa77 // 50.4ms CPU', 256, 420);
-
-  return toTexture(c, true);
+    ctx.fillStyle = '#2c2f37';
+    ctx.font = '600 20px "JetBrains Mono", monospace';
+    ctx.fillText('Zefa77 // 50.4ms CPU', 256, 420);
+  };
+  draw();
+  return attachFontRepaint(toTexture(c, true), draw);
 }
 
 /** RF / OSINT Transceiver PCB with gold meander PCB antenna */
 export function createRfPcbTexture(palette: WorkstationPalette): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(512, 768);
-  ctx.fillStyle = palette.pcbSolderMask;
-  ctx.fillRect(0, 0, 512, 768);
+  const draw = () => {
+    ctx.fillStyle = palette.pcbSolderMask;
+    ctx.fillRect(0, 0, 512, 768);
 
-  // Gold meander antenna trace along top band
-  ctx.strokeStyle = '#E2BC60';
-  ctx.lineWidth = 14;
-  ctx.lineCap = 'square';
-  ctx.lineJoin = 'miter';
-  ctx.beginPath();
-  ctx.moveTo(56, 170);
-  for (let i = 0; i < 6; i++) {
-    const x = 56 + i * 74;
-    ctx.lineTo(x, 42);
-    ctx.lineTo(x + 37, 42);
-    ctx.lineTo(x + 37, 156);
-    if (i < 5) ctx.lineTo(x + 74, 156);
-  }
-  ctx.stroke();
-
-  // Keepout dotted line
-  ctx.strokeStyle = 'rgba(242, 239, 233, 0.55)';
-  ctx.lineWidth = 3;
-  ctx.setLineDash([10, 8]);
-  ctx.beginPath();
-  ctx.moveTo(28, 200);
-  ctx.lineTo(484, 200);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Bottom header pins
-  for (let i = 0; i < 12; i++) {
-    ctx.fillStyle = '#DFBA62';
+    // Gold meander antenna trace along top band
+    ctx.strokeStyle = '#E2BC60';
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'square';
+    ctx.lineJoin = 'miter';
     ctx.beginPath();
-    ctx.arc(62 + i * 35, 718, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#0D1F18';
+    ctx.moveTo(56, 170);
+    for (let i = 0; i < 6; i++) {
+      const x = 56 + i * 74;
+      ctx.lineTo(x, 42);
+      ctx.lineTo(x + 37, 42);
+      ctx.lineTo(x + 37, 156);
+      if (i < 5) ctx.lineTo(x + 74, 156);
+    }
+    ctx.stroke();
+
+    // Keepout dotted line
+    ctx.strokeStyle = 'rgba(242, 239, 233, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 8]);
     ctx.beginPath();
-    ctx.arc(62 + i * 35, 718, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
+    ctx.moveTo(28, 200);
+    ctx.lineTo(484, 200);
+    ctx.stroke();
+    ctx.setLineDash([]);
 
-  // Traces & silkscreen
-  ctx.fillStyle = '#F2EFE9';
-  ctx.font = '600 22px "IBM Plex Mono", monospace';
-  ctx.fillText('OSINT-RF // 550', 48, 658);
-  ctx.font = '500 18px "IBM Plex Mono", monospace';
-  ctx.fillStyle = '#F4C97A';
-  ctx.fillText('127.0.0.1 LOOPBACK', 48, 686);
+    // Bottom header pins
+    for (let i = 0; i < 12; i++) {
+      ctx.fillStyle = '#DFBA62';
+      ctx.beginPath();
+      ctx.arc(62 + i * 35, 718, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0D1F18';
+      ctx.beginPath();
+      ctx.arc(62 + i * 35, 718, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-  return toTexture(c, true);
+    // Traces & silkscreen
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#F2EFE9';
+    ctx.font = '600 22px "JetBrains Mono", monospace';
+    ctx.fillText('OSINT-RF // 550', 48, 658);
+    ctx.font = '500 18px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#F4C97A';
+    ctx.fillText('127.0.0.1 LOOPBACK', 48, 686);
+  };
+  draw();
+  return attachFontRepaint(toTexture(c, true), draw);
 }
 
 /** Stamped brushed-nickel EMI RF Shield Can */
 export function createRfShieldTexture(): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(512, 512);
-  const grad = ctx.createLinearGradient(0, 0, 512, 512);
-  grad.addColorStop(0, '#E2E4E8');
-  grad.addColorStop(0.55, '#CBCFD6');
-  grad.addColorStop(1, '#B6BBC4');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 512);
+  const draw = () => {
+    const grad = ctx.createLinearGradient(0, 0, 512, 512);
+    grad.addColorStop(0, '#E2E4E8');
+    grad.addColorStop(0.55, '#CBCFD6');
+    grad.addColorStop(1, '#B6BBC4');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
 
-  ctx.strokeStyle = 'rgba(22, 23, 26, 0.24)';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(20, 20, 472, 472);
+    ctx.strokeStyle = 'rgba(22, 23, 26, 0.24)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(20, 20, 472, 472);
 
-  // Corner stamped dimples
-  const d = [54, 458];
-  d.forEach((x) =>
-    d.forEach((y) => {
-      ctx.beginPath();
-      ctx.arc(x, y, 12, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(22, 23, 26, 0.22)';
-      ctx.fill();
-    }),
-  );
+    // Corner stamped dimples
+    const d = [54, 458];
+    d.forEach((x) =>
+      d.forEach((y) => {
+        ctx.beginPath();
+        ctx.arc(x, y, 12, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(22, 23, 26, 0.22)';
+        ctx.fill();
+      }),
+    );
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#16171A';
-  ctx.font = '700 58px "Space Grotesk", sans-serif';
-  ctx.fillText('Ghostcheck', 256, 232);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#16171A';
+    ctx.font = '700 56px "Satoshi", sans-serif';
+    ctx.fillText('Ghostcheck', 256, 232);
 
-  ctx.fillStyle = '#E05A2B';
-  ctx.font = '600 23px "IBM Plex Mono", monospace';
-  ctx.fillText('550 SITES · 0 DB', 256, 282);
+    ctx.fillStyle = '#E05A2B';
+    ctx.font = '600 23px "JetBrains Mono", monospace';
+    ctx.fillText('550 SITES · 0 DB', 256, 282);
 
-  ctx.fillStyle = '#333740';
-  ctx.font = '600 18px "IBM Plex Mono", monospace';
-  ctx.fillText('NDJSON STREAM // Zefa77', 256, 392);
-
-  return toTexture(c, true);
+    ctx.fillStyle = '#333740';
+    ctx.font = '600 18px "JetBrains Mono", monospace';
+    ctx.fillText('NDJSON STREAM // Zefa77', 256, 392);
+  };
+  draw();
+  return attachFontRepaint(toTexture(c, true), draw);
 }
 
 /** GPU Anodized Backplate & Shroud Accent Texture (ZEFA-01 Local Compute) */
 export function createGpuPlateTexture(palette: WorkstationPalette): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(1024, 512);
-  ctx.fillStyle = palette.chassisSecondary;
-  ctx.fillRect(0, 0, 1024, 512);
+  const draw = () => {
+    ctx.fillStyle = palette.chassisSecondary;
+    ctx.fillRect(0, 0, 1024, 512);
 
-  // Diagonal architectural ventilation graphics
-  ctx.strokeStyle = 'rgba(210, 214, 220, 0.14)';
-  ctx.lineWidth = 10;
-  for (let x = 660; x < 980; x += 28) {
-    ctx.beginPath();
-    ctx.moveTo(x, 60);
-    ctx.lineTo(x - 60, 452);
-    ctx.stroke();
-  }
+    // Diagonal architectural ventilation graphics
+    ctx.strokeStyle = 'rgba(210, 214, 220, 0.14)';
+    ctx.lineWidth = 10;
+    for (let x = 660; x < 980; x += 28) {
+      ctx.beginPath();
+      ctx.moveTo(x, 60);
+      ctx.lineTo(x - 60, 452);
+      ctx.stroke();
+    }
 
-  // Signal amber precision bar
-  ctx.fillStyle = palette.accentPrimary;
-  ctx.fillRect(44, 44, 936, 12);
+    // Signal amber precision bar
+    ctx.fillStyle = palette.accentPrimary;
+    ctx.fillRect(44, 44, 936, 12);
 
-  ctx.fillStyle = '#F2EFE9';
-  ctx.font = '700 52px "Space Grotesk", sans-serif';
-  ctx.fillText('ZEFA-01 · LOCAL COMPUTE', 56, 206);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#F2EFE9';
+    ctx.font = '700 52px "Satoshi", sans-serif';
+    ctx.fillText('ZEFA-01 · LOCAL COMPUTE', 56, 206);
 
-  ctx.fillStyle = palette.accentGlow;
-  ctx.font = '600 25px "IBM Plex Mono", monospace';
-  ctx.fillText('VOCAB AI · 0.8B GGUF · Q4_K_M · 509.9 MiB', 56, 266);
+    ctx.fillStyle = palette.accentGlow;
+    ctx.font = '600 25px "JetBrains Mono", monospace';
+    ctx.fillText('VOCAB AI · 0.8B GGUF · Q4_K_M · 509.9 MiB', 56, 266);
 
-  ctx.fillStyle = '#B8B2A6';
-  ctx.font = '500 22px "IBM Plex Mono", monospace';
-  ctx.fillText('ZERO CLOUD · LOCAL INFERENCE CORE // Zefa77', 56, 434);
-
-  return toTexture(c, true);
+    ctx.fillStyle = '#B8B2A6';
+    ctx.font = '500 22px "JetBrains Mono", monospace';
+    ctx.fillText('ZERO CLOUD · LOCAL INFERENCE CORE // Zefa77', 56, 434);
+  };
+  draw();
+  return attachFontRepaint(toTexture(c, true), draw);
 }
 
 /** Chassis badge / Monitor rear spec plaque */
@@ -530,22 +687,25 @@ export function createSerialPlaqueTexture(
   dark = true,
 ): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(512, 160);
-  ctx.fillStyle = dark ? '#17191D' : '#EFECE5';
-  ctx.fillRect(0, 0, 512, 160);
+  const draw = () => {
+    ctx.fillStyle = dark ? '#17191D' : '#EFECE5';
+    ctx.fillRect(0, 0, 512, 160);
 
-  ctx.strokeStyle = dark ? 'rgba(242, 239, 233, 0.28)' : '#16171A';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(8, 8, 496, 144);
+    ctx.strokeStyle = dark ? 'rgba(242, 239, 233, 0.28)' : '#16171A';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(8, 8, 496, 144);
 
-  ctx.fillStyle = dark ? '#F2EFE9' : '#16171A';
-  ctx.font = '600 52px "IBM Plex Mono", monospace';
-  ctx.fillText(title, 34, 82);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = dark ? '#F2EFE9' : '#16171A';
+    ctx.font = '600 52px "JetBrains Mono", monospace';
+    ctx.fillText(title, 34, 82);
 
-  ctx.fillStyle = dark ? '#F4C97A' : '#E05A2B';
-  ctx.font = '600 24px "IBM Plex Mono", monospace';
-  ctx.fillText(subtitle, 34, 124);
-
-  return toTexture(c, true);
+    ctx.fillStyle = dark ? '#F4C97A' : '#E05A2B';
+    ctx.font = '600 24px "JetBrains Mono", monospace';
+    ctx.fillText(subtitle, 34, 124);
+  };
+  draw();
+  return attachFontRepaint(toTexture(c, true), draw);
 }
 
 /** Radial soft contact ambient-occlusion plane texture */
