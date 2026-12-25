@@ -1,0 +1,858 @@
+import * as THREE from 'three';
+import type { WorkstationPalette, WorkstationRig } from '../types';
+import {
+  createCpuIhsTexture,
+  createGpuPlateTexture,
+  createMotherboardTextures,
+  createRfPcbTexture,
+  createRfShieldTexture,
+  createSerialPlaqueTexture,
+} from '../textures/proceduralPbr';
+import {
+  createBeveledBoxGeometry,
+  createFanRotor,
+  createHexScrewGeometry,
+  createWindowFrameGeometry,
+} from './primitives';
+import { createMechanicalKeyboard } from './keyboardMesh';
+
+/**
+ * Shared procedural factory building the complete ZEFA-01 Modular Industrial Workstation.
+ * Imported identically by both HeroWorkstationStage and KnollingBenchStage so every single
+ * part, texture, and finish matches 1:1.
+ */
+export function createWorkstationRig(
+  palette: WorkstationPalette,
+  screenTexture: THREE.Texture | null,
+): WorkstationRig {
+  const root = new THREE.Group();
+  root.name = 'zefa01_workstation';
+
+  const geometries: THREE.BufferGeometry[] = [];
+  const materials: THREE.Material[] = [];
+  const textures: THREE.Texture[] = [];
+
+  const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
+    geometries.push(g);
+    return g;
+  };
+  const trackMat = <T extends THREE.Material>(m: T): T => {
+    materials.push(m);
+    return m;
+  };
+  const trackTex = <T extends THREE.Texture>(t: T): T => {
+    textures.push(t);
+    return t;
+  };
+
+  // ─── Shared PBR Material Pool ───
+  const chassisMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: palette.chassisPrimary,
+      roughness: 0.36,
+      metalness: 0.14,
+    }),
+  );
+
+  const darkMetalMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: palette.chassisSecondary,
+      roughness: 0.38,
+      metalness: 0.42,
+    }),
+  );
+
+  const aluminumMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: palette.aluminumTrim,
+      roughness: 0.26,
+      metalness: 0.82,
+    }),
+  );
+
+  const brassMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#D8B35A',
+      roughness: 0.25,
+      metalness: 0.88,
+    }),
+  );
+
+  const copperMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#C8764C',
+      roughness: 0.28,
+      metalness: 0.88,
+    }),
+  );
+
+  const accentCyanMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: palette.accentPrimary,
+      roughness: 0.24,
+      metalness: 0.2,
+      emissive: new THREE.Color(palette.accentGlow),
+      emissiveIntensity: 0.28,
+    }),
+  );
+
+  const matteBlackMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#101624',
+      roughness: 0.56,
+      metalness: 0.15,
+    }),
+  );
+
+  const siliconDieMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#192130',
+      roughness: 0.4,
+      metalness: 0.25,
+    }),
+  );
+
+  const glassMat = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: '#0D172B',
+      transmission: 0.52,
+      transparent: true,
+      opacity: 0.68,
+      roughness: 0.08,
+      metalness: 0.06,
+      ior: 1.52,
+      reflectivity: 0.92,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+    }),
+  );
+
+  const spinningFans: THREE.Object3D[] = [];
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 1. DISPLAY MODULE (Widescreen 16:10 Telemetry OLED Panel -> Foxback)
+  // ═══════════════════════════════════════════════════════════════════
+  const display_module = new THREE.Group();
+  display_module.name = 'display_module';
+
+  const dispBackGeo = trackGeo(createBeveledBoxGeometry(2.96, 1.76, 0.055, 0.08, 0.01));
+  const dispBack = new THREE.Mesh(dispBackGeo, darkMetalMat);
+  dispBack.castShadow = true;
+  dispBack.receiveShadow = true;
+  display_module.add(dispBack);
+
+  // Rear copper EMI shield foil
+  const emiGeo = trackGeo(new THREE.BoxGeometry(2.6, 1.44, 0.012));
+  const emiPlate = new THREE.Mesh(emiGeo, copperMat);
+  emiPlate.position.z = -0.028;
+  display_module.add(emiPlate);
+
+  // 4 brass corner mounting ears
+  const earGeo = trackGeo(new THREE.BoxGeometry(0.14, 0.14, 0.024));
+  const earPositions: Array<[number, number]> = [
+    [-1.49, 0.86],
+    [1.49, 0.86],
+    [-1.49, -0.86],
+    [1.49, -0.86],
+  ];
+  earPositions.forEach(([ex, ey]) => {
+    const ear = new THREE.Mesh(earGeo, brassMat);
+    ear.position.set(ex, ey, 0);
+    display_module.add(ear);
+  });
+
+  // Bottom T-CON driver strip + kapton FPC ribbon
+  const tconGeo = trackGeo(new THREE.BoxGeometry(1.5, 0.09, 0.03));
+  const tcon = new THREE.Mesh(tconGeo, brassMat);
+  tcon.position.set(0, -0.92, -0.01);
+  display_module.add(tcon);
+
+  // Active OLED glass quad (anti-glare matte coating so night screen spill never blooms a specular dot)
+  const screenMaterial = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: screenTexture ? 0xffffff : 0x070d19,
+      map: screenTexture ?? undefined,
+      emissive: new THREE.Color(screenTexture ? '#ffffff' : '#08182a'),
+      emissiveMap: screenTexture ?? undefined,
+      emissiveIntensity: screenTexture ? 0.96 : 0.25,
+      roughness: 0.62,
+      metalness: 0.0,
+    }),
+  );
+  const screenQuadGeo = trackGeo(new THREE.PlaneGeometry(2.84, 1.66));
+  const screenQuadMesh = new THREE.Mesh(screenQuadGeo, screenMaterial);
+  screenQuadMesh.position.z = 0.031;
+  display_module.add(screenQuadMesh);
+  root.add(display_module);
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 2. MONITOR FRONT BEZEL & REAR CNC SHELL + CANTILEVER STAND
+  // ═══════════════════════════════════════════════════════════════════
+  const monitor_front_bezel = new THREE.Group();
+  monitor_front_bezel.name = 'monitor_front_bezel';
+
+  const bezelGeo = trackGeo(
+    createWindowFrameGeometry(3.22, 2.02, 2.86, 1.68, 0.075, 0.13, 0.07, 0.022),
+  );
+  const bezelMesh = new THREE.Mesh(bezelGeo, chassisMat);
+  bezelMesh.castShadow = true;
+  bezelMesh.receiveShadow = true;
+  monitor_front_bezel.add(bezelMesh);
+
+  // Hairline anodized aluminum inner trim bezel
+  const trimGeo = trackGeo(
+    createWindowFrameGeometry(2.94, 1.76, 2.84, 1.66, 0.03, 0.09, 0.06, 0.008),
+  );
+  const trimMesh = new THREE.Mesh(trimGeo, aluminumMat);
+  trimMesh.position.z = 0.032;
+  monitor_front_bezel.add(trimMesh);
+
+  // Top sensor camera pill
+  const camGeo = trackGeo(new THREE.CapsuleGeometry(0.018, 0.09, 6, 10));
+  const camPill = new THREE.Mesh(camGeo, darkMetalMat);
+  camPill.rotation.z = Math.PI / 2;
+  camPill.position.set(0, 0.92, 0.038);
+  monitor_front_bezel.add(camPill);
+
+  // Subtle status LED on bezel bottom right
+  const dispLedGeo = trackGeo(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 12));
+  const dispLed = new THREE.Mesh(dispLedGeo, accentCyanMat);
+  dispLed.rotation.x = Math.PI / 2;
+  dispLed.position.set(1.24, -0.92, 0.036);
+  monitor_front_bezel.add(dispLed);
+  root.add(monitor_front_bezel);
+
+  // Monitor back shell + machined L-stand arm
+  const monitor_back_shell = new THREE.Group();
+  monitor_back_shell.name = 'monitor_back_shell';
+
+  const backShellGeo = trackGeo(createBeveledBoxGeometry(3.22, 2.02, 0.2, 0.13, 0.03));
+  const backShellMesh = new THREE.Mesh(backShellGeo, chassisMat);
+  backShellMesh.castShadow = true;
+  backShellMesh.receiveShadow = true;
+  monitor_back_shell.add(backShellMesh);
+
+  // Rear cooling vent ribs
+  const ventGeo = trackGeo(new THREE.BoxGeometry(0.03, 0.56, 0.03));
+  for (let i = -6; i <= 6; i++) {
+    const vent = new THREE.Mesh(ventGeo, darkMetalMat);
+    vent.position.set(i * 0.09, 0.48, -0.098);
+    monitor_back_shell.add(vent);
+  }
+
+  // Rear machined aluminum cantilever arm attached to monitor back shell
+  const armVertGeo = trackGeo(createBeveledBoxGeometry(0.46, 1.72, 0.1, 0.05, 0.015));
+  const armVert = new THREE.Mesh(armVertGeo, aluminumMat);
+  armVert.position.set(0, -0.88, -0.22);
+  armVert.castShadow = true;
+  monitor_back_shell.add(armVert);
+
+  const armJointGeo = trackGeo(createBeveledBoxGeometry(0.56, 0.42, 0.18, 0.05, 0.015));
+  const armJoint = new THREE.Mesh(armJointGeo, darkMetalMat);
+  armJoint.position.set(0, -0.04, -0.14);
+  monitor_back_shell.add(armJoint);
+
+  // Rear serial spec plaque
+  const rearPlaqueTex = trackTex(createSerialPlaqueTexture('ZEFA-01', 'LOCAL WORKSTATION', true));
+  const rearPlaqueMat = trackMat(
+    new THREE.MeshStandardMaterial({ map: rearPlaqueTex, roughness: 0.4, metalness: 0.2 }),
+  );
+  const rearPlaque = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(0.76, 0.24)), rearPlaqueMat);
+  rearPlaque.position.set(0.96, -0.68, -0.104);
+  rearPlaque.rotation.y = Math.PI;
+  monitor_back_shell.add(rearPlaque);
+  root.add(monitor_back_shell);
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 3. MAIN WORKSTATION MOTHERBOARD & CLOCK PCB (-> Lynxpace)
+  // ═══════════════════════════════════════════════════════════════════
+  const motherboard_module = new THREE.Group();
+  motherboard_module.name = 'motherboard_module';
+
+  const pcbSet = createMotherboardTextures(palette);
+  const pcbTopMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      map: pcbSet.map,
+      metalnessMap: pcbSet.metalnessMap,
+      roughnessMap: pcbSet.roughnessMap,
+      bumpMap: pcbSet.bumpMap,
+      bumpScale: 0.012,
+      metalness: 0.85,
+      roughness: 0.58,
+    }),
+  );
+  const pcbEdgeMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: palette.pcbSolderMask,
+      roughness: 0.65,
+      metalness: 0.1,
+    }),
+  );
+
+  // Box with PCB top texture mapped on +Y face (index 2)
+  const pcbBoardGeo = trackGeo(new THREE.BoxGeometry(1.62, 0.04, 1.32));
+  const pcbBoard = new THREE.Mesh(pcbBoardGeo, [
+    pcbEdgeMat,
+    pcbEdgeMat,
+    pcbTopMat,
+    pcbEdgeMat,
+    pcbEdgeMat,
+    pcbEdgeMat,
+  ]);
+  pcbBoard.castShadow = true;
+  pcbBoard.receiveShadow = true;
+  motherboard_module.add(pcbBoard);
+
+  // Central brushed aluminum CPU IHS with Lynxpace laser etch
+  const cpuTex = trackTex(createCpuIhsTexture());
+  const cpuTopMat = trackMat(
+    new THREE.MeshStandardMaterial({ map: cpuTex, roughness: 0.28, metalness: 0.72 }),
+  );
+  const cpuBase = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.54, 0.04, 0.54)),
+    siliconDieMat,
+  );
+  cpuBase.position.set(0, 0.04, -0.06);
+  motherboard_module.add(cpuBase);
+
+  const cpuIhs = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.46, 0.075, 0.46)), [
+    aluminumMat,
+    aluminumMat,
+    cpuTopMat,
+    aluminumMat,
+    aluminumMat,
+    aluminumMat,
+  ]);
+  cpuIhs.position.set(0, 0.078, -0.06);
+  cpuIhs.castShadow = true;
+  motherboard_module.add(cpuIhs);
+
+  // 2 Slotted DDR5 RAM DIMMs to the right of CPU
+  const ramGeo = trackGeo(new THREE.BoxGeometry(0.055, 0.15, 0.64));
+  [0.44, 0.55].forEach((rx) => {
+    const dimm = new THREE.Mesh(ramGeo, darkMetalMat);
+    dimm.position.set(rx, 0.095, -0.06);
+    dimm.castShadow = true;
+    motherboard_module.add(dimm);
+
+    const bar = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.057, 0.022, 0.62)),
+      accentCyanMat,
+    );
+    bar.position.set(rx, 0.175, -0.06);
+    motherboard_module.add(bar);
+  });
+
+  // Left VRM finned heatsink
+  const vrmBase = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.2, 0.12, 0.52)),
+    matteBlackMat,
+  );
+  vrmBase.position.set(-0.54, 0.08, -0.14);
+  vrmBase.castShadow = true;
+  motherboard_module.add(vrmBase);
+
+  // CMOS coin cell battery + brass retainer clip
+  const cmos = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.11, 0.11, 0.036, 20)),
+    aluminumMat,
+  );
+  cmos.position.set(-0.52, 0.038, 0.25);
+  motherboard_module.add(cmos);
+  const clip = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.14, 0.014, 0.03)), brassMat);
+  clip.position.set(-0.52, 0.058, 0.25);
+  clip.rotation.y = 0.55;
+  motherboard_module.add(clip);
+
+  // 3 Front labeled white I/O connector sockets (CLAUDE, CODEX, GEMINI)
+  const socketShellMat = trackMat(
+    new THREE.MeshStandardMaterial({ color: '#EAF0FA', roughness: 0.4, metalness: 0.05 }),
+  );
+  const socketGeo = trackGeo(new THREE.BoxGeometry(0.36, 0.1, 0.14));
+  const pinRowGeo = trackGeo(new THREE.BoxGeometry(0.28, 0.05, 0.05));
+  [-0.46, 0, 0.46].forEach((sx) => {
+    const sock = new THREE.Mesh(socketGeo, socketShellMat);
+    sock.position.set(sx, 0.07, 0.52);
+    sock.castShadow = true;
+    motherboard_module.add(sock);
+
+    const pins = new THREE.Mesh(pinRowGeo, brassMat);
+    pins.position.set(sx, 0.085, 0.52);
+    motherboard_module.add(pins);
+  });
+
+  // Instanced SMD capacitors (1 draw call)
+  const capCylGeo = trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.072, 12));
+  const smdPositions: Array<[number, number]> = [
+    [-0.36, -0.34], [-0.36, -0.22], [-0.36, -0.1], [-0.36, 0.02], [-0.36, 0.14],
+    [-0.66, 0.12], [-0.66, 0.28], [0.32, -0.42], [0.42, -0.42], [0.68, 0.22],
+    [0.68, 0.34], [0.34, 0.32], [-0.24, 0.34], [0.16, -0.44], [-0.14, -0.44],
+  ];
+  const smdCaps = new THREE.InstancedMesh(capCylGeo, aluminumMat, smdPositions.length);
+  const dummy = new THREE.Object3D();
+  smdPositions.forEach(([cx, cz], i) => {
+    dummy.position.set(cx, 0.055, cz);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    smdCaps.setMatrixAt(i, dummy.matrix);
+  });
+  smdCaps.instanceMatrix.needsUpdate = true;
+  motherboard_module.add(smdCaps);
+  root.add(motherboard_module);
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 4. DUAL-FAN SPATIAL COMPUTE GPU CARD (-> Cozy Twilight Globe)
+  // ═══════════════════════════════════════════════════════════════════
+  const gpu_module = new THREE.Group();
+  gpu_module.name = 'gpu_module';
+
+  const gpuShroudGeo = trackGeo(createBeveledBoxGeometry(1.56, 0.18, 0.84, 0.07, 0.018));
+  const gpuShroud = new THREE.Mesh(gpuShroudGeo, darkMetalMat);
+  gpuShroud.castShadow = true;
+  gpuShroud.receiveShadow = true;
+  gpu_module.add(gpuShroud);
+
+  // Top laser-etched anodized shroud / backplate accent
+  const gpuTex = trackTex(createGpuPlateTexture(palette));
+  const gpuPlateMat = trackMat(
+    new THREE.MeshStandardMaterial({ map: gpuTex, roughness: 0.32, metalness: 0.55 }),
+  );
+  const gpuBackPlate = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(1.48, 0.76)), gpuPlateMat);
+  gpuBackPlate.rotation.x = Math.PI / 2;
+  gpuBackPlate.position.y = -0.094;
+  gpu_module.add(gpuBackPlate);
+
+  // Twin recessed circular fan bays + live spinning 7-blade axial rotors
+  const fanWellGeo = trackGeo(new THREE.CylinderGeometry(0.32, 0.32, 0.03, 28));
+  const fanRingGeo = trackGeo(new THREE.TorusGeometry(0.32, 0.018, 10, 32));
+  [-0.38, 0.38].forEach((fx, idx) => {
+    const well = new THREE.Mesh(fanWellGeo, matteBlackMat);
+    well.position.set(fx, 0.086, 0);
+    gpu_module.add(well);
+
+    const ring = new THREE.Mesh(fanRingGeo, aluminumMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(fx, 0.095, 0);
+    gpu_module.add(ring);
+
+    const rotor = createFanRotor(0.3, aluminumMat, matteBlackMat);
+    rotor.rotation.x = -Math.PI / 2;
+    rotor.position.set(fx, 0.1, 0);
+    rotor.userData.spinDir = idx === 0 ? 1 : -1;
+    rotor.userData.spinBase = 3.8;
+    gpu_module.add(rotor);
+    spinningFans.push(rotor);
+  });
+
+  // 28 Instanced exposed aluminum heatsink fins along GPU front edge (1 draw call)
+  const finGeo = trackGeo(new THREE.BoxGeometry(0.016, 0.12, 0.78));
+  const finCount = 28;
+  const finInst = new THREE.InstancedMesh(finGeo, aluminumMat, finCount);
+  for (let i = 0; i < finCount; i++) {
+    dummy.position.set(-0.66 + i * 0.049, 0, 0.02);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    finInst.setMatrixAt(i, dummy.matrix);
+  }
+  finInst.instanceMatrix.needsUpdate = true;
+  gpu_module.add(finInst);
+
+  // Accent light bar along GPU front edge
+  const gpuLedBar = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(1.38, 0.026, 0.02)),
+    accentCyanMat,
+  );
+  gpuLedBar.position.set(0, 0.03, 0.422);
+  gpu_module.add(gpuLedBar);
+
+  // Gold PCIe x16 edge connector fingers
+  const pcieGeo = trackGeo(new THREE.BoxGeometry(0.76, 0.045, 0.07));
+  const pcie = new THREE.Mesh(pcieGeo, brassMat);
+  pcie.position.set(-0.22, -0.02, -0.44);
+  gpu_module.add(pcie);
+  root.add(gpu_module);
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 5. RF / OSINT TRANSCEIVER CARD + DIPOLE ANTENNA (-> Ghostcheck)
+  // ═══════════════════════════════════════════════════════════════════
+  const rf_module = new THREE.Group();
+  rf_module.name = 'rf_module';
+
+  const rfPcbTex = trackTex(createRfPcbTexture(palette));
+  const rfPcbMat = trackMat(
+    new THREE.MeshStandardMaterial({ map: rfPcbTex, roughness: 0.48, metalness: 0.3 }),
+  );
+  const rfBoard = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.68, 0.036, 0.96)), [
+    pcbEdgeMat,
+    pcbEdgeMat,
+    rfPcbMat,
+    pcbEdgeMat,
+    pcbEdgeMat,
+    pcbEdgeMat,
+  ]);
+  rfBoard.castShadow = true;
+  rfBoard.receiveShadow = true;
+  rf_module.add(rfBoard);
+
+  // Stamped brushed-nickel EMI shield can
+  const rfShieldTex = trackTex(createRfShieldTexture());
+  const rfShieldTopMat = trackMat(
+    new THREE.MeshStandardMaterial({ map: rfShieldTex, roughness: 0.24, metalness: 0.78 }),
+  );
+  const shieldCan = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.5, 0.08, 0.46)), [
+    aluminumMat,
+    aluminumMat,
+    rfShieldTopMat,
+    aluminumMat,
+    aluminumMat,
+    aluminumMat,
+  ]);
+  shieldCan.position.set(0, 0.056, 0.06);
+  shieldCan.castShadow = true;
+  rf_module.add(shieldCan);
+
+  // Pulsing TX/RX LED
+  const txLedMaterial = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: palette.accentPrimary,
+      emissive: new THREE.Color(palette.accentGlow),
+      emissiveIntensity: 1.6,
+      roughness: 0.2,
+    }),
+  );
+  const txLed = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.05, 0.03, 0.03)), txLedMaterial);
+  txLed.position.set(0.22, 0.03, 0.36);
+  rf_module.add(txLed);
+
+  // Brass SMA coaxial bulkhead nut
+  const smaNut = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.055, 0.055, 0.09, 6)),
+    brassMat,
+  );
+  smaNut.position.set(0.2, 0.06, -0.44);
+  rf_module.add(smaNut);
+  root.add(rf_module);
+
+  // Articulated Dipole Antenna (separate part for dramatic exploded silhouette)
+  const rf_antenna = new THREE.Group();
+  rf_antenna.name = 'rf_antenna';
+  const antBase = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.065, 0.08, 0.14, 16)),
+    darkMetalMat,
+  );
+  antBase.position.y = 0.07;
+  rf_antenna.add(antBase);
+
+  const antRod = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.022, 0.034, 1.48, 14)),
+    aluminumMat,
+  );
+  antRod.position.y = 0.84;
+  antRod.castShadow = true;
+  rf_antenna.add(antRod);
+
+  const antTip = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.048, 14, 14)), accentCyanMat);
+  antTip.position.y = 1.6;
+  rf_antenna.add(antTip);
+  root.add(rf_antenna);
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 6. 65% MECHANICAL CONTROL DECK (-> Vocab AI)
+  // ═══════════════════════════════════════════════════════════════════
+  const keyboard = createMechanicalKeyboard(palette, chassisMat, darkMetalMat, brassMat);
+  const keyboard_module = keyboard.group;
+  root.add(keyboard_module);
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 7. STRUCTURAL SFF CHASSIS TUB + GLASS PANEL + PSU + NVME + SCREWS
+  // ═══════════════════════════════════════════════════════════════════
+  const chassis_tub = new THREE.Group();
+  chassis_tub.name = 'chassis_tub';
+
+  // Hollow SFF aluminum tub built from bottom slab + 4 perimeter walls
+  const tubFloor = new THREE.Mesh(
+    trackGeo(createBeveledBoxGeometry(2.6, 0.09, 1.6, 0.1, 0.015)),
+    chassisMat,
+  );
+  tubFloor.position.y = 0.095;
+  tubFloor.castShadow = true;
+  tubFloor.receiveShadow = true;
+  chassis_tub.add(tubFloor);
+
+  // 4 silicone feet
+  const footGeo = trackGeo(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 16));
+  const footCoords: Array<[number, number]> = [
+    [-1.08, -0.58],
+    [1.08, -0.58],
+    [-1.08, 0.58],
+    [1.08, 0.58],
+  ];
+  footCoords.forEach(([fx, fz]) => {
+    const foot = new THREE.Mesh(footGeo, matteBlackMat);
+    foot.position.set(fx, 0.025, fz);
+    chassis_tub.add(foot);
+  });
+
+  // Front, Back, Left, Right walls (creating a real hollow interior cavity!)
+  const wallFront = new THREE.Mesh(
+    trackGeo(createBeveledBoxGeometry(2.6, 0.66, 0.09, 0.06, 0.012)),
+    chassisMat,
+  );
+  wallFront.position.set(0, 0.44, 0.755);
+  wallFront.castShadow = true;
+  wallFront.receiveShadow = true;
+  chassis_tub.add(wallFront);
+
+  const wallBack = new THREE.Mesh(
+    trackGeo(createBeveledBoxGeometry(2.6, 0.66, 0.09, 0.06, 0.012)),
+    chassisMat,
+  );
+  wallBack.position.set(0, 0.44, -0.755);
+  wallBack.castShadow = true;
+  chassis_tub.add(wallBack);
+
+  const wallLeft = new THREE.Mesh(
+    trackGeo(createBeveledBoxGeometry(0.09, 0.66, 1.54, 0.04, 0.01)),
+    chassisMat,
+  );
+  wallLeft.position.set(-1.255, 0.44, 0);
+  wallLeft.castShadow = true;
+  chassis_tub.add(wallLeft);
+
+  const wallRight = new THREE.Mesh(
+    trackGeo(createBeveledBoxGeometry(0.09, 0.66, 1.54, 0.04, 0.01)),
+    chassisMat,
+  );
+  wallRight.position.set(1.255, 0.44, 0);
+  wallRight.castShadow = true;
+  chassis_tub.add(wallRight);
+
+  // Dark inner floor liner
+  const innerFloor = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(2.38, 0.02, 1.38)),
+    darkMetalMat,
+  );
+  innerFloor.position.set(0, 0.145, 0);
+  chassis_tub.add(innerFloor);
+
+  // Front I/O detail: serial plate, dual USB-C, knurled rotary dial, speaker grille
+  const frontPlaqueTex = trackTex(createSerialPlaqueTexture('ZEFA-01', '@Zefa77', true));
+  const frontPlaqueMat = trackMat(
+    new THREE.MeshStandardMaterial({ map: frontPlaqueTex, roughness: 0.35, metalness: 0.25 }),
+  );
+  const frontPlaque = new THREE.Mesh(
+    trackGeo(new THREE.PlaneGeometry(0.56, 0.175)),
+    frontPlaqueMat,
+  );
+  frontPlaque.position.set(-0.78, 0.42, 0.804);
+  chassis_tub.add(frontPlaque);
+
+  // Tactile knurled rotary encoder dial
+  const dialBase = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.135, 0.145, 0.06, 24)),
+    aluminumMat,
+  );
+  dialBase.rotation.x = Math.PI / 2;
+  dialBase.position.set(0.28, 0.42, 0.82);
+  dialBase.castShadow = true;
+  chassis_tub.add(dialBase);
+
+  const dialIndicator = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.022, 0.06, 0.02)),
+    accentCyanMat,
+  );
+  dialIndicator.position.set(0.28, 0.48, 0.855);
+  chassis_tub.add(dialIndicator);
+
+  // Dual USB-C recessed slots + power LED
+  [-0.22, -0.06].forEach((ux) => {
+    const usb = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.09, 0.036, 0.02)),
+      matteBlackMat,
+    );
+    usb.position.set(ux, 0.42, 0.802);
+    chassis_tub.add(usb);
+  });
+
+  const pwrLed = new THREE.Mesh(
+    trackGeo(new THREE.CylinderGeometry(0.024, 0.024, 0.02, 12)),
+    accentCyanMat,
+  );
+  pwrLed.rotation.x = Math.PI / 2;
+  pwrLed.position.set(0.06, 0.42, 0.803);
+  chassis_tub.add(pwrLed);
+
+  // Side ventilation louver slots (right side visible in hero 3/4 view)
+  const louverGeo = trackGeo(new THREE.BoxGeometry(0.02, 0.024, 0.54));
+  for (let i = 0; i < 6; i++) {
+    const slot = new THREE.Mesh(louverGeo, darkMetalMat);
+    slot.position.set(1.302, 0.28 + i * 0.056, -0.08);
+    chassis_tub.add(slot);
+  }
+
+  // Rear 80mm Exhaust Fan mounted inside rear right wall
+  const exhaustHousing = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.56, 0.56, 0.08)),
+    matteBlackMat,
+  );
+  exhaustHousing.position.set(0.84, 0.44, -0.66);
+  chassis_tub.add(exhaustHousing);
+
+  const exhaustRotor = createFanRotor(0.24, aluminumMat, aluminumMat);
+  exhaustRotor.position.set(0.84, 0.44, -0.65);
+  exhaustRotor.userData.spinDir = 1;
+  exhaustRotor.userData.spinBase = 2.4;
+  chassis_tub.add(exhaustRotor);
+  spinningFans.push(exhaustRotor);
+  root.add(chassis_tub);
+
+  // Smoked tempered-glass top lid with perimeter aluminum bezel
+  const glass_panel = new THREE.Group();
+  glass_panel.name = 'glass_panel';
+
+  const glassSheet = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(2.44, 0.03, 1.44)),
+    glassMat,
+  );
+  glass_panel.add(glassSheet);
+
+  const glassFrame = new THREE.Mesh(
+    trackGeo(createWindowFrameGeometry(2.54, 1.54, 2.28, 1.28, 0.042, 0.08, 0.04, 0.01)),
+    darkMetalMat,
+  );
+  glassFrame.rotation.x = Math.PI / 2;
+  glass_panel.add(glassFrame);
+  root.add(glass_panel);
+
+  // Compact GaN PSU block + braided cables
+  const psu_block = new THREE.Group();
+  psu_block.name = 'psu_block';
+  const psuBody = new THREE.Mesh(
+    trackGeo(createBeveledBoxGeometry(0.56, 0.38, 0.42, 0.04, 0.012)),
+    aluminumMat,
+  );
+  psuBody.castShadow = true;
+  psu_block.add(psuBody);
+  for (let i = 0; i < 4; i++) {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.28, -0.06 + i * 0.04, -0.08 + i * 0.05),
+      new THREE.Vector3(-0.46, -0.1 + i * 0.04, -0.04 + i * 0.05),
+      new THREE.Vector3(-0.56, -0.22, -0.02 + i * 0.04),
+    ]);
+    const wire = new THREE.Mesh(
+      trackGeo(new THREE.TubeGeometry(curve, 12, 0.014, 8, false)),
+      i === 0 ? accentCyanMat : matteBlackMat,
+    );
+    psu_block.add(wire);
+  }
+  root.add(psu_block);
+
+  // Finned NVMe Neural Storage Blade
+  const nvme_blade = new THREE.Group();
+  nvme_blade.name = 'nvme_blade';
+  const nvmeBody = new THREE.Mesh(
+    trackGeo(createBeveledBoxGeometry(0.36, 0.62, 0.08, 0.04, 0.01)),
+    darkMetalMat,
+  );
+  nvmeBody.castShadow = true;
+  nvme_blade.add(nvmeBody);
+
+  const nvmeTab = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.24, 0.07, 0.028)),
+    accentCyanMat,
+  );
+  nvmeTab.position.y = 0.34;
+  nvme_blade.add(nvmeTab);
+
+  const nvmeGold = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.26, 0.06, 0.04)),
+    brassMat,
+  );
+  nvmeGold.position.y = -0.33;
+  nvme_blade.add(nvmeGold);
+  root.add(nvme_blade);
+
+  // 8 Hex-Socket Thumbscrews (1 InstancedMesh!)
+  const screwGeo = trackGeo(createHexScrewGeometry());
+  const screwsMesh = new THREE.InstancedMesh(screwGeo, aluminumMat, 8);
+  screwsMesh.castShadow = true;
+
+  const quatZ = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0));
+  const quatY = new THREE.Quaternion();
+  const screwBaseTransforms = [
+    // 4 Monitor Bezel corner screws (+Z extraction)
+    { pos: new THREE.Vector3(-1.49, 2.18 + 0.88, -0.17), axis: new THREE.Vector3(0, 0, 1), quat: quatZ.clone() },
+    { pos: new THREE.Vector3(1.49, 2.18 + 0.88, -0.17), axis: new THREE.Vector3(0, 0, 1), quat: quatZ.clone() },
+    { pos: new THREE.Vector3(-1.49, 2.18 - 0.88, -0.17), axis: new THREE.Vector3(0, 0, 1), quat: quatZ.clone() },
+    { pos: new THREE.Vector3(1.49, 2.18 - 0.88, -0.17), axis: new THREE.Vector3(0, 0, 1), quat: quatZ.clone() },
+    // 4 Glass Top Lid corner screws (+Y extraction)
+    { pos: new THREE.Vector3(-1.14, 0.8, -0.89), axis: new THREE.Vector3(0, 1, 0), quat: quatY.clone() },
+    { pos: new THREE.Vector3(1.14, 0.8, -0.89), axis: new THREE.Vector3(0, 1, 0), quat: quatY.clone() },
+    { pos: new THREE.Vector3(-1.14, 0.8, 0.39), axis: new THREE.Vector3(0, 1, 0), quat: quatY.clone() },
+    { pos: new THREE.Vector3(1.14, 0.8, 0.39), axis: new THREE.Vector3(0, 1, 0), quat: quatY.clone() },
+  ];
+  root.add(screwsMesh);
+
+  // Braided Power Cable snaking off right frame edge
+  const power_cable = new THREE.Group();
+  power_cable.name = 'power_cable';
+  const cableCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(1.18, 0.18, -0.88),
+    new THREE.Vector3(1.75, 0.04, -0.82),
+    new THREE.Vector3(2.8, 0.025, -0.58),
+    new THREE.Vector3(4.5, 0.025, -0.42),
+    new THREE.Vector3(7.2, 0.025, -0.35),
+  ]);
+  const powerCableMaterial = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#0D1322',
+      roughness: 0.72,
+      metalness: 0.08,
+      transparent: true,
+      opacity: 1,
+    }),
+  );
+  const cableMesh = new THREE.Mesh(
+    trackGeo(new THREE.TubeGeometry(cableCurve, 36, 0.036, 10, false)),
+    powerCableMaterial,
+  );
+  cableMesh.castShadow = true;
+  power_cable.add(cableMesh);
+  root.add(power_cable);
+
+  return {
+    root,
+    parts: {
+      display_module,
+      motherboard_module,
+      gpu_module,
+      rf_module,
+      keyboard_module,
+      monitor_front_bezel,
+      monitor_back_shell,
+      chassis_tub,
+      glass_panel,
+      psu_block,
+      nvme_blade,
+      rf_antenna,
+      power_cable,
+    },
+    spinningFans,
+    screwsMesh,
+    screwBaseTransforms,
+    screenMaterial,
+    screenQuadMesh,
+    txLedMaterial,
+    keyboard,
+    powerCableMaterial,
+    dispose: () => {
+      pcbSet.dispose();
+      keyboard.dispose();
+      geometries.forEach((g) => g.dispose());
+      materials.forEach((m) => m.dispose());
+      textures.forEach((t) => t.dispose());
+    },
+  };
+}

@@ -1,0 +1,80 @@
+:root {
+  /* ─── Primary Studio Cyclorama: Atelier Cobalt ─── */
+  --studio: #1442d4;
+  --studio-spot: #1f51eb;
+  --studio-deep: #0c2b96;
+  --studio-ink: #f5f8ff;
+  --studio-ink-2: #dbe7ff;
+
+  /* ─── Neutral Architectural Shell ─── */
+  --shell: #eceff4;
+  --surface: #f7f9fc;
+  --surface-2: #e0e5ee;
+
+  /* ─── Carbon-Navy Ink & Swiss Rules ─── */
+  --ink: #0a0f1e;
+  --ink-2: #2b354b;
+  --ink-3: #4e5b75;
+  --hair: #c2cbdc;
+  --rule: #0a0f1e;
+
+  /* ─── Accents & Links ─── */
+  --accent: #1442d4;
+  --accent-soft: #d6e3ff;
+  --link: #1038bd;
+
+  /* ─── Observatory Night Studio & Glacier Phosphor ─── */
+  --night-bg: #060b18;
+  --night-glow: rgba(56, 242, 230, 0.24);
+  --night-ink: #eef4ff;
+  --night-ink-2: #b3c5e6;
+  --phosphor: #38f2e6;
+  --console-bg: #0a0f1e;
+
+  /* ─── Typography ─── */
+  --font-sans: 'Archivo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ─── Canonical Motion Curves & Durations ─── */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* ─── Flowing Title Gradients (mirrored 0..50% / 50..100% for zero-seam loop) ─── */
+  --gradient-studio: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #b2f5ff 17%,
+    #c6ffe9 33%,
+    #d4e4ff 42%,
+    #ffffff 50%,
+    #b2f5ff 67%,
+    #c6ffe9 83%,
+    #d4e4ff 92%,
+    #ffffff 100%
+  );
+
+  --gradient-shell: linear-gradient(
+    90deg,
+    #0a0f1e 0%,
+    #1442d4 17%,
+    #027285 33%,
+    #1038bd 42%,
+    #0a0f1e 50%,
+    #1442d4 67%,
+    #027285 83%,
+    #1038bd 92%,
+    #0a0f1e 100%
+  );
+
+  --gradient-night: linear-gradient(
+    90deg,
+    #eef4ff 0%,
+    #38f2e6 18%,
+    #6fa8ff 34%,
+    #eef4ff 50%,
+    #38f2e6 68%,
+    #6fa8ff 84%,
+    #eef4ff 100%
+  );
+}
