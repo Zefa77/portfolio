@@ -37,10 +37,6 @@ export function KnollingBench() {
         >
           <span id="bench-heading">Four local-first builds</span>
         </EditorialHeading>
-        <p className="bench-hero__sub">
-          Inspect each tool’s architecture, copy its CLI command, or jump straight back
-          into 3D.
-        </p>
       </div>
     </section>
   );

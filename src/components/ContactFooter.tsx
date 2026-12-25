@@ -44,11 +44,6 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
                 Run it locally.
               </h2>
 
-              <p className="contact-lead">
-                All four builds are open source on GitHub—zero cloud accounts,
-                zero telemetry, and instant local quickstarts.
-              </p>
-
               <div className="contact-actions">
                 <a
                   href={OWNER.githubUrl}
@@ -73,9 +68,6 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
             </div>
 
             <div className="contact-cli-deck">
-              <p className="contact-cli-deck__label">
-                Instant local quickstarts · Click to copy
-              </p>
               <div
                 className="contact-cli-grid"
                 aria-label="One-click local quickstart commands"
@@ -93,13 +85,8 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
                       aria-label={`Copy ${repo.name} quickstart command: ${cmd}`}
                     >
                       <span className="contact-cli-card__top">
-                        <span className="contact-cli-card__meta">
-                          <span className="contact-cli-card__name">
-                            {repo.shortLabel}
-                          </span>
-                          <span className="contact-cli-card__role">
-                            {repo.pinSubtitle}
-                          </span>
+                        <span className="contact-cli-card__name">
+                          {repo.shortLabel}
                         </span>
                         <span className="contact-cli-card__status">
                           {isCopied ? (
@@ -175,10 +162,6 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
               GitHub
             </a>
           </nav>
-
-          <p className="site-footer__note">
-            Local-first open-source software · Zero cloud · Built for your machine
-          </p>
         </div>
       </footer>
     </>

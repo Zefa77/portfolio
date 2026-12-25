@@ -314,7 +314,7 @@
 }
 
 .contact-title {
-  margin: 0 auto 16px;
+  margin: 0 auto 28px;
   font-family: var(--font-display);
   font-size: clamp(2.5rem, 5vw, 4.1rem);
   font-weight: 700;

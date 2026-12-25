@@ -342,15 +342,50 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
             <div ref={nightBackdropRef} className="stage-backdrop__night" />
           </div>
 
-          {/* Unobstructed Hero Wall Typography — ONLY Zefa77 */}
-          <div ref={wallTitleRef} className="stage-wall-title" data-active="true">
-            <EditorialHeading
-              as="h1"
-              surface="studio"
-              className="hero-wall-name"
-            >
-              {OWNER.handle}
-            </EditorialHeading>
+          {/* Unified Centered-Left Hero Lockup: Zefa77 + Big CTAs Underneath */}
+          <div className="stage-hero-lockup">
+            <div ref={wallTitleRef} className="stage-wall-title" data-active="true">
+              <EditorialHeading
+                as="h1"
+                surface="studio"
+                className="hero-wall-name"
+              >
+                {OWNER.handle}
+              </EditorialHeading>
+            </div>
+
+            <div ref={openingRef} className="stage-opening" data-active="true">
+              <div className="stage-opening__actions">
+                <button
+                  type="button"
+                  className="studio-cta"
+                  onClick={() => stageCtrlRef.current?.scrollToProgress(0.195)}
+                >
+                  Take it apart
+                </button>
+                <button
+                  type="button"
+                  className="studio-cta studio-cta--secondary"
+                  onClick={() => stageCtrlRef.current?.toggleAutoTour()}
+                >
+                  {tourActive ? (
+                    <Pause size={19} aria-hidden="true" />
+                  ) : (
+                    <Play size={19} aria-hidden="true" />
+                  )}
+                  <span>{tourActive ? 'Pause tour' : 'Auto tour'}</span>
+                </button>
+              </div>
+              <a
+                href={OWNER.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="action-link action-link--studio stage-opening__github"
+              >
+                <Github size={18} aria-hidden="true" />
+                <span>github.com/{OWNER.handle}</span>
+              </a>
+            </div>
           </div>
 
           {/* 3D WebGL Canvas Mount */}
@@ -412,42 +447,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
             </div>
           )}
 
-          {/* Hero Opening Intro + Actions */}
-          <div ref={openingRef} className="stage-opening" data-active="true">
-            <p className="stage-opening__lead">{OWNER.tagline}</p>
-            <div className="stage-opening__actions">
-              <button
-                type="button"
-                className="studio-cta"
-                onClick={() => stageCtrlRef.current?.scrollToProgress(0.195)}
-              >
-                Take it apart
-              </button>
-              <button
-                type="button"
-                className="studio-cta studio-cta--secondary"
-                onClick={() => stageCtrlRef.current?.toggleAutoTour()}
-              >
-                {tourActive ? (
-                  <Pause size={15} aria-hidden="true" />
-                ) : (
-                  <Play size={15} aria-hidden="true" />
-                )}
-                <span>{tourActive ? 'Pause tour' : 'Auto tour'}</span>
-              </button>
-              <a
-                href={OWNER.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="action-link action-link--studio"
-              >
-                <Github size={16} aria-hidden="true" />
-                <span>github.com/{OWNER.handle}</span>
-              </a>
-            </div>
-          </div>
-
-          {/* 4 Interactive 3D-Projected 2-Line Exploded Pins */}
+          {/* 4 Interactive 3D-Projected Exploded Pins */}
           <div className="stage-pins" aria-label="Exploded computer components">
             {PIN_SPECS.map((pin) => (
               <div
@@ -471,12 +471,11 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                   <span className="stage-pin__head">
                     <span className="stage-pin__title">{pin.label}</span>
                     <ArrowUpRight
-                      size={16}
+                      size={18}
                       className="stage-pin__arrow"
                       aria-hidden="true"
                     />
                   </span>
-                  <span className="stage-pin__sub">{pin.subtitle}</span>
                 </button>
               </div>
             ))}
@@ -489,9 +488,6 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
             data-active="false"
             aria-label="Quick component selector"
           >
-            <span className="stage-exploded-dock__hint">
-              Click any part to inspect, or scroll
-            </span>
             <div className="stage-exploded-dock__items">
               {PIN_SPECS.map((pin) => (
                 <button
@@ -689,10 +685,6 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
             >
               It still works.
             </EditorialHeading>
-            <p className="stage-night__copy">
-              Type a command or click the 3D keys directly. Keep scrolling for all
-              four builds.
-            </p>
 
             <div className="stage-night__chips">
               {QUICK_CHIPS.map((chip) => (

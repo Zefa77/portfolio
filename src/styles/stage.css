@@ -56,12 +56,21 @@
   display: block;
 }
 
-/* ─── Unobstructed Hero Wall Typography (Zefa77) ─── */
-.stage-wall-title {
+/* ─── Unified Centered-Left Hero Lockup (Zefa77 + Big CTAs Underneath) ─── */
+.stage-hero-lockup {
   position: absolute;
-  z-index: 4;
-  top: clamp(78px, 12vh, 136px);
-  left: clamp(24px, 5vw, 72px);
+  z-index: 6;
+  top: 50%;
+  left: clamp(40px, 7.5vw, 132px);
+  transform: translate3d(0, -50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+  pointer-events: none;
+}
+
+.stage-wall-title {
   pointer-events: none;
   transition: opacity 220ms var(--ease-out), transform 240ms var(--ease-out);
 }
@@ -74,20 +83,20 @@
 .hero-wall-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--type-wall-hero, clamp(3.75rem, 8.8vw, 8.5rem));
+  font-size: clamp(4.25rem, 7.2vw, 6.75rem);
   font-weight: 700;
   line-height: 0.92;
   letter-spacing: -0.036em;
   color: var(--studio-ink);
 }
 
-/* ─── Opening Hero Left-Anchored Copy & Actions ─── */
+/* ─── Hero Action Cluster Directly Under Zefa77 ─── */
 .stage-opening {
-  position: absolute;
-  z-index: 6;
-  left: clamp(24px, 5vw, 72px);
-  bottom: calc(clamp(44px, 9.5vh, 108px) + env(safe-area-inset-bottom, 0px));
-  max-width: min(460px, 42vw);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
   color: var(--studio-ink);
   transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out),
     visibility 220ms var(--ease-out);
@@ -100,40 +109,35 @@
   pointer-events: none;
 }
 
-.stage-opening__lead {
-  margin: 0 0 22px;
-  font-family: var(--font-sans);
-  font-size: var(--type-lead, clamp(1.0625rem, 1.4vw, 1.32rem));
-  font-weight: 500;
-  line-height: 1.44;
-  letter-spacing: -0.012em;
-  color: var(--studio-ink-2);
-}
-
 .stage-opening__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
+  gap: 14px;
+}
+
+.stage-opening__github {
+  font-size: 1.0625rem;
 }
 
 .studio-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  border: 0;
-  border-radius: 8px;
+  gap: 10px;
+  min-height: 60px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
   background-color: var(--charcoal);
   color: var(--bone);
-  padding: 13px 22px;
+  padding: 16px 34px;
   font-family: var(--font-display);
-  font-size: var(--type-ui, 0.95rem);
+  font-size: clamp(1.125rem, 1.3vw, 1.3rem);
   font-weight: 700;
-  letter-spacing: -0.01em;
-  box-shadow: 0 10px 24px rgba(22, 21, 19, 0.16);
+  letter-spacing: -0.015em;
+  box-shadow: 0 14px 30px -8px rgba(22, 21, 19, 0.22);
   transition: transform 120ms var(--ease-out), background-color 150ms var(--ease-out),
-    color 150ms var(--ease-out);
+    color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
 
 .studio-cta:active {
@@ -144,7 +148,7 @@
   background-color: var(--surface);
   color: var(--ink);
   border: 1.5px solid var(--hair);
-  box-shadow: none;
+  box-shadow: 0 10px 22px -10px rgba(22, 21, 19, 0.14);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -219,16 +223,13 @@
   left: 0;
   transform: translate3d(-50%, 0, 0);
   display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  min-width: 184px;
+  align-items: center;
   white-space: nowrap;
-  border: 1px solid rgba(244, 241, 234, 0.12);
-  border-radius: 9px;
+  border: 1px solid rgba(244, 241, 234, 0.14);
+  border-radius: 10px;
   background: var(--charcoal);
   color: var(--bone);
-  padding: 10px 15px;
+  padding: 12px 20px;
   text-align: left;
   box-shadow: 0 12px 28px rgba(22, 21, 19, 0.22);
   transition: transform 130ms var(--ease-out), background-color 140ms var(--ease-out),
@@ -1345,7 +1346,7 @@
 }
 
 .stage-night__title {
-  margin: 0 0 10px;
+  margin: 0 0 22px;
   font-family: var(--font-display);
   font-size: var(--type-night-title, clamp(2rem, 3.1vw, 2.85rem));
   font-weight: 700;
@@ -1584,39 +1585,46 @@ html[data-film='night'] .stage-progress-rail {
     height: 980svh;
   }
 
-  .stage-wall-title {
-    top: calc(54px + env(safe-area-inset-top, 0px));
-    left: 20px;
-    right: 20px;
+  .stage-hero-lockup {
+    inset: 0;
+    top: 0;
+    left: 0;
+    transform: none;
+    justify-content: space-between;
+    align-items: center;
+    padding: calc(64px + env(safe-area-inset-top, 0px)) 20px
+      calc(24px + env(safe-area-inset-bottom, 0px));
+    text-align: center;
   }
 
   .hero-wall-name {
-    font-size: clamp(3rem, 13.5vw, 4.6rem);
+    font-size: clamp(3.15rem, 14vw, 4.75rem);
   }
 
   .stage-opening {
-    left: 20px;
-    right: 20px;
-    max-width: none;
-    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    align-items: center;
+    gap: 14px;
   }
 
-  .stage-opening__lead {
-    font-size: 1rem;
-    margin-bottom: 16px;
+  .stage-opening__actions {
+    width: 100%;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .studio-cta {
+    min-height: 52px;
+    padding: 13px 22px;
+    font-size: 1.05rem;
   }
 
   .stage-pin__btn {
-    min-width: auto;
-    padding: 8px 12px;
+    padding: 9px 14px;
   }
 
   .stage-pin__title {
-    font-size: 0.95rem;
-  }
-
-  .stage-pin__sub {
-    display: none;
+    font-size: 1rem;
   }
 
   .stage-exploded-dock {
