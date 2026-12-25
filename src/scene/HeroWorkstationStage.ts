@@ -11,9 +11,12 @@ import { createWorkstationRig } from './geometry/partsFactory';
 import { createRadialGlowTexture } from './textures/proceduralPbr';
 import { createScreenRenderer, type ScreenRenderer } from './textures/screenRenderer';
 import {
+  CLOSEUP_SLUGS,
   createTimelineState,
   evaluateTimeline,
   type BeatId,
+  type CloseupSlug,
+  type InspectionInput,
   type PartName,
 } from './choreography/timeline';
 
@@ -40,54 +43,56 @@ export interface HeroStageCallbacks {
   onWebGLContextLost?: () => void;
 }
 
+export const EXPLODED_CENTER_T = 0.56;
+
 export const PIN_SPECS: PinAnchorSpec[] = [
   {
     slotId: 'display_module',
     slug: 'foxback',
     label: 'Foxback',
     subtitle: 'Agent Meltdown Guard',
-    anchorLocal: new THREE.Vector3(-0.2, 0.55, 0.04),
+    anchorLocal: new THREE.Vector3(-0.15, 0.58, 0.04),
     dir: 'up',
-    stemPx: 54,
-    targetT: 0.3,
+    stemPx: 48,
+    targetT: EXPLODED_CENTER_T,
   },
   {
     slotId: 'motherboard_module',
     slug: 'lynxpace',
     label: 'Lynxpace',
     subtitle: 'Live ETA Engine',
-    anchorLocal: new THREE.Vector3(0.05, 0.14, -0.35),
+    anchorLocal: new THREE.Vector3(0.05, 0.14, -0.42),
     dir: 'up',
-    stemPx: 54,
-    targetT: 0.45,
+    stemPx: 48,
+    targetT: EXPLODED_CENTER_T,
   },
   {
     slotId: 'rf_module',
     slug: 'ghostcheck',
     label: 'Ghostcheck',
     subtitle: '550-Site OSINT Audit',
-    anchorLocal: new THREE.Vector3(0.08, 0.1, 0.25),
+    anchorLocal: new THREE.Vector3(0.06, 0.1, 0.3),
     dir: 'down',
-    stemPx: 48,
-    targetT: 0.6,
+    stemPx: 44,
+    targetT: EXPLODED_CENTER_T,
   },
   {
     slotId: 'keyboard_module',
     slug: 'vocab-ai',
     label: 'Vocab AI',
     subtitle: '0.8B Prompt Model',
-    anchorLocal: new THREE.Vector3(-0.15, 0.14, 0.2),
+    anchorLocal: new THREE.Vector3(-0.15, 0.1, 0.28),
     dir: 'down',
-    stemPx: 50,
-    targetT: 0.75,
+    stemPx: 44,
+    targetT: EXPLODED_CENTER_T,
   },
 ];
 
 const MOBILE_PIN_STEM_PX: Record<PinnedSlotId, number> = {
-  display_module: 62,
-  motherboard_module: 34,
-  rf_module: 34,
-  keyboard_module: 62,
+  display_module: 28,
+  motherboard_module: 28,
+  rf_module: 38,
+  keyboard_module: 42,
 };
 
 const PINNED_SLOTS: PinnedSlotId[] = [
@@ -96,6 +101,23 @@ const PINNED_SLOTS: PinnedSlotId[] = [
   'rf_module',
   'keyboard_module',
 ];
+
+const SLOT_ACCENT_HEX: Record<PinnedSlotId, string> = {
+  display_module: '#ff6b4a',
+  motherboard_module: '#38bdf8',
+  rf_module: '#34d399',
+  keyboard_module: '#a78bfa',
+};
+
+type AutoTourPhase =
+  | 'scroll_to_exploded'
+  | 'hold_exploded'
+  | 'inspect_0'
+  | 'inspect_1'
+  | 'inspect_2'
+  | 'inspect_3'
+  | 'exit_inspect'
+  | 'scroll_to_night';
 
 export class HeroWorkstationStage {
   private renderer: THREE.WebGLRenderer;
@@ -134,6 +156,22 @@ export class HeroWorkstationStage {
   private smoothPointerY = 0;
   private pointerActive = false;
 
+  // Decoupled interactive close-up inspection state (zero scroll plateaus!)
+  private inspectedSlug: CloseupSlug | null = null;
+  private inspectDisplaySlug: CloseupSlug | null = null;
+  private inspectFromSlug: CloseupSlug | null = null;
+  private inspectBlend = 0;
+  private inspectSwitchProgress = 1;
+  private awaitingExplodedZone = false;
+  private programmaticScrollLockUntil = 0;
+  private inspectionInput: InspectionInput = {
+    isInspecting: false,
+    activeSlug: null,
+    fromSlug: null,
+    blend: 0,
+    switchProgress: 1,
+  };
+
   // Direct 3D hover & click state
   private hoveredSlot: PinnedSlotId | null = null;
   private hoverWeights: Record<PinnedSlotId, number> = {
@@ -147,8 +185,10 @@ export class HeroWorkstationStage {
   private pointerDownPos = { x: 0, y: 0 };
   private pointerDownActive = false;
 
-  // Smooth auto-tour state
+  // Smooth phased auto-tour state
   private autoTourActive = false;
+  private autoTourPhase: AutoTourPhase = 'scroll_to_exploded';
+  private autoTourTimer = 0;
 
   // Performance & demand-driven loop tracking
   private rafId: number | null = null;
@@ -229,21 +269,25 @@ export class HeroWorkstationStage {
     // 3. Procedural 3D ZEFA-01 Workstation & Live Warm-Carbon OLED Screen
     this.screenRenderer = createScreenRenderer();
     this.rig = createWorkstationRig(STUDIO_STONE_PALETTE, this.screenRenderer.texture);
+    // Tint each module's 3D hover CAD outline with its project's signature accent color
+    for (const slotId of PINNED_SLOTS) {
+      this.rig.hoverHighlights[slotId].material.color.set(SLOT_ACCENT_HEX[slotId]);
+    }
     this.scene.add(this.rig.root);
 
     // 4. Four-Light Studio Rig (Warm Architectural Stone Day <-> Matte Carbon Night)
     const isMobileInit = window.innerWidth <= 860;
     const shadowRes = isMobileInit ? 512 : 1024;
     this.keyLight = new THREE.DirectionalLight('#FFF9F0', 2.45);
-    this.keyLight.position.set(-5.5, 8.5, 6.5);
+    this.keyLight.position.set(-5.5, 8.8, 6.8);
     this.keyLight.castShadow = true;
     this.keyLight.shadow.mapSize.set(shadowRes, shadowRes);
-    this.keyLight.shadow.camera.left = -5.5;
-    this.keyLight.shadow.camera.right = 5.5;
-    this.keyLight.shadow.camera.top = 5.5;
+    this.keyLight.shadow.camera.left = -6.5;
+    this.keyLight.shadow.camera.right = 6.5;
+    this.keyLight.shadow.camera.top = 6.0;
     this.keyLight.shadow.camera.bottom = -5.5;
     this.keyLight.shadow.camera.near = 1;
-    this.keyLight.shadow.camera.far = 26;
+    this.keyLight.shadow.camera.far = 28;
     this.keyLight.shadow.bias = -0.0005;
     this.keyLight.shadow.normalBias = 0.026;
     this.keyLight.shadow.radius = 2.6;
@@ -253,15 +297,15 @@ export class HeroWorkstationStage {
     this.scene.add(this.hemiLight);
 
     this.rimLight = new THREE.DirectionalLight('#F0ECE4', 1.15);
-    this.rimLight.position.set(6.0, 5.2, -5.5);
+    this.rimLight.position.set(6.0, 5.4, -5.5);
     this.scene.add(this.rimLight);
 
-    this.screenSpillLight = new THREE.PointLight(STUDIO_STONE_PALETTE.accentGlow, 0, 6.2, 1.65);
-    this.screenSpillLight.position.set(0.0, 1.12, 0.85);
+    this.screenSpillLight = new THREE.PointLight(STUDIO_STONE_PALETTE.accentGlow, 0, 6.8, 1.6);
+    this.screenSpillLight.position.set(0.0, 1.45, 0.55);
     this.scene.add(this.screenSpillLight);
 
     // 5. Shadow Catcher Desk + Warm Stone Contact AO + Warm Amber Night Spill
-    const deskGeo = new THREE.PlaneGeometry(24, 20);
+    const deskGeo = new THREE.PlaneGeometry(26, 22);
     this.extraGeos.push(deskGeo);
     this.shadowMat = new THREE.ShadowMaterial({
       color: new THREE.Color(STUDIO_STONE_PALETTE.shadowTint),
@@ -276,7 +320,7 @@ export class HeroWorkstationStage {
 
     const aoTex = createRadialGlowTexture('rgba(42, 37, 29, 0.34)', 'rgba(42, 37, 29, 0)');
     this.extraTex.push(aoTex);
-    const aoGeo = new THREE.PlaneGeometry(4.4, 3.6);
+    const aoGeo = new THREE.PlaneGeometry(4.8, 4.4);
     this.extraGeos.push(aoGeo);
     this.contactAoMat = new THREE.MeshBasicMaterial({
       map: aoTex,
@@ -287,12 +331,12 @@ export class HeroWorkstationStage {
     this.extraMats.push(this.contactAoMat);
     const aoPlane = new THREE.Mesh(aoGeo, this.contactAoMat);
     aoPlane.rotation.x = -Math.PI / 2;
-    aoPlane.position.set(0, 0.002, 0.25);
+    aoPlane.position.set(0, 0.002, 0.18);
     this.scene.add(aoPlane);
 
     const spillTex = createRadialGlowTexture('rgba(244, 201, 122, 0.28)', 'rgba(244, 201, 122, 0)');
     this.extraTex.push(spillTex);
-    const spillGeo = new THREE.PlaneGeometry(4.8, 3.8);
+    const spillGeo = new THREE.PlaneGeometry(5.2, 4.2);
     this.extraGeos.push(spillGeo);
     this.nightSpillMat = new THREE.MeshBasicMaterial({
       map: spillTex,
@@ -304,7 +348,7 @@ export class HeroWorkstationStage {
     this.extraMats.push(this.nightSpillMat);
     const spillPlane = new THREE.Mesh(spillGeo, this.nightSpillMat);
     spillPlane.rotation.x = -Math.PI / 2;
-    spillPlane.position.set(0, 0.004, 0.65);
+    spillPlane.position.set(0, 0.004, 0.45);
     this.scene.add(spillPlane);
 
     // Sync initial theme-color meta tag
@@ -318,9 +362,9 @@ export class HeroWorkstationStage {
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onResize, { passive: true });
     window.addEventListener('pointermove', this.onWindowPointerMove, { passive: true });
-    window.addEventListener('wheel', this.onUserInterruptTour, { passive: true });
-    window.addEventListener('touchstart', this.onUserInterruptTour, { passive: true });
-    window.addEventListener('keydown', this.onUserKeyInterruptTour, { passive: true });
+    window.addEventListener('wheel', this.onUserManualScroll, { passive: true });
+    window.addEventListener('touchstart', this.onUserManualScroll, { passive: true });
+    window.addEventListener('keydown', this.onWindowKeyDown);
 
     this.renderer.domElement.addEventListener('pointermove', this.onCanvasPointerMove, {
       passive: true,
@@ -373,8 +417,7 @@ export class HeroWorkstationStage {
     this.wakeLoop();
   }
 
-  public scrollToProgress(progress: number, opts?: { instant?: boolean }): void {
-    this.stopAutoTour();
+  private scrollToProgressInternal(progress: number, opts?: { instant?: boolean }): void {
     this.measureLayout();
     const clamped = Math.max(0, Math.min(1, progress));
     const y = Math.round(this.trackTop + clamped * this.trackScrollable);
@@ -382,17 +425,69 @@ export class HeroWorkstationStage {
     window.scrollTo({ top: y, behavior: instant ? 'auto' : 'smooth' });
   }
 
-  /** Focuses one of the 4 hardware modules by slug, optionally triggering its click callback */
+  public scrollToProgress(progress: number, opts?: { instant?: boolean }): void {
+    this.stopAutoTour();
+    this.awaitingExplodedZone = false;
+    this.programmaticScrollLockUntil = 0;
+    if (progress < 0.35 || progress > 0.75) {
+      this.inspectedSlug = null;
+    }
+    this.scrollToProgressInternal(progress, opts);
+    this.wakeLoop();
+  }
+
+  private setInspectedTarget(nextSlug: CloseupSlug): void {
+    if (this.inspectedSlug !== nextSlug) {
+      if (this.inspectedSlug !== null) {
+        this.inspectFromSlug = this.inspectedSlug;
+        this.inspectSwitchProgress = 0;
+      } else if (
+        this.inspectDisplaySlug !== null &&
+        this.inspectDisplaySlug !== nextSlug &&
+        this.inspectBlend > 0.08
+      ) {
+        this.inspectFromSlug = this.inspectDisplaySlug;
+        this.inspectSwitchProgress = 0;
+      } else {
+        this.inspectFromSlug = null;
+        this.inspectSwitchProgress = 1;
+      }
+      this.inspectedSlug = nextSlug;
+      this.inspectDisplaySlug = nextSlug;
+    }
+  }
+
+  /**
+   * Focuses one of the 4 hardware modules by slug inside the exploded interactive zone.
+   * Switching between modules glides smoothly without non-active parts snapping back into frame.
+   */
   public focusComponent(slug: string, notifyClick = false): void {
     const spec = PIN_SPECS.find((p) => p.slug === slug);
     if (!spec) return;
+    const nextSlug = spec.slug as CloseupSlug;
     this.stopAutoTour();
-    if (this.lastBeat !== spec.slug) {
-      this.scrollToProgress(spec.targetT);
+    this.setHoveredSlot(null);
+    this.setInspectedTarget(nextSlug);
+
+    // Smoothly scroll to center of exploded beat only if outside [0.42, 0.70]
+    if (this.targetProgress < 0.42 || this.targetProgress > 0.7) {
+      this.awaitingExplodedZone = true;
+      this.programmaticScrollLockUntil = performance.now() + 1600;
+      this.scrollToProgressInternal(EXPLODED_CENTER_T);
     }
+
     if (notifyClick) {
-      this.callbacks.onComponentClick?.(spec.slug);
+      this.callbacks.onComponentClick?.(nextSlug);
     }
+    this.wakeLoop();
+  }
+
+  /** Exits close-up inspection smoothly back to the full spacious exploded view */
+  public clearInspection(): void {
+    if (this.inspectedSlug === null && !this.awaitingExplodedZone) return;
+    this.inspectedSlug = null;
+    this.awaitingExplodedZone = false;
+    this.programmaticScrollLockUntil = 0;
     this.wakeLoop();
   }
 
@@ -402,15 +497,32 @@ export class HeroWorkstationStage {
     this.wakeLoop();
   }
 
-  /** Starts a gentle hands-free automatic tour through the disassembly and close-ups */
+  /** Starts a crisp hands-free tour: Hero -> Explode -> 4 Timed Inspections -> Reassemble -> Night */
   public startAutoTour(): void {
     if (this.reducedMotionQuery.matches || this.autoTourActive) return;
-    if (this.currentProgress >= 0.94) {
+    this.awaitingExplodedZone = false;
+    this.programmaticScrollLockUntil = 0;
+    this.setHoveredSlot(null);
+
+    if (this.currentProgress >= 0.85) {
       this.measureLayout();
+      this.inspectedSlug = null;
+      this.inspectDisplaySlug = null;
+      this.inspectFromSlug = null;
+      this.inspectBlend = 0;
       window.scrollTo({ top: Math.round(this.trackTop), behavior: 'auto' });
       this.targetProgress = 0;
       this.currentProgress = 0;
+      this.autoTourPhase = 'scroll_to_exploded';
+    } else if (this.currentProgress >= 0.42 && this.currentProgress <= 0.7) {
+      this.inspectedSlug = null;
+      this.autoTourPhase = 'hold_exploded';
+    } else {
+      this.inspectedSlug = null;
+      this.autoTourPhase = 'scroll_to_exploded';
     }
+
+    this.autoTourTimer = 0;
     this.autoTourActive = true;
     this.callbacks.onAutoTourChange?.(true);
     this.wakeLoop();
@@ -470,6 +582,25 @@ export class HeroWorkstationStage {
     const raw = (window.scrollY - this.trackTop) / this.trackScrollable;
     this.targetProgress = Math.max(0, Math.min(1, raw));
 
+    if (
+      this.awaitingExplodedZone &&
+      this.targetProgress >= 0.38 &&
+      this.targetProgress <= 0.72
+    ) {
+      this.awaitingExplodedZone = false;
+    }
+
+    // Auto-exit close-up inspection if user scrolls outside the exploded zone
+    if (
+      this.inspectedSlug !== null &&
+      !this.autoTourActive &&
+      !this.awaitingExplodedZone &&
+      performance.now() > this.programmaticScrollLockUntil &&
+      (this.targetProgress < 0.28 || this.targetProgress > 0.76)
+    ) {
+      this.inspectedSlug = null;
+    }
+
     const past = window.scrollY >= this.trackTop + this.trackScrollable - 4;
     if (past !== this.lastPast) {
       this.lastPast = past;
@@ -498,11 +629,15 @@ export class HeroWorkstationStage {
     this.wakeLoop();
   };
 
-  private onUserInterruptTour = (): void => {
+  private onUserManualScroll = (): void => {
     if (this.autoTourActive) this.stopAutoTour();
+    if (this.awaitingExplodedZone) {
+      this.awaitingExplodedZone = false;
+      this.programmaticScrollLockUntil = 0;
+    }
   };
 
-  private onUserKeyInterruptTour = (e: KeyboardEvent): void => {
+  private onWindowKeyDown = (e: KeyboardEvent): void => {
     if (
       this.autoTourActive &&
       (e.key === 'ArrowDown' ||
@@ -513,6 +648,15 @@ export class HeroWorkstationStage {
         e.key === 'Escape')
     ) {
       this.stopAutoTour();
+    }
+
+    if (
+      e.key === 'Escape' &&
+      !e.defaultPrevented &&
+      this.inspectedSlug !== null &&
+      !document.querySelector('[role="dialog"]')
+    ) {
+      this.clearInspection();
     }
   };
 
@@ -562,25 +706,19 @@ export class HeroWorkstationStage {
       -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1,
     );
 
-    // 1. Direct 3D Click-to-Inspect against the 4 pinned modules when exploded or in close-up
-    if (this.timelineOut.explodeFactor > 0.35) {
+    // 1. Direct 3D Click-to-Inspect against the 4 pinned modules when exploded
+    if (this.timelineOut.explodeFactor > 0.35 && this.inspectedSlug === null) {
       this.componentRaycaster.setFromCamera(this.pointerNdc, this.camera);
       const hits = this.componentRaycaster.intersectObjects(this.rig.interactiveHitboxes, false);
       const hit = hits[0];
       if (hit) {
         const slotId = hit.object.userData.slotId as PinnedSlotId | undefined;
         const slug = hit.object.userData.slug as string | undefined;
-        const targetT = hit.object.userData.targetT as number | undefined;
-        if (slotId && slug && targetT !== undefined) {
-          this.stopAutoTour();
+        if (slotId && slug) {
           if (slotId === 'keyboard_module') {
             this.rig.keyboard.pressKeyByCode('Enter');
           }
-          if (this.lastBeat !== slug) {
-            this.scrollToProgress(targetT);
-          }
-          this.callbacks.onComponentClick?.(slug);
-          this.wakeLoop();
+          this.focusComponent(slug, true);
           return;
         }
       }
@@ -649,6 +787,70 @@ export class HeroWorkstationStage {
     this.rafId = requestAnimationFrame(this.tick);
   }
 
+  private advanceAutoTour(dt: number): void {
+    const syncScroll = (nextP: number) => {
+      const nextY = this.trackTop + nextP * this.trackScrollable;
+      window.scrollTo({ top: nextY, behavior: 'auto' });
+      this.targetProgress = nextP;
+    };
+
+    switch (this.autoTourPhase) {
+      case 'scroll_to_exploded': {
+        const nextP = Math.min(EXPLODED_CENTER_T, this.targetProgress + 0.13 * dt);
+        syncScroll(nextP);
+        if (nextP >= EXPLODED_CENTER_T - 0.002) {
+          this.autoTourPhase = 'hold_exploded';
+          this.autoTourTimer = 0;
+        }
+        break;
+      }
+      case 'hold_exploded': {
+        this.autoTourTimer += dt;
+        if (this.autoTourTimer >= 1.2) {
+          this.autoTourPhase = 'inspect_0';
+          this.autoTourTimer = 0;
+          this.setInspectedTarget(CLOSEUP_SLUGS[0]!);
+        }
+        break;
+      }
+      case 'inspect_0':
+      case 'inspect_1':
+      case 'inspect_2':
+      case 'inspect_3': {
+        this.autoTourTimer += dt;
+        if (this.autoTourTimer >= 2.6) {
+          const idx = Number(this.autoTourPhase.slice(-1));
+          this.autoTourTimer = 0;
+          if (idx < CLOSEUP_SLUGS.length - 1) {
+            const nextIdx = idx + 1;
+            this.autoTourPhase = `inspect_${nextIdx}` as AutoTourPhase;
+            this.setInspectedTarget(CLOSEUP_SLUGS[nextIdx]!);
+          } else {
+            this.autoTourPhase = 'exit_inspect';
+            this.inspectedSlug = null;
+          }
+        }
+        break;
+      }
+      case 'exit_inspect': {
+        this.autoTourTimer += dt;
+        if (this.autoTourTimer >= 0.9) {
+          this.autoTourPhase = 'scroll_to_night';
+          this.autoTourTimer = 0;
+        }
+        break;
+      }
+      case 'scroll_to_night': {
+        const nextP = Math.min(0.96, this.targetProgress + 0.13 * dt);
+        syncScroll(nextP);
+        if (nextP >= 0.958) {
+          this.stopAutoTour();
+        }
+        break;
+      }
+    }
+  }
+
   private tick = (now: number): void => {
     if (this.disposed || document.hidden) {
       this.rafId = null;
@@ -656,9 +858,18 @@ export class HeroWorkstationStage {
     }
 
     const scrollDelta = Math.abs(this.targetProgress - this.currentProgress);
+    const targetInspect = this.inspectedSlug !== null ? 1 : 0;
+    const inspectSettling =
+      Math.abs(targetInspect - this.inspectBlend) > 0.002 ||
+      this.inspectSwitchProgress < 0.998;
 
     // Pause rAF completely once scrolled past stage and settled
-    if ((!this.isInView || this.lastPast) && scrollDelta < 0.0005 && !this.autoTourActive) {
+    if (
+      (!this.isInView || this.lastPast) &&
+      scrollDelta < 0.0005 &&
+      !inspectSettling &&
+      !this.autoTourActive
+    ) {
       this.rafId = null;
       return;
     }
@@ -670,13 +881,14 @@ export class HeroWorkstationStage {
     const hoverActive = this.hoverCheckPending || this.hoveredSlot !== null;
     const highActivity =
       scrollDelta > 0.00025 ||
+      inspectSettling ||
       this.autoTourActive ||
       pointerSettling ||
       hoverActive ||
       this.timelineOut.keyboardRipple;
 
     // When settled/idle, throttle smoothly to ~30fps to halve GPU/battery cost;
-    // snap immediately to uncapped 60fps on scroll, hover, pointer move, or tour.
+    // snap immediately to uncapped 60fps on scroll, inspection glide, hover, pointer move, or tour.
     if (!highActivity && !reduced && now - this.lastRenderNow < 32) {
       this.rafId = requestAnimationFrame(this.tick);
       return;
@@ -687,28 +899,15 @@ export class HeroWorkstationStage {
     this.lastRenderNow = now;
     this.elapsedSec += dt;
 
-    // Advance gentle hands-free auto-tour if active
+    // Advance phased auto-tour if active
     if (this.autoTourActive) {
-      const inPlateau =
-        this.lastBeat === 'exploded' ||
-        this.lastBeat === 'foxback' ||
-        this.lastBeat === 'lynxpace' ||
-        this.lastBeat === 'ghostcheck' ||
-        this.lastBeat === 'vocab-ai';
-      const speed = inPlateau ? 0.022 : 0.048;
-      const nextP = Math.min(0.95, this.targetProgress + speed * dt);
-      const nextY = this.trackTop + nextP * this.trackScrollable;
-      window.scrollTo({ top: nextY, behavior: 'auto' });
-      this.targetProgress = nextP;
-      if (nextP >= 0.949) {
-        this.stopAutoTour();
-      }
+      this.advanceAutoTour(dt);
     }
 
     this.renderFrame(dt);
 
     // Under reduced motion, stop rAF completely once settled (zero idle GPU usage)
-    if (reduced && scrollDelta < 0.0002 && !this.hoverCheckPending) {
+    if (reduced && scrollDelta < 0.0002 && !inspectSettling && !this.hoverCheckPending) {
       this.rafId = null;
       return;
     }
@@ -721,12 +920,46 @@ export class HeroWorkstationStage {
     const isMobile = this.viewportW <= 860;
     const aspect = this.viewportW / Math.max(1, this.viewportH);
 
-    // Delta-time clamped smooth scroll interpolation
-    const alpha = reduced ? 1 : 1 - Math.exp(-11 * dt);
+    // Crisp, responsive scroll tracking (zero floaty lag)
+    const alpha = reduced ? 1 : 1 - Math.exp(-22 * dt);
     this.currentProgress += (this.targetProgress - this.currentProgress) * alpha;
     if (Math.abs(this.targetProgress - this.currentProgress) < 0.0001) {
       this.currentProgress = this.targetProgress;
     }
+
+    // Smooth time-damped close-up inspection blend & module-to-module crossfade
+    const readyToInspect =
+      this.inspectedSlug !== null &&
+      (!this.awaitingExplodedZone ||
+        (this.currentProgress >= 0.32 && this.currentProgress <= 0.78));
+    const targetInspectBlend = readyToInspect ? 1 : 0;
+    const inspectAlpha = reduced ? 1 : 1 - Math.exp(-9.5 * dt);
+    const prevInspectBlend = this.inspectBlend;
+    this.inspectBlend += (targetInspectBlend - this.inspectBlend) * inspectAlpha;
+    if (targetInspectBlend === 0 && this.inspectBlend < 0.002) {
+      this.inspectBlend = 0;
+      this.inspectDisplaySlug = null;
+      this.inspectFromSlug = null;
+      this.inspectSwitchProgress = 1;
+    } else if (targetInspectBlend === 1 && this.inspectBlend > 0.998) {
+      this.inspectBlend = 1;
+    }
+
+    const prevSwitchProgress = this.inspectSwitchProgress;
+    if (this.inspectFromSlug !== null && this.inspectSwitchProgress < 1) {
+      const switchAlpha = reduced ? 1 : 1 - Math.exp(-8.5 * dt);
+      this.inspectSwitchProgress += (1 - this.inspectSwitchProgress) * switchAlpha;
+      if (this.inspectSwitchProgress > 0.996) {
+        this.inspectSwitchProgress = 1;
+        this.inspectFromSlug = null;
+      }
+    }
+
+    this.inspectionInput.isInspecting = this.inspectedSlug !== null;
+    this.inspectionInput.activeSlug = this.inspectDisplaySlug;
+    this.inspectionInput.fromSlug = this.inspectFromSlug;
+    this.inspectionInput.blend = this.inspectBlend;
+    this.inspectionInput.switchProgress = this.inspectSwitchProgress;
 
     // Subtle damped mouse parallax (desktop only)
     const pAlpha = reduced || isMobile ? 1 : 1 - Math.exp(-5 * dt);
@@ -735,7 +968,7 @@ export class HeroWorkstationStage {
     this.smoothPointerX += (targetPx - this.smoothPointerX) * pAlpha;
     this.smoothPointerY += (targetPy - this.smoothPointerY) * pAlpha;
 
-    // Evaluate timeline choreography
+    // Evaluate timeline choreography with decoupled inspection state
     const ev = evaluateTimeline(
       this.currentProgress,
       this.elapsedSec,
@@ -743,10 +976,11 @@ export class HeroWorkstationStage {
       isMobile,
       reduced,
       this.timelineOut,
+      this.inspectionInput,
     );
 
-    // Resolve throttled 3D component hover raycast while exploded or in close-up
-    if (ev.explodeFactor <= 0.35) {
+    // Resolve throttled 3D component hover raycast while in full exploded view
+    if (ev.explodeFactor <= 0.35 || this.inspectedSlug !== null) {
       if (this.hoveredSlot !== null) this.setHoveredSlot(null);
       this.hoverCheckPending = false;
     } else if (this.hoverCheckPending) {
@@ -767,9 +1001,13 @@ export class HeroWorkstationStage {
     });
 
     for (const slotId of PINNED_SLOTS) {
-      const targetHover = this.hoveredSlot === slotId && ev.explodeFactor > 0.35 ? 1 : 0;
+      const targetHover =
+        this.hoveredSlot === slotId && ev.explodeFactor > 0.35 && this.inspectedSlug === null
+          ? 1
+          : 0;
       const cur = this.hoverWeights[slotId];
-      const next = Math.abs(targetHover - cur) < 0.005 ? targetHover : cur + (targetHover - cur) * hoverEase;
+      const next =
+        Math.abs(targetHover - cur) < 0.005 ? targetHover : cur + (targetHover - cur) * hoverEase;
       this.hoverWeights[slotId] = next;
 
       const grp = this.rig.parts[slotId];
@@ -778,7 +1016,7 @@ export class HeroWorkstationStage {
       const hl = this.rig.hoverHighlights[slotId];
       hl.object.visible = next > 0.015;
       if (hl.object.visible) {
-        hl.material.opacity = next * 0.88;
+        hl.material.opacity = next * 0.92;
       }
     }
 
@@ -885,13 +1123,16 @@ export class HeroWorkstationStage {
       this.bindings.progressBarEl.style.transform = progStr;
     }
 
-    // Demand-driven Shadow Map update: ONLY re-render shadow map when scroll/parts move!
+    // Demand-driven Shadow Map update: ONLY re-render shadow map when scroll/parts/inspection move!
     const scrollMoved = Math.abs(this.currentProgress - this.lastShadowProgress) > 0.0005;
+    const inspectMoved =
+      Math.abs(this.inspectBlend - prevInspectBlend) > 0.001 ||
+      Math.abs(this.inspectSwitchProgress - prevSwitchProgress) > 0.001;
     const partMotionDue =
       !reduced &&
       ev.explodeFactor > 0.05 &&
       this.elapsedSec - this.lastShadowUpdateSec > 0.14;
-    if (scrollMoved || partMotionDue) {
+    if (scrollMoved || inspectMoved || partMotionDue) {
       this.renderer.shadowMap.needsUpdate = true;
       this.lastShadowProgress = this.currentProgress;
       this.lastShadowUpdateSec = this.elapsedSec;
@@ -913,9 +1154,9 @@ export class HeroWorkstationStage {
       }
     }
 
-    const clampX = isMobile ? 90 : 132;
+    const clampX = isMobile ? 86 : 132;
     const clampTop = 104;
-    const clampBot = 136;
+    const clampBot = 132;
 
     for (const spec of PIN_SPECS) {
       const el = this.bindings.pinEls.get(spec.slotId);
@@ -994,7 +1235,7 @@ export class HeroWorkstationStage {
       }
     }
 
-    // Discrete Beat DOM flips ONLY when beat transitions (~7 times across whole scroll!)
+    // Discrete Beat DOM flips ONLY when beat transitions
     if (ev.beat !== this.lastBeat) {
       this.lastBeat = ev.beat;
       const isHero = ev.beat === 'hero';
@@ -1020,9 +1261,9 @@ export class HeroWorkstationStage {
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('pointermove', this.onWindowPointerMove);
-    window.removeEventListener('wheel', this.onUserInterruptTour);
-    window.removeEventListener('touchstart', this.onUserInterruptTour);
-    window.removeEventListener('keydown', this.onUserKeyInterruptTour);
+    window.removeEventListener('wheel', this.onUserManualScroll);
+    window.removeEventListener('touchstart', this.onUserManualScroll);
+    window.removeEventListener('keydown', this.onWindowKeyDown);
 
     this.renderer.domElement.removeEventListener('pointermove', this.onCanvasPointerMove);
     this.renderer.domElement.removeEventListener('pointerleave', this.onCanvasPointerLeave);

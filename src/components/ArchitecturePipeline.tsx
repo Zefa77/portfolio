@@ -115,6 +115,7 @@ export function ArchitecturePipeline({
     return (
       <div
         className={panelClass}
+        data-project={project.slug}
         role="region"
         aria-label={`How ${project.name} works`}
         onKeyDown={handlePanelKeyDown}
@@ -236,6 +237,7 @@ export function ArchitecturePipeline({
   return (
     <div
       className={panelClass}
+      data-project={project.slug}
       role="region"
       aria-label={`How ${project.name} works`}
       onKeyDown={handlePanelKeyDown}

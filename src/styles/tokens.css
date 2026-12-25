@@ -15,36 +15,36 @@
   --surface: #f3eee5;
   --surface-2: #d2cbbe;
 
-  /* ─── Smoked Obsidian Surface Ladder ─── */
-  --obsidian-void: #07080b;
-  --obsidian-canvas: #0b0d11;
-  --obsidian-atelier: #101218;
-  --obsidian-spot: #232732;
-  --obsidian-card-top: #1e222b;
-  --obsidian-card-mid: #14171e;
-  --obsidian-card-bot: #0f1117;
-  --obsidian-raised: #272c38;
-  --obsidian-well: #0c0e13;
+  /* ─── Deep Slate-Indigo Dark Surface Ladder (Never Flat Black) ─── */
+  --obsidian-void: #080c16;
+  --obsidian-canvas: #0c101b;
+  --obsidian-atelier: #101525;
+  --obsidian-spot: #1b2338;
+  --obsidian-card-top: #182035;
+  --obsidian-card-mid: #111728;
+  --obsidian-card-bot: #0d1220;
+  --obsidian-raised: #202a42;
+  --obsidian-well: #090e1a;
 
   /* ─── Charcoal & Night Studio Aliases ─── */
-  --charcoal: #151820;
-  --charcoal-2: #222631;
-  --charcoal-deep: #0d0f14;
-  --night-bg: #0b0d11;
-  --night-spot: #1d212b;
+  --charcoal: #151924;
+  --charcoal-2: #21283a;
+  --charcoal-deep: #0c101b;
+  --night-bg: #0c101b;
+  --night-spot: #192136;
   --night-glow: rgba(245, 201, 123, 0.22);
-  --console-bg: #101319;
+  --console-bg: #0c111e;
 
-  /* ─── Warm Carbon & Bone Inks ─── */
+  /* ─── Warm Carbon & Crisp Ice-Bone Inks ─── */
   --ink: #141311;
   --ink-2: #38342e;
   --ink-3: #48433b;
-  --bone: #f5f2eb;
-  --bone-muted: #cbc4b8;
-  --bone-dim: #a8a196;
-  --night-ink: #f5f2eb;
-  --night-ink-2: #cbc4b8;
-  --placeholder-dark: #a8a196;
+  --bone: #f5f4f0;
+  --bone-muted: #c8d1e2;
+  --bone-dim: #9aa7be;
+  --night-ink: #f5f4f0;
+  --night-ink-2: #c8d1e2;
+  --placeholder-dark: #9aa7be;
 
   /* ─── Warm Champagne & Forged Signal Amber Accents ─── */
   --phosphor: #f5c97b;
@@ -61,25 +61,56 @@
   --accent-soft: rgba(232, 106, 51, 0.16);
   --link: #8c2f0e;
 
+  /* ─── Per-Project Signature Accent Palettes ─── */
+  --accent-foxback: #ff6b4a;
+  --accent-foxback-2: #ffb067;
+  --accent-foxback-rgb: 255, 107, 74;
+
+  --accent-lynxpace: #38bdf8;
+  --accent-lynxpace-2: #818cf8;
+  --accent-lynxpace-rgb: 56, 189, 248;
+
+  --accent-ghostcheck: #34d399;
+  --accent-ghostcheck-2: #2dd4bf;
+  --accent-ghostcheck-rgb: 52, 211, 153;
+
+  --accent-vocab: #a78bfa;
+  --accent-vocab-2: #f472b6;
+  --accent-vocab-rgb: 167, 139, 250;
+
+  /* Multi-Hue Architectural Prism & Micro-Dot Drafting Grid */
+  --grad-prism: linear-gradient(
+    90deg,
+    var(--accent-foxback) 0%,
+    var(--accent-lynxpace) 34%,
+    var(--accent-ghostcheck) 68%,
+    var(--accent-vocab) 100%
+  );
+  --pattern-micro-grid: radial-gradient(
+    rgba(216, 228, 255, 0.058) 1px,
+    transparent 1px
+  );
+
   /* ─── Hardware Instrument LEDs ─── */
-  --led-ok: #7fd190;
+  --led-ok: #34d399;
   --led-warn: #f5c97b;
-  --led-danger: #f3794b;
+  --led-danger: #ff6b4a;
 
   /* ─── Architectural Rules & Specular Borders ─── */
   --hair: rgba(20, 19, 17, 0.22);
-  --hair-light: rgba(245, 242, 235, 0.14);
+  --hair-light: rgba(214, 226, 255, 0.15);
   --rule: #141311;
   --rule-specular-dark: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(245, 201, 123, 0.28) 50%,
+    rgba(56, 189, 248, 0.32) 34%,
+    rgba(52, 211, 153, 0.34) 66%,
     transparent 100%
   );
-  --border-obsidian-rest: rgba(255, 243, 218, 0.11);
-  --border-obsidian-active: rgba(245, 201, 123, 0.44);
+  --border-obsidian-rest: rgba(186, 206, 255, 0.14);
+  --border-obsidian-active: rgba(56, 189, 248, 0.48);
 
-  /* ─── Smooth Directional Linear Atmospheric & Metallic Gradients (Zero Radial Orbs) ─── */
+  /* ─── Smooth Directional Linear Atmospheric & Metallic Gradients ─── */
   --grad-studio-day: linear-gradient(
     158deg,
     var(--studio-peak) 0%,
@@ -89,13 +120,13 @@
   );
   --grad-stage-night: linear-gradient(
     180deg,
-    #151820 0%,
+    #141b2e 0%,
     var(--night-bg) 58%,
     var(--obsidian-void) 100%
   );
   --grad-bench-spotlight: linear-gradient(
     180deg,
-    #151821 0%,
+    #131a2d 0%,
     var(--obsidian-atelier) 56%,
     var(--obsidian-canvas) 100%
   );
@@ -103,7 +134,7 @@
     180deg,
     var(--obsidian-canvas) 0%,
     var(--obsidian-atelier) 52%,
-    var(--obsidian-canvas) 100%
+    #0c111e 100%
   );
   --grad-about-canvas: linear-gradient(
     180deg,
@@ -129,7 +160,7 @@
   );
   --grad-card-selected: linear-gradient(
     165deg,
-    #232834 0%,
+    #1f2842 0%,
     var(--obsidian-card-mid) 54%,
     var(--obsidian-card-bot) 100%
   );
@@ -148,26 +179,26 @@
   --grad-text-obsidian-display: linear-gradient(
     180deg,
     #ffffff 0%,
-    var(--bone) 48%,
-    var(--champagne-mid) 100%
+    #f3f6ff 56%,
+    #c6d5f3 100%
   );
   --grad-text-obsidian-silver: linear-gradient(
     180deg,
     #ffffff 0%,
-    var(--bone) 58%,
-    var(--bone-muted) 100%
+    #eef3ff 58%,
+    #bac8e2 100%
   );
 
-  /* ─── Tactile Depth & Specular Shadows (Offset Only, Zero Halos) ─── */
+  /* ─── Tactile Depth & Specular Shadows ─── */
   --shadow-hud:
-    0 20px 44px -10px rgba(7, 8, 11, 0.36),
-    inset 0 1px 0 rgba(255, 243, 218, 0.11);
+    0 20px 44px -10px rgba(4, 8, 18, 0.44),
+    inset 0 1px 0 rgba(214, 228, 255, 0.11);
   --shadow-card-dark:
-    0 18px 38px -12px rgba(4, 5, 8, 0.48),
-    inset 0 1px 0 rgba(255, 243, 218, 0.08);
+    0 18px 38px -12px rgba(4, 7, 16, 0.56),
+    inset 0 1px 0 rgba(214, 228, 255, 0.08);
   --shadow-card-hover:
-    0 24px 48px -14px rgba(4, 5, 8, 0.62),
-    inset 0 1px 0 rgba(255, 243, 218, 0.14);
+    0 24px 48px -14px rgba(4, 7, 16, 0.7),
+    inset 0 1px 0 rgba(214, 228, 255, 0.14);
   --shadow-amber-glow: 0 10px 24px -8px rgba(7, 8, 11, 0.42);
 
   /* ─── Typography Families (Sleek Modern Hardware Monograph) ─── */
@@ -215,4 +246,58 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ─── Scoped Per-Project Accent Variables ─── */
+[data-project='foxback'] {
+  --proj-accent: var(--accent-foxback);
+  --proj-accent-2: var(--accent-foxback-2);
+  --proj-ink: #ffba7a;
+  --proj-rgb: var(--accent-foxback-rgb);
+}
+
+[data-project='lynxpace'] {
+  --proj-accent: var(--accent-lynxpace);
+  --proj-accent-2: var(--accent-lynxpace-2);
+  --proj-ink: #7dd3fc;
+  --proj-rgb: var(--accent-lynxpace-rgb);
+}
+
+[data-project='ghostcheck'] {
+  --proj-accent: var(--accent-ghostcheck);
+  --proj-accent-2: var(--accent-ghostcheck-2);
+  --proj-ink: #6ee7b7;
+  --proj-rgb: var(--accent-ghostcheck-rgb);
+}
+
+[data-project='vocab-ai'] {
+  --proj-accent: var(--accent-vocab);
+  --proj-accent-2: var(--accent-vocab-2);
+  --proj-ink: #d8b4fe;
+  --proj-rgb: var(--accent-vocab-rgb);
+}
+
+/* ─── Scoped About & Stack Card Tones ─── */
+[data-tone='coral'] {
+  --tone-accent: var(--accent-foxback);
+  --tone-accent-2: var(--accent-foxback-2);
+  --tone-rgb: var(--accent-foxback-rgb);
+}
+
+[data-tone='cyan'] {
+  --tone-accent: var(--accent-lynxpace);
+  --tone-accent-2: var(--accent-lynxpace-2);
+  --tone-rgb: var(--accent-lynxpace-rgb);
+}
+
+[data-tone='emerald'] {
+  --tone-accent: var(--accent-ghostcheck);
+  --tone-accent-2: var(--accent-ghostcheck-2);
+  --tone-rgb: var(--accent-ghostcheck-rgb);
+}
+
+[data-tone='violet'] {
+  --tone-accent: var(--accent-vocab);
+  --tone-accent-2: var(--accent-vocab-2);
+  --tone-rgb: var(--accent-vocab-rgb);
 }

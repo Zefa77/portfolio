@@ -21,6 +21,13 @@ export interface ProjectItem {
   category: string;
   tagline: string;
   summary: string;
+  accentColor: string;
+  accentSecondary: string;
+  accentRgb: string;
+  problem: string;
+  whatItDoes: string;
+  keyFeatures: string[];
+  exampleUseCase: string;
   githubUrl: string;
   githubLabel: string;
   isRepoDirect: boolean;
@@ -106,6 +113,21 @@ export const PROJECTS: ProjectItem[] = [
       'Terminal smoke detector catching AI coding agent meltdowns before tokens burn.',
     summary:
       'Watches Claude Code, Codex CLI, Cursor, Gemini CLI, and Antigravity logs read-only with zero hooks—flagging retry loops, spirals, and mass deletions with 1-key recovery.',
+    accentColor: '#ff6b4a',
+    accentSecondary: '#ffb067',
+    accentRgb: '255, 107, 74',
+    problem:
+      'AI coding agents can quietly get stuck—repeating the exact same failing test, cycling through the same thoughts, burning tokens, or attempting risky shortcuts like skipping tests or deleting files before you notice.',
+    whatItDoes:
+      'Run Foxback in a terminal alongside Claude Code, Codex CLI, Cursor, Gemini CLI, or Antigravity. It tails their local log files read-only (no hooks or plugins needed), runs six meltdown detectors on every turn, and triggers native OS alerts with one-key recovery steps before bad edits or runaway costs pile up.',
+    keyFeatures: [
+      'Monitors 5 major coding agents read-only with zero hooks, file locks, or IDE extensions',
+      'Catches identical error repeats, A-B-A-B ping-pong edits, reasoning spirals, token spikes, and mass deletions',
+      'Offers one-key Rescue Prompts, clean session handoffs, and safe git checkout undo commands',
+      'Automatically scrubs 10 classes of API keys, secrets, and local home paths before alerting',
+    ],
+    exampleUseCase:
+      'An agent fails the same src/auth.ts test 3 times in a row and burns $0.42 retrying identical edits. Foxback fires a RED MELTDOWN alert, redacts any exposed key, and prepares a 1-key rescue prompt telling the agent to stop looping and inspect tsconfig paths instead.',
     githubUrl: 'https://github.com/Zefa77/foxback',
     githubLabel: 'Zefa77/foxback',
     isRepoDirect: true,
@@ -114,7 +136,7 @@ export const PROJECTS: ProjectItem[] = [
     cliCommand: 'npx foxback-cli',
     hardwareSlot: 'display_module',
     hardwareName: '16:10 OLED Telemetry Display',
-    sceneTargetT: 0.3,
+    sceneTargetT: 0.56,
     metrics: ['62 Vitest tests', '5 coding agents', '6 meltdown detectors', '1 runtime dep'],
     stack: ['TypeScript', 'Node.js 22+', 'chokidar', 'ANSI TUI', 'Vitest'],
     whyItMatters:
@@ -164,6 +186,21 @@ export const PROJECTS: ProjectItem[] = [
       'Local flight tracker predicting remaining tokens, steps, cost, and live finish time.',
     summary:
       'Tails the same 5 coding agent logs and runs a 4 MB CPU model (or optional RWKV-7) to predict remaining work before converting to live seconds.',
+    accentColor: '#38bdf8',
+    accentSecondary: '#818cf8',
+    accentRgb: '56, 189, 248',
+    problem:
+      'When an AI coding agent is deep inside a multi-file task, you cannot tell whether it will finish in 20 seconds or 6 minutes—or what the remaining turns will cost—so you end up babysitting the terminal.',
+    whatItDoes:
+      'Lynxpace watches active transcripts from the same 5 coding agents locally and runs a 4 MB CPU model (or optional RWKV-7) to estimate remaining tokens and tool steps first. It then divides that remaining work by real-time execution speed to drive a 1 Hz countdown, cost readout, and a single ALL DONE BY clock across concurrent runs.',
+    keyFeatures: [
+      'Forecasts remaining tokens, tool steps, and USD cost with 20th–80th percentile ETA bounds',
+      'Tags live agent activity phases—thinking, reading, coding, and shell commands—every second',
+      'Freezes the timer automatically while waiting on your input and flags +24s / -18s scope spikes',
+      'Saves session history in built-in node:sqlite (WAL) and broadcasts live updates to an ANSI TUI and React HUD',
+    ],
+    exampleUseCase:
+      'You run two agents on separate branches at once. Mid-task, one expands scope (+24s spike); Lynxpace recalculates remaining work in 50.4 ms on CPU, shows the 20/80 ETA range, and updates your unified ALL DONE BY clock.',
     githubUrl: 'https://github.com/Zefa77/lynxpace',
     githubLabel: 'Zefa77/lynxpace',
     isRepoDirect: true,
@@ -172,7 +209,7 @@ export const PROJECTS: ProjectItem[] = [
     cliCommand: 'npx lynxpace --demo',
     hardwareSlot: 'motherboard_module',
     hardwareName: 'Workstation Motherboard & Clock PCB',
-    sceneTargetT: 0.45,
+    sceneTargetT: 0.56,
     metrics: ['31 automated tests', '50.4 ms CPU latency', '23.8 s median error', 'node:sqlite WAL'],
     stack: ['TypeScript', 'Node.js 22+', 'node:sqlite', 'React 19', 'WebSockets', 'XGBoost / RWKV-7'],
     whyItMatters:
@@ -222,6 +259,21 @@ export const PROJECTS: ProjectItem[] = [
       'Local-first OSINT auditor scanning 550 sites and .mbox archives from 127.0.0.1 only.',
     summary:
       'Audits public handles across 550 sites, MX/OpenPGP/Gravatar signals, and local Google Takeout .mbox archives entirely on your machine—zero database, zero query log, zero tracking.',
+    accentColor: '#34d399',
+    accentSecondary: '#2dd4bf',
+    accentRgb: '52, 211, 153',
+    problem:
+      'Auditing where your handles, emails, or forgotten accounts show up online normally forces you to hand private identifiers or inbox exports to cloud OSINT sites that log searches and track users.',
+    whatItDoes:
+      'Ghostcheck runs a zero-dependency local server bound strictly to 127.0.0.1:4177. Enter a username or drop in a local Google Takeout .mbox archive, and it streams live checks across 550 sites plus MX, OpenPGP, and Gravatar records into a source-linked evidence graph—with zero database rows and zero saved query history.',
+    keyFeatures: [
+      'Streams 550 site checks (11 JSON APIs, 26 primary, 513 WhatsMyName rules) via 5 batched NDJSON workers',
+      'Links GitHub, Gravatar, Launchpad, OpenPGP, MX, and optional breach signals strictly from verifiable evidence',
+      'Parses local Google Takeout .mbox archives directly in-browser across 21 services with masked codes and zero uploads',
+      'Built on native node:http and node:dns with 0 server dependencies, 0 database tables, and loopback-only binding',
+    ],
+    exampleUseCase:
+      'You audit your own public footprint before a launch. Ghostcheck sweeps 550 sites from 127.0.0.1, verifies matching GitHub, DEV, HN, Keybase, and NPM profiles alongside MX and OpenPGP records, and leaves nothing logged when you close the tab.',
     githubUrl: 'https://github.com/Zefa77/ghostcheck',
     githubLabel: 'Zefa77/ghostcheck',
     isRepoDirect: true,
@@ -230,7 +282,7 @@ export const PROJECTS: ProjectItem[] = [
     cliCommand: 'node source/server/server.mjs',
     hardwareSlot: 'rf_module',
     hardwareName: 'RF / OSINT Transceiver & Dipole Card',
-    sceneTargetT: 0.6,
+    sceneTargetT: 0.56,
     metrics: ['550 site checks', '31 automated tests', '0 server deps', '127.0.0.1 only'],
     stack: ['Node.js 22+', 'Vanilla JS', 'Three.js', 'NDJSON', 'React 19', 'node:test'],
     whyItMatters:
@@ -280,6 +332,21 @@ export const PROJECTS: ProjectItem[] = [
       'Fine-tuned 0.8B GGUF model sharpening prompts across 8 modes while locking code.',
     summary:
       '12-layer LoRA fine-tune of Qwen3.5-0.8B quantized to 509.9 MiB Q4_K_M GGUF for 8 GB CPU laptops—cutting perplexity 55.1% with 100% verbatim code and URL lock.',
+    accentColor: '#a78bfa',
+    accentSecondary: '#f472b6',
+    accentRgb: '167, 139, 250',
+    problem:
+      'Rushed, ambiguous prompts produce weak AI responses—yet pasting internal filenames, API endpoints, or code snippets into cloud prompt rewriters risks leaking sensitive text or corrupting exact paths and symbols.',
+    whatItDoes:
+      'Vocab AI is a 0.8B parameter specialist fine-tuned with 12-layer LoRA and packaged into one 509.9 MiB GGUF file that runs offline via Ollama on an 8 GB CPU laptop. Before rewriting a rough prompt in any of 8 modes, it masks inline code, URLs, file paths, and quotes into __KEEP_N__ tokens so every protected symbol comes back 100% verbatim.',
+    keyFeatures: [
+      'Sharpens messy prompts across 8 rewrite modes (including Technical, Concise, and Spec) from one local model',
+      'Locks inline code, file paths, URLs, and quoted strings with __KEEP_N__ placeholders for 100% verbatim accuracy',
+      'Quantized to a single 509.9 MiB Q4_K_M GGUF file that runs offline on 8 GB CPU laptops via Ollama',
+      'Fine-tuned on 2,500 curated ChatML pairs, dropping evaluation perplexity 55.1% (22.23 down to 9.99)',
+    ],
+    exampleUseCase:
+      'You paste "fix the auth bug in `auth.ts` calling https://api.example.com/v2 asap" in Technical mode. Vocab AI locks both tokens, rewrites the prompt offline into a focused debugging brief, and restores `auth.ts` and the URL untouched.',
     githubUrl: 'https://github.com/Zefa77/vocab-ai',
     githubLabel: 'Zefa77/vocab-ai',
     isRepoDirect: true,
@@ -288,7 +355,7 @@ export const PROJECTS: ProjectItem[] = [
     cliCommand: 'ollama run prompter-v1',
     hardwareSlot: 'keyboard_module',
     hardwareName: '65% Mechanical Control Deck',
-    sceneTargetT: 0.75,
+    sceneTargetT: 0.56,
     metrics: ['509.9 MiB GGUF', '-55.1% perplexity', '100% token lock', '8 rewrite modes'],
     stack: ['PyTorch', 'Transformers / PEFT LoRA', 'GGUF / Ollama', 'React 19', 'TypeScript', 'Three.js'],
     whyItMatters:

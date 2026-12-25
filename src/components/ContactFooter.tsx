@@ -43,6 +43,10 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
               <h2 id="contact-heading" className="contact-title">
                 Run it locally.
               </h2>
+              <p className="contact-lead">
+                Every build is open-source and runs offline on your machine—copy
+                a quickstart command below or explore the full repositories.
+              </p>
 
               <div className="contact-actions">
                 <a
@@ -68,6 +72,7 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
             </div>
 
             <div className="contact-cli-deck">
+              <p className="contact-cli-deck__label">One-click local quickstarts</p>
               <div
                 className="contact-cli-grid"
                 aria-label="One-click local quickstart commands"
@@ -80,13 +85,23 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
                       key={repo.slug}
                       type="button"
                       className="contact-cli-card"
+                      data-project={repo.slug}
                       data-copied={isCopied ? 'true' : 'false'}
                       onClick={() => copyCommand(cmd)}
                       aria-label={`Copy ${repo.name} quickstart command: ${cmd}`}
                     >
                       <span className="contact-cli-card__top">
-                        <span className="contact-cli-card__name">
-                          {repo.shortLabel}
+                        <span className="contact-cli-card__meta">
+                          <span
+                            className="contact-cli-card__dot"
+                            aria-hidden="true"
+                          />
+                          <span className="contact-cli-card__name">
+                            {repo.shortLabel}
+                          </span>
+                          <span className="contact-cli-card__role">
+                            {repo.pinSubtitle}
+                          </span>
                         </span>
                         <span className="contact-cli-card__status">
                           {isCopied ? (
@@ -123,6 +138,7 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
       <footer className="site-footer">
         <div className="site-footer__inner">
           <div className="site-footer__brand">
+            <span className="site-footer__brand-dot" aria-hidden="true" />
             <span className="site-footer__id">{OWNER.handle}</span>
           </div>
 

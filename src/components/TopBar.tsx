@@ -15,7 +15,8 @@ export function TopBar({ onJumpTop }: TopBarProps) {
           onJumpTop();
         }}
       >
-        {OWNER.handle}
+        <span className="top-nav__brand-mark" aria-hidden="true" />
+        <span>{OWNER.handle}</span>
       </a>
       <nav className="top-nav__links" aria-label="Primary navigation">
         <a href="#work" className="top-nav__link">

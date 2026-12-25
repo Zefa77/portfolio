@@ -30,6 +30,12 @@ export function KnollingBench() {
         />
       )}
       <div className="bench-hero__inner">
+        <div className="bench-hero__spectrum" aria-hidden="true">
+          <span className="bench-hero__dot" data-project="foxback" />
+          <span className="bench-hero__dot" data-project="lynxpace" />
+          <span className="bench-hero__dot" data-project="ghostcheck" />
+          <span className="bench-hero__dot" data-project="vocab-ai" />
+        </div>
         <EditorialHeading
           as="h2"
           surface="obsidian"
@@ -37,6 +43,10 @@ export function KnollingBench() {
         >
           <span id="bench-heading">Four local-first builds</span>
         </EditorialHeading>
+        <p className="bench-hero__sub">
+          Every app runs offline on your own machine—zero accounts, zero
+          telemetry, and zero cloud lock-in.
+        </p>
       </div>
     </section>
   );

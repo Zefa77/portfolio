@@ -195,6 +195,7 @@ export function FoxbackWidget() {
     <div
       ref={rootRef}
       className="mini-console"
+      data-project="foxback"
       aria-label="Foxback automatic meltdown detector simulation"
       onPointerEnter={(e) => {
         if (e.pointerType === 'mouse') setHovered(true);
@@ -402,6 +403,7 @@ export function LynxpaceWidget() {
     <div
       ref={rootRef}
       className="mini-console"
+      data-project="lynxpace"
       aria-label="Lynxpace live 1 Hz ETA speedometer"
       onPointerEnter={(e) => {
         if (e.pointerType === 'mouse') setHovered(true);
@@ -607,6 +609,7 @@ export function GhostcheckWidget() {
     <div
       ref={rootRef}
       className="mini-console"
+      data-project="ghostcheck"
       aria-label="Ghostcheck automatic 550-site NDJSON scan simulation"
       onPointerEnter={(e) => {
         if (e.pointerType === 'mouse') setHovered(true);
@@ -778,6 +781,7 @@ export function VocabWidget() {
     <div
       ref={rootRef}
       className="mini-console"
+      data-project="vocab-ai"
       aria-label="Vocab AI automatic protected-token prompt sharpener"
       onPointerEnter={(e) => {
         if (e.pointerType === 'mouse') setHovered(true);

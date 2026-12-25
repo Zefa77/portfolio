@@ -6,7 +6,8 @@ import { createWorkstationRig } from './geometry/partsFactory';
 /**
  * Overhead Studio Knolling Bench Renderer ("The bench").
  * Imports the exact same createWorkstationRig() parts factory as the Hero Stage,
- * laying every hardware component flat in 2 precision rows on the warm Studio Stone tabletop.
+ * laying every hardware component flat in 2 precision rows (3 on mobile) with
+ * generous architectural CAD spacing (>= 0.65 units between all parts, 0 overlaps).
  * Strictly demand-driven (ZERO continuous 60fps loop): renders cleanly once on mount,
  * once on resize, and gently throttles (~30fps) ONLY while pointer moves over the knolling box.
  */
@@ -26,11 +27,11 @@ export class KnollingBenchStage {
   private lastRenderNow = 0;
   private inView = false;
   private disposed = false;
-  private baseCamX = -0.11;
-  private baseCamY = 21.5;
-  private baseCamZ = 0.08;
-  private lookX = -0.11;
-  private lookZ = -0.28;
+  private baseCamX = -0.17;
+  private baseCamY = 24.5;
+  private baseCamZ = 0.0;
+  private lookX = -0.17;
+  private lookZ = -0.36;
   private pointerX = 0;
   private pointerY = 0;
   private smoothX = 0;
@@ -61,7 +62,7 @@ export class KnollingBenchStage {
 
     this.scene = new THREE.Scene();
     // Telecentric 18-deg telephoto overhead lens (matches macro studio knolling photography)
-    this.camera = new THREE.PerspectiveCamera(18, 2.0, 1, 60);
+    this.camera = new THREE.PerspectiveCamera(18, 2.0, 1, 70);
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     const roomEnv = new RoomEnvironment();
@@ -82,10 +83,10 @@ export class KnollingBenchStage {
     key.position.set(-7.5, 16, -5.5);
     key.castShadow = true;
     key.shadow.mapSize.set(shadowRes, shadowRes);
-    key.shadow.camera.left = -8.5;
-    key.shadow.camera.right = 8.5;
-    key.shadow.camera.top = 5.5;
-    key.shadow.camera.bottom = -5.5;
+    key.shadow.camera.left = -9.5;
+    key.shadow.camera.right = 9.5;
+    key.shadow.camera.top = 6.5;
+    key.shadow.camera.bottom = -6.5;
     key.shadow.bias = -0.0005;
     key.shadow.normalBias = 0.022;
     key.shadow.radius = 2.4;
@@ -99,7 +100,7 @@ export class KnollingBenchStage {
     this.scene.add(rim);
 
     // Seamless ShadowMaterial tabletop tuned for Smoked-Obsidian studio spotlight
-    this.shadowGeo = new THREE.PlaneGeometry(24, 14);
+    this.shadowGeo = new THREE.PlaneGeometry(28, 16);
     this.shadowMat = new THREE.ShadowMaterial({
       color: new THREE.Color('#040508'),
       opacity: 0.48,
@@ -145,86 +146,86 @@ export class KnollingBenchStage {
     const p = this.rig.parts;
 
     if (!compact) {
-      // Museum-grade 2-row studio knolling grid at 1:1 true scale (0 overlaps, min gap >= 0.40, flush y = 0)
-      // Row 1 (upper): Monitor back shell + L-stand, front bezel, OLED panel, Motherboard, RF Dipole
-      p.monitor_back_shell.position.set(-5.1, 0.1, -1.05);
+      // Generous 2-row studio knolling grid at 1:1 true scale (0 overlaps, min gap >= 0.71, flush y = 0)
+      // Row 1 (upper): Monitor back shell + extended L-stand, front bezel, OLED panel, Motherboard, RF Dipole
+      p.monitor_back_shell.position.set(-6.05, 0.1, -1.3);
       p.monitor_back_shell.rotation.set(Math.PI / 2, 0, 0);
 
-      p.monitor_front_bezel.position.set(-1.45, 0.044, -1.65);
+      p.monitor_front_bezel.position.set(-2.05, 0.044, -1.95);
       p.monitor_front_bezel.rotation.set(-Math.PI / 2, 0, 0);
 
-      p.display_module.position.set(2.15, 0.017, -1.65);
+      p.display_module.position.set(1.9, 0.017, -1.95);
       p.display_module.rotation.set(-Math.PI / 2, 0, 0);
 
-      p.motherboard_module.position.set(4.95, 0.02, -1.65);
+      p.motherboard_module.position.set(5.05, 0.02, -1.95);
       p.motherboard_module.rotation.set(0, 0, 0);
 
-      p.rf_antenna.position.set(6.4, 0.08, -2.45);
+      p.rf_antenna.position.set(6.75, 0.08, -2.8);
       p.rf_antenna.rotation.set(Math.PI / 2, 0, 0);
 
       // Row 2 (lower): SFF chassis tub, 65% Keyboard, 1:1 Glass lid, Dual-fan GPU, RF card, NVMe, GaN PSU
-      p.chassis_tub.position.set(-5.1, 0.0, 1.35);
+      p.chassis_tub.position.set(-6.05, 0.0, 1.7);
       p.chassis_tub.rotation.set(0, 0, 0);
 
-      p.keyboard_module.position.set(-1.8, 0.049, 1.35);
+      p.keyboard_module.position.set(-2.65, 0.049, 1.7);
       p.keyboard_module.rotation.set(0.095, 0, 0);
 
       p.glass_panel.visible = true;
-      p.glass_panel.position.set(0.75, 0.021, 1.35);
+      p.glass_panel.position.set(0.25, 0.021, 1.7);
       p.glass_panel.rotation.set(0, Math.PI / 2, 0);
       p.glass_panel.scale.setScalar(1.0);
 
-      p.gpu_module.position.set(2.75, 0.094, 1.35);
+      p.gpu_module.position.set(2.65, 0.094, 1.7);
       p.gpu_module.rotation.set(0, 0, 0);
 
-      p.rf_module.position.set(4.3, 0.018, 1.35);
+      p.rf_module.position.set(4.55, 0.018, 1.7);
       p.rf_module.rotation.set(0, 0, 0);
 
-      p.nvme_blade.position.set(5.22, 0.035, 1.35);
+      p.nvme_blade.position.set(5.78, 0.035, 1.7);
       p.nvme_blade.rotation.set(-Math.PI / 2, 0, 0);
 
-      p.psu_block.position.set(6.22, 0.18, 1.35);
+      p.psu_block.position.set(7.05, 0.18, 1.7);
       p.psu_block.rotation.set(0, 0, 0);
     } else {
-      // Zero-overlap 3-row centered knolling layout on mobile (all 12 parts visible, min gap >= 0.43, flush y = 0)
+      // Spacious 3-row centered knolling layout on mobile (all 12 parts visible, min gap >= 0.65, flush y = 0)
       // Row 1 (top): monitor_back_shell, display_module, psu_block, nvme_blade, rf_antenna
-      p.monitor_back_shell.position.set(-2.65, 0.1, -1.65);
+      p.monitor_back_shell.position.set(-3.05, 0.1, -2.05);
       p.monitor_back_shell.rotation.set(Math.PI / 2, 0, 0);
 
-      p.display_module.position.set(0.95, 0.017, -2.15);
+      p.display_module.position.set(0.85, 0.017, -2.65);
       p.display_module.rotation.set(-Math.PI / 2, 0, 0);
 
-      p.psu_block.position.set(3.38, 0.18, -2.65);
+      p.psu_block.position.set(3.55, 0.18, -3.25);
       p.psu_block.rotation.set(0, 0, 0);
 
-      p.nvme_blade.position.set(3.35, 0.035, -1.55);
+      p.nvme_blade.position.set(3.55, 0.035, -1.95);
       p.nvme_blade.rotation.set(-Math.PI / 2, 0, 0);
 
-      p.rf_antenna.position.set(4.18, 0.08, -2.95);
+      p.rf_antenna.position.set(4.55, 0.08, -3.45);
       p.rf_antenna.rotation.set(Math.PI / 2, 0, 0);
 
       // Row 2 (middle): monitor_front_bezel, motherboard_module, rf_module, gpu_module
-      p.monitor_front_bezel.position.set(-2.65, 0.044, 0.85);
+      p.monitor_front_bezel.position.set(-3.05, 0.044, 0.75);
       p.monitor_front_bezel.rotation.set(-Math.PI / 2, 0, 0);
 
-      p.motherboard_module.position.set(0.22, 0.02, 0.65);
+      p.motherboard_module.position.set(0.1, 0.02, 0.55);
       p.motherboard_module.rotation.set(0, 0, 0);
 
-      p.rf_module.position.set(1.8, 0.018, 0.65);
+      p.rf_module.position.set(1.95, 0.018, 0.55);
       p.rf_module.rotation.set(0, 0, 0);
 
-      p.gpu_module.position.set(3.4, 0.094, 0.65);
+      p.gpu_module.position.set(3.85, 0.094, 0.55);
       p.gpu_module.rotation.set(0, 0, 0);
 
       // Row 3 (bottom): chassis_tub, keyboard_module, smoked glass lid
-      p.chassis_tub.position.set(-2.65, 0.0, 3.15);
+      p.chassis_tub.position.set(-3.05, 0.0, 3.4);
       p.chassis_tub.rotation.set(0, 0, 0);
 
-      p.keyboard_module.position.set(0.45, 0.049, 2.95);
+      p.keyboard_module.position.set(0.35, 0.049, 3.25);
       p.keyboard_module.rotation.set(0.095, 0, 0);
 
       p.glass_panel.visible = true;
-      p.glass_panel.position.set(3.22, 0.021, 2.95);
+      p.glass_panel.position.set(3.4, 0.021, 3.25);
       p.glass_panel.rotation.set(0, 0, 0);
       p.glass_panel.scale.setScalar(0.72);
     }
@@ -232,7 +233,11 @@ export class KnollingBenchStage {
     // Align the 8 precision hex screws laid flat in a neat horizontal channel (zero floor clip)
     const dummy = new THREE.Object3D();
     for (let i = 0; i < 8; i++) {
-      dummy.position.set(compact ? 2.35 + i * 0.24 : 3.9 + i * 0.22, 0.05, compact ? 1.75 : 0.05);
+      dummy.position.set(
+        compact ? 2.4 + i * 0.28 : 3.95 + i * 0.3,
+        0.05,
+        compact ? 1.85 : -0.05,
+      );
       dummy.rotation.set(Math.PI / 2, 0, 0);
       dummy.scale.setScalar(1);
       dummy.updateMatrix();
@@ -254,19 +259,19 @@ export class KnollingBenchStage {
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
 
-    // Auto-distance dead-centered overhead camera fitting exact X and Z bounds with studio margins
-    const targetSpanX = compact ? 8.8 : 13.4;
-    const targetSpanZ = compact ? 8.0 : 6.1;
+    // Auto-distance dead-centered overhead camera fitting spacious X and Z bounds with studio margins
+    const targetSpanX = compact ? 9.9 : 15.6;
+    const targetSpanZ = compact ? 9.3 : 7.2;
     const vTan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) * 0.5);
     const hTan = vTan * aspect;
     const distX = (targetSpanX * 0.57) / Math.max(0.12, hTan);
     const distZ = (targetSpanZ * 0.62) / Math.max(0.12, vTan);
-    const distY = Math.max(compact ? 25.0 : 21.5, distX, distZ);
-    this.baseCamX = compact ? 0.0 : -0.11;
+    const distY = Math.max(compact ? 28.0 : 24.5, distX, distZ);
+    this.baseCamX = compact ? 0.0 : -0.17;
     this.baseCamY = distY;
     this.lookX = this.baseCamX;
-    this.lookZ = compact ? 0.11 : -0.28;
-    this.baseCamZ = this.lookZ + (compact ? 0.42 : 0.36);
+    this.lookZ = compact ? -0.09 : -0.36;
+    this.baseCamZ = this.lookZ + (compact ? 0.44 : 0.38);
 
     this.applyCameraAndRender(true);
   }

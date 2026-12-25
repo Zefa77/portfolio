@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ExternalLink, Github, X } from 'lucide-react';
+import { ExternalLink, Github, Sparkles, X } from 'lucide-react';
 import type { ProjectItem } from '../data/projects';
 import { ArchitecturePipeline } from './ArchitecturePipeline';
 import { EditorialHeading } from './EditorialHeading';
@@ -80,12 +80,21 @@ export function HowItWorksModal({ project, onClose }: HowItWorksModalProps) {
       <div
         ref={dialogRef}
         className="modal-dialog modal-dialog--obsidian"
+        data-project={project.slug}
         role="dialog"
         aria-modal="true"
         aria-labelledby="how-modal-title"
       >
         <div className="modal-header">
           <div className="modal-header__copy">
+            <span className="modal-category">
+              <span className="modal-category__dot" aria-hidden="true" />
+              <span>{project.category}</span>
+              <span className="modal-category__sep" aria-hidden="true">
+                ·
+              </span>
+              <span>{project.hardwareName}</span>
+            </span>
             <EditorialHeading
               as="h2"
               surface="obsidian"
@@ -113,6 +122,21 @@ export function HowItWorksModal({ project, onClose }: HowItWorksModalProps) {
               {metric}
             </span>
           ))}
+        </div>
+
+        <div className="modal-overview">
+          <div className="modal-overview__block">
+            <span className="modal-overview__label">What it does</span>
+            <p className="modal-overview__text">{project.whatItDoes}</p>
+          </div>
+
+          <div className="modal-why">
+            <span className="modal-why__label">
+              <Sparkles size={13} aria-hidden="true" />
+              <span>Why it matters</span>
+            </span>
+            <p className="modal-why__text">{project.whyItMatters}</p>
+          </div>
         </div>
 
         <div className="modal-body">

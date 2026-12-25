@@ -9,7 +9,10 @@ import {
 import { OWNER } from '../data/projects';
 
 const PILLAR_ICONS = [Cpu, ShieldCheck, CheckCircle2] as const;
+const PILLAR_TONES = ['cyan', 'emerald', 'violet'] as const;
+
 const STACK_ICONS = [Terminal, Layers, Sparkles] as const;
+const STACK_TONES = ['coral', 'cyan', 'violet'] as const;
 
 export function AboutSection() {
   return (
@@ -25,10 +28,11 @@ export function AboutSection() {
         <ul className="pillars-grid" aria-label="Core engineering principles">
           {OWNER.pillars.map((pillar, i) => {
             const Icon = PILLAR_ICONS[i] ?? Cpu;
+            const tone = PILLAR_TONES[i] ?? 'cyan';
             return (
-              <li key={pillar.title} className="pillar-card">
+              <li key={pillar.title} className="pillar-card" data-tone={tone}>
                 <div className="pillar-card__icon-badge" aria-hidden="true">
-                  <Icon size={20} strokeWidth={1.8} />
+                  <Icon size={20} strokeWidth={1.9} />
                 </div>
                 <h3 className="pillar-card__title">{pillar.title}</h3>
                 <p className="pillar-card__desc">{pillar.description}</p>
@@ -44,11 +48,16 @@ export function AboutSection() {
           <div className="stack-groups-grid">
             {OWNER.stackGroups.map((group, i) => {
               const Icon = STACK_ICONS[i] ?? Terminal;
+              const tone = STACK_TONES[i] ?? 'coral';
               return (
-                <div key={group.category} className="stack-group-card">
+                <div
+                  key={group.category}
+                  className="stack-group-card"
+                  data-tone={tone}
+                >
                   <div className="stack-group-card__head">
                     <span className="stack-group-card__icon" aria-hidden="true">
-                      <Icon size={15} strokeWidth={1.9} />
+                      <Icon size={15} strokeWidth={2} />
                     </span>
                     <h4 className="stack-group-card__title">{group.category}</h4>
                   </div>

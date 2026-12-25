@@ -69,24 +69,53 @@ export function createScreenRenderer(): ScreenRenderer {
       ctx.fillRect(0, y, width, 2);
     }
 
-    // Phosphor bezel edge sheen (warm amber-cream)
+    // Phosphor bezel edge sheen (warm amber-cream) + crisp corner registration ticks
     ctx.strokeStyle = isNight
-      ? 'rgba(244, 201, 122, 0.26)'
-      : 'rgba(244, 201, 122, 0.14)';
-    ctx.lineWidth = 6;
+      ? 'rgba(244, 201, 122, 0.28)'
+      : 'rgba(244, 201, 122, 0.16)';
+    ctx.lineWidth = 4;
     ctx.strokeRect(10, 10, width - 20, height - 20);
+
+    // Precision micro L-ticks at all 4 screen corners
+    ctx.strokeStyle = 'rgba(242, 239, 233, 0.22)';
+    ctx.lineWidth = 2;
+    const tLen = 14;
+    const pad = 20;
+    const corners: Array<[number, number, number, number]> = [
+      [pad, pad, 1, 1],
+      [width - pad, pad, -1, 1],
+      [pad, height - pad, 1, -1],
+      [width - pad, height - pad, -1, -1],
+    ];
+    for (const [cx, cy, dx, dy] of corners) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + dy * tLen);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx + dx * tLen, cy);
+      ctx.stroke();
+    }
   };
+
+  const MODULE_ACCENTS = ['#FF6B4A', '#38BDF8', '#34D399', '#A78BFA'] as const;
 
   const renderHero = (chars: number, cursorOn: boolean, elapsedSec: number) => {
     drawScanlinesAndVignette(false);
 
     // Subtle status bar at top of workstation OLED
-    ctx.fillStyle = 'rgba(244, 201, 122, 0.72)';
-    ctx.font = '500 22px "JetBrains Mono", monospace';
+    ctx.fillStyle = 'rgba(244, 201, 122, 0.82)';
+    ctx.font = '600 22px "JetBrains Mono", monospace';
     ctx.fillText('ZEFA-01 // Zefa77', 54, 66);
 
-    ctx.fillStyle = '#E05A2B';
-    ctx.fillText('● ONLINE', width - 196, 66);
+    // 4 subtle module signature status dots (Foxback coral, Lynxpace cyan, Ghostcheck emerald, Vocab violet)
+    MODULE_ACCENTS.forEach((col, i) => {
+      ctx.beginPath();
+      ctx.arc(width - 282 + i * 20, 58, 5, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+    });
+
+    ctx.fillStyle = '#34D399';
+    ctx.fillText('● ONLINE', width - 190, 66);
 
     const visible = HERO_FULL_TEXT.slice(0, chars);
     const lines = visible.split('\n');
@@ -104,40 +133,55 @@ export function createScreenRenderer(): ScreenRenderer {
       const lastLine = lines[lines.length - 1] ?? '';
       const lastWidth = ctx.measureText(lastLine).width;
       const cy = startY + (lines.length - 1) * lineH - 58;
-      ctx.fillStyle = '#E05A2B';
+      ctx.fillStyle = '#FF6B4A';
       ctx.fillRect(54 + lastWidth + 10, cy, 24, 66);
     }
 
-    // Automatic subtle live telemetry sparkline bars (proves workstation is alive on load)
+    // Automatic subtle live telemetry sparkline bars with crisp 4-module accent bands
     const barCount = 24;
-    const barBaseY = height - 118;
+    const barBaseY = height - 116;
+    ctx.fillStyle = 'rgba(242, 239, 233, 0.14)';
+    ctx.fillRect(54, barBaseY + 2, barCount * 16 - 7, 2);
+
     for (let i = 0; i < barCount; i++) {
       const wave =
         0.28 +
         0.52 * Math.abs(Math.sin(elapsedSec * 1.65 + i * 0.42)) *
           (0.65 + 0.35 * Math.cos(elapsedSec * 0.9 - i * 0.25));
-      const bh = Math.round(8 + wave * 28);
-      ctx.fillStyle = i % 7 === 0 ? '#E05A2B' : 'rgba(244, 201, 122, 0.48)';
+      const bh = Math.round(8 + wave * 30);
+      const bandColor = MODULE_ACCENTS[Math.floor(i / 6) % 4]!;
+      ctx.fillStyle = i % 6 === 0 ? bandColor : 'rgba(244, 201, 122, 0.5)';
       ctx.fillRect(54 + i * 16, barBaseY - bh, 9, bh);
     }
 
+    // Subtle live micro-telemetry readout beside sparkline
+    ctx.font = '500 18px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#38BDF8';
+    ctx.fillText('ETA 50.4ms', 476, barBaseY - 12);
+    ctx.fillStyle = '#34D399';
+    ctx.fillText('OSINT 550', 626, barBaseY - 12);
+    ctx.fillStyle = '#A78BFA';
+    ctx.fillText('0.8B LOCAL', 768, barBaseY - 12);
+
     // Bottom quiet hint
-    ctx.fillStyle = 'rgba(242, 239, 233, 0.66)';
-    ctx.font = '500 23px "JetBrains Mono", monospace';
-    ctx.fillText('4 MODULES · LOCAL-FIRST · github.com/Zefa77', 54, height - 54);
+    ctx.fillStyle = 'rgba(242, 239, 233, 0.7)';
+    ctx.font = '500 22px "JetBrains Mono", monospace';
+    ctx.fillText('4 MODULES · LOCAL-FIRST · github.com/Zefa77', 54, height - 52);
   };
 
   const renderFoxbackHud = (phase: number) => {
     drawScanlinesAndVignette(true);
 
-    // Top telemetry header
+    // Top telemetry header with signature Foxback coral left accent bar
     ctx.fillStyle = '#1B1D22';
     ctx.fillRect(28, 28, width - 56, 60);
+    ctx.fillStyle = '#FF6B4A';
+    ctx.fillRect(28, 28, 6, 60);
     ctx.fillStyle = '#F4C97A';
-    ctx.font = '600 25px "JetBrains Mono", monospace';
-    ctx.fillText('FOXBACK // AGENT SMOKE DETECTOR', 48, 66);
-    ctx.fillStyle = '#E05A2B';
-    ctx.fillText('READ-ONLY · 0 HOOKS', width - 344, 66);
+    ctx.font = '600 24px "JetBrains Mono", monospace';
+    ctx.fillText('FOXBACK // AGENT SMOKE DETECTOR', 50, 66);
+    ctx.fillStyle = '#34D399';
+    ctx.fillText('● READ-ONLY · 0 HOOKS', width - 368, 66);
 
     // Cycle which alert pulses automatically so screen feels continuously live
     const alertCycle = Math.floor(phase / 3.4) % 2;
@@ -146,69 +190,94 @@ export function createScreenRenderer(): ScreenRenderer {
       {
         name: 'Claude Code',
         status: alertCycle === 0 ? 'RETRY LOOP (3/3)' : 'RESCUE READY [r]',
-        color: '#E05A2B',
+        color: alertCycle === 0 ? '#FF6B4A' : '#A78BFA',
         pct: alertCycle === 0 ? 0.88 : 0.64,
       },
-      { name: 'Codex CLI', status: 'NOMINAL · 42 tok/s', color: '#F4C97A', pct: 0.36 },
-      { name: 'Cursor', status: 'NOMINAL · 19 steps', color: '#F2EFE9', pct: 0.29 },
+      { name: 'Codex CLI', status: 'NOMINAL · 42 tok/s', color: '#34D399', pct: 0.36 },
+      { name: 'Cursor', status: 'NOMINAL · 19 steps', color: '#38BDF8', pct: 0.29 },
       {
         name: 'Gemini CLI',
         status: alertCycle === 1 ? 'THINKING SPIRAL' : 'THINKING CHECK',
-        color: alertCycle === 1 ? '#E05A2B' : '#F4C97A',
+        color: alertCycle === 1 ? '#FF6B4A' : '#F4C97A',
         pct: alertCycle === 1 ? 0.78 : 0.56,
       },
-      { name: 'Antigravity', status: 'NOMINAL · 0 alerts', color: '#F2EFE9', pct: 0.24 },
+      { name: 'Antigravity', status: 'NOMINAL · 0 alerts', color: '#34D399', pct: 0.24 },
     ];
 
     agents.forEach((ag, idx) => {
-      const y = 132 + idx * 72;
-      ctx.fillStyle = 'rgba(242, 239, 233, 0.045)';
+      const y = 128 + idx * 72;
+      ctx.fillStyle = 'rgba(242, 239, 233, 0.048)';
       ctx.fillRect(36, y, width - 72, 56);
+      ctx.strokeStyle = 'rgba(242, 239, 233, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(36, y, width - 72, 56);
+
+      // Left micro-status bar per agent
+      ctx.fillStyle = ag.color;
+      ctx.fillRect(36, y, 4, 56);
 
       ctx.fillStyle = '#F2EFE9';
-      ctx.font = '600 23px "JetBrains Mono", monospace';
+      ctx.font = '600 22px "JetBrains Mono", monospace';
       ctx.fillText(ag.name, 56, y + 36);
 
-      // Animated live telemetry bar
-      const bx = 300;
+      // Animated live segmented telemetry bar
+      const bx = 296;
       const bw = 310;
-      ctx.fillStyle = 'rgba(242, 239, 233, 0.1)';
+      ctx.fillStyle = 'rgba(242, 239, 233, 0.09)';
       ctx.fillRect(bx, y + 20, bw, 16);
       const pulse = ag.pct + Math.sin(phase * 2.4 + idx * 1.1) * 0.055;
+      const fillW = bw * Math.max(0.1, Math.min(0.98, pulse));
       ctx.fillStyle = ag.color;
-      ctx.fillRect(bx, y + 20, bw * Math.max(0.1, Math.min(0.98, pulse)), 16);
+      ctx.fillRect(bx, y + 20, fillW, 16);
+
+      // Subtle segment divider hairlines for crisp OLED meter look
+      ctx.fillStyle = '#15171C';
+      for (let s = 1; s < 10; s++) {
+        ctx.fillRect(bx + s * (bw / 10), y + 20, 2, 16);
+      }
 
       ctx.fillStyle = ag.color;
-      ctx.font = '600 21px "JetBrains Mono", monospace';
-      ctx.fillText(ag.status, 634, y + 36);
+      ctx.font = '600 20px "JetBrains Mono", monospace';
+      ctx.fillText(ag.status, 628, y + 36);
     });
 
     // Bottom recovery bar
-    ctx.fillStyle = 'rgba(224, 90, 43, 0.14)';
-    ctx.fillRect(36, 514, width - 72, 82);
-    ctx.strokeStyle = '#E05A2B';
+    ctx.fillStyle = 'rgba(255, 107, 74, 0.12)';
+    ctx.fillRect(36, 512, width - 72, 84);
+    ctx.strokeStyle = '#FF6B4A';
     ctx.lineWidth = 2;
-    ctx.strokeRect(36, 514, width - 72, 82);
+    ctx.strokeRect(36, 512, width - 72, 84);
 
     ctx.fillStyle = '#F4C97A';
     ctx.font = '600 22px "JetBrains Mono", monospace';
-    ctx.fillText('[r] RESCUE PROMPT   [h] HANDOFF   [u] GIT UNDO', 56, 550);
+    ctx.fillText('[r] RESCUE PROMPT   [h] HANDOFF   [u] GIT UNDO', 56, 548);
     ctx.fillStyle = '#F2EFE9';
-    ctx.font = '500 20px "JetBrains Mono", monospace';
-    ctx.fillText('SCRUBBER: sk-ant-*** -> [REDACTED] · 62 TESTS PASSING', 56, 582);
+    ctx.font = '500 19px "JetBrains Mono", monospace';
+    ctx.fillText('SCRUBBER: sk-ant-*** -> [REDACTED]', 56, 580);
+    ctx.fillStyle = '#34D399';
+    ctx.font = '600 19px "JetBrains Mono", monospace';
+    ctx.fillText('● 62 TESTS PASSING', width - 294, 580);
   };
 
   const renderNightTerminal = (cursorOn: boolean) => {
     drawScanlinesAndVignette(true);
 
-    // Subtle terminal header bar
-    ctx.fillStyle = 'rgba(244, 201, 122, 0.11)';
+    // Subtle terminal header bar with 4 module signature dots
+    ctx.fillStyle = 'rgba(244, 201, 122, 0.1)';
     ctx.fillRect(24, 24, width - 48, 44);
     ctx.fillStyle = '#F4C97A';
     ctx.font = '600 21px "JetBrains Mono", monospace';
     ctx.fillText('zefa77@zefa-01 ~ %', 42, 53);
-    ctx.fillStyle = '#E05A2B';
-    ctx.fillText('LIVE TTY', width - 160, 53);
+
+    MODULE_ACCENTS.forEach((col, i) => {
+      ctx.beginPath();
+      ctx.arc(width - 264 + i * 18, 46, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+    });
+
+    ctx.fillStyle = '#34D399';
+    ctx.fillText('● LIVE TTY', width - 178, 53);
 
     const visibleLines = terminalLines.slice(-11);
     const startY = 114;
@@ -217,9 +286,11 @@ export function createScreenRenderer(): ScreenRenderer {
     visibleLines.forEach((line, idx) => {
       const y = startY + idx * lineH;
       if (line.startsWith('> ')) {
-        ctx.fillStyle = '#E05A2B';
+        ctx.fillStyle = '#FF6B4A';
       } else if (line.startsWith('  0') || line.startsWith('[')) {
-        ctx.fillStyle = '#F4C97A';
+        ctx.fillStyle = '#38BDF8';
+      } else if (line.includes('foxback') && line.includes('vocab-ai')) {
+        ctx.fillStyle = '#A78BFA';
       } else {
         ctx.fillStyle = '#F2EFE9';
       }
@@ -229,7 +300,7 @@ export function createScreenRenderer(): ScreenRenderer {
 
     // Active prompt line
     const promptY = startY + visibleLines.length * lineH + 10;
-    ctx.fillStyle = '#E05A2B';
+    ctx.fillStyle = '#FF6B4A';
     ctx.font = '600 25px "JetBrains Mono", monospace';
     ctx.fillText('> ', 44, promptY);
 
@@ -238,7 +309,7 @@ export function createScreenRenderer(): ScreenRenderer {
 
     if (cursorOn) {
       const w = ctx.measureText(currentInput.slice(-46)).width;
-      ctx.fillStyle = '#F4C97A';
+      ctx.fillStyle = '#34D399';
       ctx.fillRect(82 + w, promptY - 22, 14, 28);
     }
   };

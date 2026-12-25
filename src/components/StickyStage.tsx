@@ -24,7 +24,11 @@ import {
   type HardwareSlotId,
   type ProjectItem,
 } from '../data/projects';
-import { HeroWorkstationStage, PIN_SPECS } from '../scene/HeroWorkstationStage';
+import {
+  EXPLODED_CENTER_T,
+  HeroWorkstationStage,
+  PIN_SPECS,
+} from '../scene/HeroWorkstationStage';
 import type { BeatId } from '../scene/choreography/timeline';
 import type { PinnedSlotId } from '../scene/types';
 import { isWebGLAvailable } from '../scene/webglSupport';
@@ -115,13 +119,11 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
         if (!match) return;
         if (viewMode) {
           setProjectViewMode(slug, viewMode);
-          scrollToTargetT(match.sceneTargetT);
-          return;
         }
         if (stageCtrlRef.current) {
           stageCtrlRef.current.focusComponent(slug);
         } else {
-          scrollToTargetT(match.sceneTargetT);
+          scrollToTargetT(EXPLODED_CENTER_T);
         }
       },
       [scrollToTargetT, setProjectViewMode],
@@ -304,7 +306,11 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
       const targetProject = FLAGSHIP_PROJECTS.find((p) => p.slug === targetSlug);
       if (!targetProject) return;
       setProjectViewMode(targetSlug, currentMode);
-      scrollToTargetT(targetProject.sceneTargetT);
+      if (stageCtrlRef.current) {
+        stageCtrlRef.current.focusComponent(targetSlug);
+      } else {
+        scrollToTargetT(EXPLODED_CENTER_T);
+      }
     };
 
     const handleViewTabKeyDown = (
@@ -342,7 +348,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
             <div ref={nightBackdropRef} className="stage-backdrop__night" />
           </div>
 
-          {/* Unified Centered-Left Hero Lockup: Zefa77 + Big CTAs Underneath */}
+          {/* Unified Centered-Left Hero Lockup: Zefa77 + Intro Subtitle + CTAs */}
           <div className="stage-hero-lockup">
             <div ref={wallTitleRef} className="stage-wall-title" data-active="true">
               <EditorialHeading
@@ -352,6 +358,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
               >
                 {OWNER.handle}
               </EditorialHeading>
+              <p className="hero-wall-subtitle">{OWNER.tagline}</p>
             </div>
 
             <div ref={openingRef} className="stage-opening" data-active="true">
@@ -359,7 +366,10 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                 <button
                   type="button"
                   className="studio-cta"
-                  onClick={() => stageCtrlRef.current?.scrollToProgress(0.195)}
+                  onClick={() => {
+                    stageCtrlRef.current?.clearInspection();
+                    stageCtrlRef.current?.scrollToProgress(EXPLODED_CENTER_T);
+                  }}
                 >
                   Take it apart
                 </button>
@@ -457,6 +467,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                   else pinRefs.current.delete(pin.slotId);
                 }}
                 className="stage-pin"
+                data-project={pin.slug}
                 data-dir={pin.dir}
                 data-visible="false"
                 style={{ ['--stem-h' as string]: `${pin.stemPx}px` }}
@@ -494,6 +505,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                   key={pin.slotId}
                   type="button"
                   className="stage-exploded-dock__btn"
+                  data-project={pin.slug}
                   onMouseEnter={() =>
                     stageCtrlRef.current?.setHoveredSlotFromDom(
                       pin.slotId as PinnedSlotId,
@@ -512,8 +524,9 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                   }
                   onClick={() => handlePinInspect(pin.slug, pin.targetT)}
                 >
+                  <span className="stage-exploded-dock__dot" aria-hidden="true" />
                   <span className="stage-exploded-dock__name">{pin.label}</span>
-                  <ArrowUpRight size={14} aria-hidden="true" />
+                  <ArrowUpRight size={14} className="stage-exploded-dock__arrow" aria-hidden="true" />
                 </button>
               ))}
             </div>
@@ -528,7 +541,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
             <button
               type="button"
               className="stage-closeup-nav__back"
-              onClick={() => scrollToTargetT(0.195)}
+              onClick={() => stageCtrlRef.current?.clearInspection()}
             >
               <ArrowLeft size={15} aria-hidden="true" />
               <span>All parts</span>
@@ -540,6 +553,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                   key={project.slug}
                   type="button"
                   className="stage-closeup-nav__pill"
+                  data-project={project.slug}
                   data-active={activeBeat === project.slug ? 'true' : 'false'}
                   aria-current={activeBeat === project.slug ? 'step' : undefined}
                   onClick={() => handleCloseupSwitch(project.slug)}
@@ -565,6 +579,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                   else sceneRefs.current.delete(project.slug);
                 }}
                 className="stage-scene"
+                data-project={project.slug}
                 data-active="false"
                 data-view={viewMode}
                 aria-label={`${project.name} close-up`}
@@ -577,6 +592,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                   {project.name}
                 </EditorialHeading>
                 <p className="stage-scene__lead">{project.tagline}</p>
+                <p className="stage-scene__summary">{project.summary}</p>
 
                 <div
                   className="scene-view-tabs"
