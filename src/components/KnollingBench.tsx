@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { PROJECTS } from '../data/projects';
 import { KnollingBenchStage } from '../scene/KnollingBenchStage';
 import { isWebGLAvailable } from '../scene/webglSupport';
 import { GradientHeading } from './GradientHeading';
@@ -37,12 +36,11 @@ export function KnollingBench() {
           speed="section"
           className="bench-hero__title"
         >
-          <span id="bench-heading">The rest of the bench</span>
+          <span id="bench-heading">All 4 builds</span>
         </GradientHeading>
         <p className="bench-hero__sub">
-          All {PROJECTS.length} local-first builds—from the five modules inside ZEFA-01
-          to the rest of the workbench. Click any row to read how it works under the hood
-          or jump straight to GitHub.
+          Foxback, Lynxpace, Ghostcheck, and Vocab AI—every local-first tool inside
+          ZEFA-01. Open any row for its architecture, CLI command, and GitHub repo.
         </p>
       </div>
     </section>

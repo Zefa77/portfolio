@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { HardwareSlotId } from '../../data/projects';
+import type { PinnedSlotId } from '../types';
 
 export type BeatId =
   | 'hero'
@@ -7,7 +7,6 @@ export type BeatId =
   | 'exploded'
   | 'foxback'
   | 'lynxpace'
-  | 'cozy-twilight-globe'
   | 'ghostcheck'
   | 'vocab-ai'
   | 'night';
@@ -38,7 +37,7 @@ export interface EvaluatedPose {
 
 export interface TimelineEvaluation {
   beat: BeatId;
-  activeSlot: HardwareSlotId | null;
+  activeSlot: PinnedSlotId | null;
   explodeFactor: number;
   screwFactor: number;
   pinOpacity: number;
@@ -82,15 +81,15 @@ export const ASSEMBLED_POSES: Record<PartName, PartPose> = {
   keyboard_module: { pos: [0.0, 0.0, 1.12], rot: [0.105, 0, 0] },
 };
 
-/** Full Exploded View coordinates (t = 0.16..0.24) */
+/** Full Exploded View coordinates (t = 0.16..0.24) — balanced 4-quadrant pinned showcase */
 export const EXPLODED_POSES: Record<PartName, PartPose> = {
-  display_module: { pos: [-1.55, 2.24, 0.45], rot: [0.02, 0.3, 0] },
-  motherboard_module: { pos: [1.48, 2.28, 0.18], rot: [1.44, -0.26, 0.05] },
-  gpu_module: { pos: [0.02, 3.22, 0.16], rot: [1.14, -0.14, 0.03] },
-  rf_module: { pos: [1.56, 1.18, 0.88], rot: [1.34, -0.22, 0.0] },
+  display_module: { pos: [-1.58, 2.26, 0.48], rot: [0.02, 0.28, 0] },
+  motherboard_module: { pos: [1.52, 2.3, 0.22], rot: [1.44, -0.26, 0.05] },
+  gpu_module: { pos: [0.02, 3.22, -0.08], rot: [1.14, -0.14, 0.03] },
+  rf_module: { pos: [1.58, 1.14, 0.88], rot: [1.34, -0.22, 0.0] },
   keyboard_module: { pos: [-1.62, 0.62, 1.05], rot: [0.36, 0.24, -0.04] },
-  monitor_front_bezel: { pos: [-3.1, 2.22, 0.62], rot: [0.0, 0.4, 0] },
-  monitor_back_shell: { pos: [3.08, 2.38, -0.88], rot: [0.0, -0.22, 0] },
+  monitor_front_bezel: { pos: [-3.12, 2.22, 0.62], rot: [0.0, 0.4, 0] },
+  monitor_back_shell: { pos: [3.1, 2.38, -0.88], rot: [0.0, -0.22, 0] },
   chassis_tub: { pos: [0.16, 0.26, -0.62], rot: [0.0, -0.16, 0] },
   glass_panel: { pos: [0.12, 1.32, -0.58], rot: [0.14, -0.16, -0.03] },
   psu_block: { pos: [-0.36, 1.48, 0.28], rot: [0.08, 0.22, 0] },
@@ -100,7 +99,7 @@ export const EXPLODED_POSES: Record<PartName, PartPose> = {
 
 interface CloseupSpec {
   beat: BeatId;
-  slot: HardwareSlotId;
+  slot: PinnedSlotId;
   start: number;
   end: number;
   inspectRot: [number, number, number];
@@ -110,61 +109,55 @@ interface CloseupSpec {
   mobileLook: [number, number, number];
 }
 
+/** 4 generous close-up plateaus covering 0.24..0.84 (0.15 each) for Zefa77's 4 real projects */
 const CLOSEUPS: CloseupSpec[] = [
   {
     beat: 'foxback',
     slot: 'display_module',
     start: 0.24,
-    end: 0.36,
+    end: 0.39,
     inspectRot: [0.02, -0.14, 0.0],
     desktopCam: [-2.72, 2.3, 7.25],
-    desktopLook: [-2.62, 2.24, 0.45],
-    mobileCam: [-1.55, 2.15, 7.6],
-    mobileLook: [-1.55, 0.85, 0.45],
+    desktopLook: [-2.62, 2.26, 0.48],
+    // Mobile part center: (-1.58 * 0.56, 2.26 * 1.05, 0.48) = (-0.885, 2.373, 0.48)
+    mobileCam: [-0.885, 0.62, 12.48],
+    mobileLook: [-0.885, 0.62, 0.48],
   },
   {
     beat: 'lynxpace',
     slot: 'motherboard_module',
-    start: 0.36,
-    end: 0.48,
+    start: 0.39,
+    end: 0.54,
     inspectRot: [1.52, -0.14, 0.03],
-    desktopCam: [0.48, 2.32, 4.15],
-    desktopLook: [0.56, 2.28, 0.18],
-    mobileCam: [1.48, 2.25, 5.2],
-    mobileLook: [1.48, 1.2, 0.18],
-  },
-  {
-    beat: 'cozy-twilight-globe',
-    slot: 'gpu_module',
-    start: 0.48,
-    end: 0.60,
-    inspectRot: [1.18, -0.15, 0.03],
-    desktopCam: [-0.92, 3.36, 4.45],
-    desktopLook: [-0.82, 3.22, 0.16],
-    mobileCam: [0.02, 3.34, 5.1],
-    mobileLook: [0.02, 2.25, 0.16],
+    desktopCam: [0.52, 2.34, 4.18],
+    desktopLook: [0.6, 2.3, 0.22],
+    // Mobile part center: (1.52 * 0.56, 2.30 * 1.05, 0.22) = (0.851, 2.415, 0.22)
+    mobileCam: [0.851, 1.28, 7.62],
+    mobileLook: [0.851, 1.28, 0.22],
   },
   {
     beat: 'ghostcheck',
     slot: 'rf_module',
-    start: 0.60,
-    end: 0.72,
+    start: 0.54,
+    end: 0.69,
     inspectRot: [1.48, -0.15, 0.0],
-    desktopCam: [0.78, 1.28, 3.55],
-    desktopLook: [0.85, 1.18, 0.88],
-    mobileCam: [1.56, 1.24, 4.45],
-    mobileLook: [1.56, 0.35, 0.88],
+    desktopCam: [0.8, 1.24, 3.55],
+    desktopLook: [0.87, 1.14, 0.88],
+    // Mobile part center: (1.58 * 0.56, 1.14 * 1.05, 0.88) = (0.885, 1.197, 0.88)
+    mobileCam: [0.885, 0.37, 6.28],
+    mobileLook: [0.885, 0.37, 0.88],
   },
   {
     beat: 'vocab-ai',
     slot: 'keyboard_module',
-    start: 0.72,
+    start: 0.69,
     end: 0.84,
     inspectRot: [0.56, -0.14, -0.02],
     desktopCam: [-2.68, 2.18, 6.65],
     desktopLook: [-2.56, 0.62, 1.05],
-    mobileCam: [-1.62, 2.35, 6.75],
-    mobileLook: [-1.62, -0.55, 1.05],
+    // Mobile part center: (-1.62 * 0.56, 0.62 * 1.05, 1.05) = (-0.907, 0.651, 1.05)
+    mobileCam: [-0.907, 0.85, 11.65],
+    mobileLook: [-0.907, -0.95, 1.05],
   },
 ];
 
@@ -218,7 +211,7 @@ const CAM_WAYPOINTS: CamWaypoint[] = [
     mPos: [-0.08, 2.32, 14.6],
     mLook: [0.0, 1.86, 0.0],
   },
-  // Close-up plateaus
+  // 4 Close-up plateaus (0.24-0.39, 0.39-0.54, 0.54-0.69, 0.69-0.84)
   {
     t: 0.275,
     fov: 30,
@@ -228,7 +221,7 @@ const CAM_WAYPOINTS: CamWaypoint[] = [
     mLook: CLOSEUPS[0]!.mobileLook,
   },
   {
-    t: 0.335,
+    t: 0.355,
     fov: 30,
     dPos: CLOSEUPS[0]!.desktopCam,
     dLook: CLOSEUPS[0]!.desktopLook,
@@ -236,7 +229,7 @@ const CAM_WAYPOINTS: CamWaypoint[] = [
     mLook: CLOSEUPS[0]!.mobileLook,
   },
   {
-    t: 0.395,
+    t: 0.425,
     fov: 30,
     dPos: CLOSEUPS[1]!.desktopCam,
     dLook: CLOSEUPS[1]!.desktopLook,
@@ -244,20 +237,12 @@ const CAM_WAYPOINTS: CamWaypoint[] = [
     mLook: CLOSEUPS[1]!.mobileLook,
   },
   {
-    t: 0.455,
+    t: 0.505,
     fov: 30,
     dPos: CLOSEUPS[1]!.desktopCam,
     dLook: CLOSEUPS[1]!.desktopLook,
     mPos: CLOSEUPS[1]!.mobileCam,
     mLook: CLOSEUPS[1]!.mobileLook,
-  },
-  {
-    t: 0.515,
-    fov: 30,
-    dPos: CLOSEUPS[2]!.desktopCam,
-    dLook: CLOSEUPS[2]!.desktopLook,
-    mPos: CLOSEUPS[2]!.mobileCam,
-    mLook: CLOSEUPS[2]!.mobileLook,
   },
   {
     t: 0.575,
@@ -268,7 +253,15 @@ const CAM_WAYPOINTS: CamWaypoint[] = [
     mLook: CLOSEUPS[2]!.mobileLook,
   },
   {
-    t: 0.635,
+    t: 0.655,
+    fov: 30,
+    dPos: CLOSEUPS[2]!.desktopCam,
+    dLook: CLOSEUPS[2]!.desktopLook,
+    mPos: CLOSEUPS[2]!.mobileCam,
+    mLook: CLOSEUPS[2]!.mobileLook,
+  },
+  {
+    t: 0.725,
     fov: 30,
     dPos: CLOSEUPS[3]!.desktopCam,
     dLook: CLOSEUPS[3]!.desktopLook,
@@ -276,32 +269,16 @@ const CAM_WAYPOINTS: CamWaypoint[] = [
     mLook: CLOSEUPS[3]!.mobileLook,
   },
   {
-    t: 0.695,
+    t: 0.805,
     fov: 30,
     dPos: CLOSEUPS[3]!.desktopCam,
     dLook: CLOSEUPS[3]!.desktopLook,
     mPos: CLOSEUPS[3]!.mobileCam,
     mLook: CLOSEUPS[3]!.mobileLook,
   },
+  // Reassembly + Night Interactive Terminal (0.84-1.00)
   {
-    t: 0.755,
-    fov: 30,
-    dPos: CLOSEUPS[4]!.desktopCam,
-    dLook: CLOSEUPS[4]!.desktopLook,
-    mPos: CLOSEUPS[4]!.mobileCam,
-    mLook: CLOSEUPS[4]!.mobileLook,
-  },
-  {
-    t: 0.815,
-    fov: 30,
-    dPos: CLOSEUPS[4]!.desktopCam,
-    dLook: CLOSEUPS[4]!.desktopLook,
-    mPos: CLOSEUPS[4]!.mobileCam,
-    mLook: CLOSEUPS[4]!.mobileLook,
-  },
-  // Reassembly + Night Interactive Terminal
-  {
-    t: 0.90,
+    t: 0.895,
     fov: 34,
     dPos: [0.42, 2.24, 7.6],
     dLook: [0.35, 1.58, 0.0],
@@ -357,33 +334,35 @@ export function evaluateTimeline(
 ): TimelineEvaluation {
   const clampedT = clamp01(t);
 
-  // Explode curve: opens over 0.10 -> 0.165, holds at 1.0 through close-ups, reassembles 0.84 -> 0.935
+  // Explode curve: opens over 0.095 -> 0.165, holds at 1.0 through 4 close-ups, reassembles 0.84 -> 0.915
   const openF = smoothstep(0.095, 0.165, clampedT);
-  const closeF = 1 - smoothstep(0.84, 0.935, clampedT);
+  const closeF = 1 - smoothstep(0.84, 0.915, clampedT);
   const explodeFactor = openF * closeF;
 
-  // Screws eject BEFORE shell opens (0.075 -> 0.115) and spin back tight AFTER shell closes (0.905 -> 0.95)
+  // Screws eject BEFORE shell opens (0.075 -> 0.115) and spin back tight AFTER shell closes (0.895 -> 0.945)
   const screwOut = smoothstep(0.075, 0.115, clampedT);
-  const screwIn = 1 - smoothstep(0.905, 0.955, clampedT);
+  const screwIn = 1 - smoothstep(0.895, 0.945, clampedT);
   const screwFactor = screwOut * screwIn;
 
   // Lift entire assembly softly while unscrewing/floating
-  const liftY = 0.28 * (smoothstep(0.078, 0.115, clampedT) * (1 - smoothstep(0.91, 0.955, clampedT)));
+  const liftY =
+    0.28 *
+    (smoothstep(0.078, 0.115, clampedT) * (1 - smoothstep(0.895, 0.945, clampedT)));
 
-  // Pins visible only during Full Exploded View plateau
+  // Pins visible during Full Exploded View plateau
   const pinOpacity =
     smoothstep(0.155, 0.175, clampedT) * (1 - smoothstep(0.228, 0.245, clampedT));
 
-  // Night lighting mix
-  const nightMix = smoothstep(0.855, 0.945, clampedT);
+  // Night lighting mix (0.84 -> 0.92)
+  const nightMix = smoothstep(0.84, 0.92, clampedT);
 
   // Desk contact shadow weight
   const groundedWeight =
-    1 - smoothstep(0.072, 0.108, clampedT) + smoothstep(0.91, 0.955, clampedT);
+    1 - smoothstep(0.072, 0.108, clampedT) + smoothstep(0.9, 0.945, clampedT);
   const cableOpacity =
-    1 - smoothstep(0.07, 0.102, clampedT) + smoothstep(0.92, 0.96, clampedT);
+    1 - smoothstep(0.07, 0.102, clampedT) + smoothstep(0.905, 0.95, clampedT);
 
-  // Resolve active discrete beat
+  // Resolve active discrete beat cleanly (zero flash gaps!)
   let beat: BeatId = 'hero';
   let activeCloseup: CloseupSpec | null = null;
   let focusWeight = 0;
@@ -392,18 +371,20 @@ export function evaluateTimeline(
     beat = 'hero';
   } else if (clampedT < 0.155) {
     beat = 'unscrew';
-  } else if (clampedT < 0.245) {
+  } else if (clampedT < 0.24) {
     beat = 'exploded';
-  } else if (clampedT >= 0.885) {
+  } else if (clampedT >= 0.865) {
     beat = 'night';
+  } else if (clampedT >= 0.84) {
+    beat = 'unscrew';
   } else {
     for (const c of CLOSEUPS) {
       if (clampedT >= c.start && clampedT < c.end) {
         beat = c.beat;
         activeCloseup = c;
         focusWeight =
-          smoothstep(c.start, c.start + 0.026, clampedT) *
-          (1 - smoothstep(c.end - 0.024, c.end, clampedT));
+          smoothstep(c.start, c.start + 0.028, clampedT) *
+          (1 - smoothstep(c.end - 0.026, c.end, clampedT));
         break;
       }
     }
@@ -422,10 +403,10 @@ export function evaluateTimeline(
     const ey = e.pos[1] * mobileYScale;
     const ez = e.pos[2];
 
-    // Subtle floating zero-G micro-bob during exploded view
+    // Automatic floating zero-G micro-bob during exploded view
     const bob =
-      !reducedMotion && explodeFactor > 0.5 && focusWeight < 0.5
-        ? Math.sin(elapsedSec * 1.4 + idx * 0.85) * 0.024 * explodeFactor * (1 - focusWeight)
+      !reducedMotion && explodeFactor > 0.45 && focusWeight < 0.5
+        ? Math.sin(elapsedSec * 1.25 + idx * 0.85) * 0.026 * explodeFactor * (1 - focusWeight)
         : 0;
 
     target.pos.set(
@@ -438,13 +419,14 @@ export function evaluateTimeline(
     let ry = lerp(a.rot[1], e.rot[1], explodeFactor);
     let rz = lerp(a.rot[2], e.rot[2], explodeFactor);
 
-    // Hero close-up inspection rotation polish
+    // Automatic slow inspection sway during close-ups so hardware gleams alive
     if (activeCloseup && name === activeCloseup.slot && focusWeight > 0) {
       rx = lerp(rx, activeCloseup.inspectRot[0], focusWeight);
       ry = lerp(ry, activeCloseup.inspectRot[1], focusWeight);
       rz = lerp(rz, activeCloseup.inspectRot[2], focusWeight);
       if (!reducedMotion) {
-        ry += Math.sin(elapsedSec * 0.9) * 0.05 * focusWeight;
+        ry += Math.sin(elapsedSec * 0.85) * 0.058 * focusWeight;
+        rx += Math.cos(elapsedSec * 0.58) * 0.018 * focusWeight;
       }
     }
 
@@ -485,7 +467,16 @@ export function evaluateTimeline(
   const l0 = isMobile ? w0.mLook : w0.dLook;
   const l1 = isMobile ? w1.mLook : w1.dLook;
 
-  out.cameraPos.set(lerp(p0[0], p1[0], segT), lerp(p0[1], p1[1], segT), lerp(p0[2], p1[2], segT));
+  // Subtle automatic camera breathing in hero & exploded beats so the workstation feels alive immediately
+  const breathStrength = reducedMotion ? 0 : beat === 'hero' ? 1.0 : beat === 'exploded' ? 0.75 : 0.25;
+  const breathX = Math.sin(elapsedSec * 0.52) * 0.045 * breathStrength;
+  const breathY = Math.cos(elapsedSec * 0.39) * 0.028 * breathStrength;
+
+  out.cameraPos.set(
+    lerp(p0[0], p1[0], segT) + breathX,
+    lerp(p0[1], p1[1], segT) + breathY,
+    lerp(p0[2], p1[2], segT),
+  );
   out.cameraLookAt.set(
     lerp(l0[0], l1[0], segT),
     lerp(l0[1], l1[1], segT),
@@ -509,7 +500,7 @@ export function evaluateTimeline(
   out.nightMix = nightMix;
   out.groundedWeight = clamp01(groundedWeight);
   out.cableOpacity = clamp01(cableOpacity);
-  out.fanBoost = beat === 'cozy-twilight-globe' ? 2.4 : 1.0;
+  out.fanBoost = beat === 'exploded' ? 1.65 : 1.15;
   out.keyboardRipple = beat === 'vocab-ai' && !reducedMotion;
 
   return out;

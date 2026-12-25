@@ -9,7 +9,6 @@ interface ContactFooterProps {
 
 export function ContactFooter({ onJumpTop }: ContactFooterProps) {
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
-  const directRepos = PROJECTS.filter((p) => p.isRepoDirect);
 
   const copyCommand = async (cmd: string) => {
     try {
@@ -35,9 +34,8 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
               <span id="contact-heading">Run it locally.</span>
             </GradientHeading>
             <p className="contact-lead">
-              Every shipped tool is open source on GitHub with zero cloud accounts,
-              zero telemetry, and clear local quickstarts. Explore the repositories or
-              try the CLIs directly from your terminal.
+              All 4 tools are open source under github.com/{OWNER.handle} with zero cloud
+              accounts, zero telemetry, and clear local quickstarts.
             </p>
             <a
               href={OWNER.githubUrl}
@@ -51,14 +49,14 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
           </div>
 
           <div className="contact-card">
-            <h3 className="contact-card__title">Shipped GitHub repositories</h3>
+            <h3 className="contact-card__title">GitHub repositories</h3>
             <ul className="contact-repo-list">
-              {directRepos.map((repo) => (
+              {PROJECTS.map((repo) => (
                 <li key={repo.slug} className="contact-repo-item">
                   <div>
                     <div className="contact-repo-name">{repo.name}</div>
                     <div className="contact-repo-cmd">
-                      {repo.cliCommand ?? repo.githubLabel}
+                      {repo.cliCommand ?? `github.com/${repo.githubLabel}`}
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -66,11 +64,6 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
                       <button
                         type="button"
                         className="bench-copy-btn"
-                        style={{
-                          background: 'var(--surface-2)',
-                          color: 'var(--ink)',
-                          padding: '6px 9px',
-                        }}
                         onClick={() => copyCommand(repo.cliCommand!)}
                         aria-label={`Copy ${repo.cliCommand}`}
                       >
@@ -85,10 +78,9 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
                       href={repo.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="action-link action-link--shell"
-                      style={{ fontSize: '0.86rem' }}
+                      className="action-link action-link--charcoal"
                     >
-                      GitHub
+                      {repo.githubLabel}
                     </a>
                   </div>
                 </li>
@@ -103,7 +95,7 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
                 className="ink-btn"
               >
                 <Github size={16} />
-                <span>View all on GitHub</span>
+                <span>github.com/{OWNER.handle}</span>
               </a>
               <a
                 href={OWNER.pagesUrl}
@@ -121,9 +113,7 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
 
       <footer className="site-footer">
         <div className="site-footer__inner">
-          <div className="site-footer__id">
-            {OWNER.name} · @{OWNER.handle} · ZEFA-01 Workstation
-          </div>
+          <div className="site-footer__id">{OWNER.handle}</div>
           <div className="site-footer__links">
             <a
               href="#top"
@@ -134,39 +124,21 @@ export function ContactFooter({ onJumpTop }: ContactFooterProps) {
             >
               Reassemble
             </a>
-            <a href="#work">The bench</a>
+            <a href="#work">Projects</a>
             <a href="#about">About</a>
             <a href={OWNER.githubUrl} target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
-            <a
-              href="https://github.com/Zefa77/foxback"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Foxback
-            </a>
-            <a
-              href="https://github.com/Zefa77/lynxpace"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Lynxpace
-            </a>
-            <a
-              href="https://github.com/Zefa77/ghostcheck"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Ghostcheck
-            </a>
-            <a
-              href="https://github.com/Zefa77/vocab-ai"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Vocab AI
-            </a>
+            {PROJECTS.map((project) => (
+              <a
+                key={project.slug}
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {project.name}
+              </a>
+            ))}
           </div>
         </div>
       </footer>

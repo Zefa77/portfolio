@@ -1,80 +1,67 @@
 :root {
-  /* ─── Primary Studio Cyclorama: Atelier Cobalt ─── */
-  --studio: #1442d4;
-  --studio-spot: #1f51eb;
-  --studio-deep: #0c2b96;
-  --studio-ink: #f5f8ff;
-  --studio-ink-2: #dbe7ff;
+  /* ─── Primary Studio Surface: Warm Matte Architectural Stone / Putty ─── */
+  --studio: #d8d3c8;
+  --studio-spot: #e5e0d5;
+  --studio-deep: #cbc5b7;
+  --studio-ink: #16171a;
+  --studio-ink-2: #3a3d44;
+  --studio-ink-3: #5b5e66;
 
-  /* ─── Neutral Architectural Shell ─── */
-  --shell: #eceff4;
-  --surface: #f7f9fc;
-  --surface-2: #e0e5ee;
+  /* ─── Architectural Shell: Tactile Warm Parchment ─── */
+  --shell: #e8e3d8;
+  --shell-deep: #dfd9cc;
+  --surface: #e1dbd0;
+  --surface-2: #d0c9ba;
 
-  /* ─── Carbon-Navy Ink & Swiss Rules ─── */
-  --ink: #0a0f1e;
-  --ink-2: #2b354b;
-  --ink-3: #4e5b75;
-  --hair: #c2cbdc;
-  --rule: #0a0f1e;
+  /* ─── Carbon Ink & Architectural Rules ─── */
+  --ink: #16171a;
+  --ink-2: #3a3d44;
+  --ink-3: #5b5e66;
+  --hair: rgba(22, 23, 26, 0.2);
+  --hair-light: rgba(242, 239, 233, 0.14);
+  --rule: #16171a;
 
-  /* ─── Accents & Links ─── */
-  --accent: #1442d4;
-  --accent-soft: #d6e3ff;
-  --link: #1038bd;
+  /* ─── Matte Oxidized Charcoal (Expanded Rows, Consoles, Dark Plates) ─── */
+  --charcoal: #1b1d22;
+  --charcoal-2: #24272e;
+  --charcoal-deep: #131519;
+  --bone: #f2efe9;
+  --bone-muted: #b8b2a6;
 
-  /* ─── Observatory Night Studio & Glacier Phosphor ─── */
-  --night-bg: #060b18;
-  --night-glow: rgba(56, 242, 230, 0.24);
-  --night-ink: #eef4ff;
-  --night-ink-2: #b3c5e6;
-  --phosphor: #38f2e6;
-  --console-bg: #0a0f1e;
+  /* ─── Signal Amber Accents & Accessible Links ─── */
+  --accent: #e05a2b;
+  --accent-hover: #c94c20;
+  --accent-ink: #b54018;
+  --accent-soft: rgba(224, 90, 43, 0.14);
+  --link: #b54018;
+
+  /* ─── Night Studio: Deep Matte Carbon & Warm Amber-Cream Phosphor ─── */
+  --night-bg: #111215;
+  --night-spot: #1c1e24;
+  --night-glow: rgba(244, 201, 122, 0.2);
+  --night-ink: #f2efe9;
+  --night-ink-2: #b8b2a6;
+  --phosphor: #f4c97a;
+  --console-bg: #15171c;
+
+  /* ─── Hardware Instrument LEDs ─── */
+  --led-ok: #78c488;
+  --led-warn: #f4c97a;
+  --led-danger: #e05a2b;
+
+  /* ─── Static Tactile SVG Grain Tile & Precision Drafting Grid ─── */
+  --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  --grid-hairline: rgba(22, 23, 26, 0.048);
+  --grid-major: rgba(22, 23, 26, 0.072);
+  --grid-hairline-night: rgba(244, 201, 122, 0.036);
 
   /* ─── Typography ─── */
-  --font-sans: 'Archivo', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* ─── Canonical Motion Curves & Durations ─── */
+  /* ─── Canonical Motion Curves ─── */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-
-  /* ─── Flowing Title Gradients (mirrored 0..50% / 50..100% for zero-seam loop) ─── */
-  --gradient-studio: linear-gradient(
-    90deg,
-    #ffffff 0%,
-    #b2f5ff 17%,
-    #c6ffe9 33%,
-    #d4e4ff 42%,
-    #ffffff 50%,
-    #b2f5ff 67%,
-    #c6ffe9 83%,
-    #d4e4ff 92%,
-    #ffffff 100%
-  );
-
-  --gradient-shell: linear-gradient(
-    90deg,
-    #0a0f1e 0%,
-    #1442d4 17%,
-    #027285 33%,
-    #1038bd 42%,
-    #0a0f1e 50%,
-    #1442d4 67%,
-    #027285 83%,
-    #1038bd 92%,
-    #0a0f1e 100%
-  );
-
-  --gradient-night: linear-gradient(
-    90deg,
-    #eef4ff 0%,
-    #38f2e6 18%,
-    #6fa8ff 34%,
-    #eef4ff 50%,
-    #38f2e6 68%,
-    #6fa8ff 84%,
-    #eef4ff 100%
-  );
 }

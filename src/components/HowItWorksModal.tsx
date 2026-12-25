@@ -36,14 +36,9 @@ export function HowItWorksModal({ project, onClose }: HowItWorksModalProps) {
       >
         <div className="modal-header">
           <div>
-            {project.hardwareName && (
-              <div className="stage-scene__slot" style={{ marginBottom: 4 }}>
-                {project.hardwareName}
-              </div>
-            )}
             <GradientHeading
               as="h2"
-              surface="studio"
+              surface="charcoal"
               speed="section"
               className="modal-title"
             >
@@ -52,7 +47,7 @@ export function HowItWorksModal({ project, onClose }: HowItWorksModalProps) {
             <p
               style={{
                 margin: 0,
-                color: 'var(--studio-ink-2)',
+                color: 'var(--bone-muted)',
                 fontSize: '0.96rem',
                 maxWidth: '54ch',
               }}
@@ -74,15 +69,7 @@ export function HowItWorksModal({ project, onClose }: HowItWorksModalProps) {
         <div className="modal-body">
           <div className="bench-metrics" style={{ marginBottom: 18 }}>
             {project.metrics.map((m) => (
-              <span
-                key={m}
-                className="bench-metric"
-                style={{
-                  background: 'var(--surface)',
-                  color: 'var(--ink)',
-                  borderColor: 'var(--ink)',
-                }}
-              >
+              <span key={m} className="bench-metric">
                 {m}
               </span>
             ))}
@@ -125,7 +112,7 @@ export function HowItWorksModal({ project, onClose }: HowItWorksModalProps) {
               className="ink-btn"
             >
               <Github size={16} />
-              <span>GitHub ({project.githubLabel})</span>
+              <span>github.com/{project.githubLabel}</span>
             </a>
             {project.liveUrl && (
               <a

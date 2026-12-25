@@ -8,7 +8,7 @@ import {
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
-import { Github } from 'lucide-react';
+import { ExternalLink, Github, Pause, Play } from 'lucide-react';
 import {
   FLAGSHIP_PROJECTS,
   OWNER,
@@ -29,11 +29,12 @@ interface StickyStageProps {
   onOpenHowItWorks: (project: ProjectItem) => void;
 }
 
+type SceneViewMode = 'demo' | 'how';
+
 const INITIAL_TERMINAL_LINES = [
   'It still works.',
   '> projects',
-  'foxback  lynxpace  cozy-twilight-globe',
-  'ghostcheck  vocab-ai  nulan  +2 more',
+  'foxback · lynxpace · ghostcheck · vocab-ai',
   'Type a command (help, how foxback, github):',
 ];
 
@@ -57,10 +58,16 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
     const stageCtrlRef = useRef<HeroWorkstationStage | null>(null);
 
     const [webglOk, setWebglOk] = useState(true);
+    const [sceneModes, setSceneModes] = useState<Record<string, SceneViewMode>>({});
+    const [tourActive, setTourActive] = useState(false);
     const [termLines, setTermLines] = useState<string[]>(INITIAL_TERMINAL_LINES);
     const [termInput, setTermInput] = useState('');
     const [history, setHistory] = useState<string[]>([]);
     const [historyIdx, setHistoryIdx] = useState(-1);
+
+    const setProjectViewMode = useCallback((slug: string, mode: SceneViewMode) => {
+      setSceneModes((prev) => (prev[slug] === mode ? prev : { ...prev, [slug]: mode }));
+    }, []);
 
     const runCommand = useCallback(
       (raw: string) => {
@@ -97,6 +104,8 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
     runCommandRef.current = runCommand;
     const termInputRef = useRef(termInput);
     termInputRef.current = termInput;
+    const setProjectViewModeRef = useRef(setProjectViewMode);
+    setProjectViewModeRef.current = setProjectViewMode;
 
     useEffect(() => {
       stageCtrlRef.current?.setTerminalState(termLines, termInput);
@@ -146,6 +155,12 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
             } else if (ch.length === 1) {
               setTermInput((prev) => (prev + ch).slice(0, 44));
             }
+          },
+          onComponentClick: (slug) => {
+            setProjectViewModeRef.current(slug, 'how');
+          },
+          onAutoTourChange: (active) => {
+            setTourActive(active);
           },
           onWebGLContextLost: () => {
             setWebglOk(false);
@@ -211,20 +226,34 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
       }
     };
 
+    const handlePinInspect = (slug: string, targetT: number) => {
+      setProjectViewMode(slug, 'how');
+      if (stageCtrlRef.current) {
+        stageCtrlRef.current.focusComponent(slug);
+      } else if (trackRef.current) {
+        const top = trackRef.current.offsetTop;
+        const span = Math.max(1, trackRef.current.offsetHeight - window.innerHeight);
+        window.scrollTo({
+          top: Math.round(top + targetT * span),
+          behavior: 'smooth',
+        });
+      }
+    };
+
     return (
       <section
         id="top"
         ref={trackRef}
         className="stage-track"
-        aria-label="ZEFA-01 Disassembling Workstation"
+        aria-label="Zefa77 Disassembling Workstation"
       >
         <div className="stage-viewport">
-          {/* Day & Night Seamless Studio Cyclorama */}
+          {/* Tactile Day & Night Studio Backdrop */}
           <div className="stage-backdrop" aria-hidden="true">
             <div ref={nightBackdropRef} className="stage-backdrop__night" />
           </div>
 
-          {/* Extruded Wall Typography (behind 3D computer plane) */}
+          {/* Wall Typography (behind 3D computer plane) — ONLY Zefa77 */}
           <div ref={wallTitleRef} className="stage-wall-title" data-active="true">
             <GradientHeading
               as="h1"
@@ -232,15 +261,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
               speed="hero"
               className="hero-wall-name"
             >
-              {OWNER.name}
-            </GradientHeading>
-            <GradientHeading
-              as="span"
-              surface="studio"
-              speed="hero"
-              className="hero-wall-sub"
-            >
-              @{OWNER.handle}
+              {OWNER.handle}
             </GradientHeading>
           </div>
 
@@ -256,28 +277,46 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                   width="300"
                   height="182"
                   rx="16"
-                  fill="#1A4AE0"
-                  stroke="#F5F8FF"
+                  fill="#26292E"
+                  stroke="#F2EFE9"
                   strokeWidth="6"
                 />
-                <rect x="78" y="42" width="264" height="146" rx="8" fill="#060B18" />
+                <rect x="78" y="42" width="264" height="146" rx="8" fill="#0D0E11" />
                 <text
                   x="98"
                   y="108"
-                  fill="#EEF6FF"
-                  fontFamily="Archivo, sans-serif"
-                  fontSize="28"
+                  fill="#F4C97A"
+                  fontFamily="Space Grotesk, sans-serif"
+                  fontSize="26"
                   fontWeight="700"
                 >
-                  Hi. Scroll to inspect
+                  Zefa77 · Scroll to inspect
                 </text>
-                <rect x="108" y="218" width="204" height="44" rx="10" fill="#141B2D" stroke="#F5F8FF" strokeWidth="4" />
-                <rect x="74" y="274" width="272" height="28" rx="8" fill="#F0F4FA" stroke="#0A0F1E" strokeWidth="3" />
+                <rect
+                  x="108"
+                  y="218"
+                  width="204"
+                  height="44"
+                  rx="10"
+                  fill="#17191D"
+                  stroke="#D2D6DC"
+                  strokeWidth="4"
+                />
+                <rect
+                  x="74"
+                  y="274"
+                  width="272"
+                  height="28"
+                  rx="8"
+                  fill="#EFECE5"
+                  stroke="#16171A"
+                  strokeWidth="3"
+                />
               </svg>
             </div>
           )}
 
-          {/* Hero Opening Intro + Take it apart CTA */}
+          {/* Hero Opening Intro + Actions */}
           <div ref={openingRef} className="stage-opening" data-active="true">
             <p className="stage-opening__lead">{OWNER.tagline}</p>
             <div className="stage-opening__actions">
@@ -287,6 +326,14 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                 onClick={() => stageCtrlRef.current?.scrollToProgress(0.195)}
               >
                 Take it apart
+              </button>
+              <button
+                type="button"
+                className="studio-cta studio-cta--secondary"
+                onClick={() => stageCtrlRef.current?.toggleAutoTour()}
+              >
+                {tourActive ? <Pause size={15} /> : <Play size={15} />}
+                <span>{tourActive ? 'Pause tour' : 'Auto tour'}</span>
               </button>
               <a
                 href={OWNER.githubUrl}
@@ -300,7 +347,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
             </div>
           </div>
 
-          {/* 5 Interactive 3D-Projected Exploded Pins */}
+          {/* 4 Interactive 3D-Projected Exploded Pins */}
           <div className="stage-pins" aria-label="Exploded computer components">
             {PIN_SPECS.map((pin) => (
               <div
@@ -319,7 +366,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                 <button
                   type="button"
                   className="stage-pin__btn"
-                  onClick={() => stageCtrlRef.current?.scrollToProgress(pin.targetT)}
+                  onClick={() => handlePinInspect(pin.slug, pin.targetT)}
                 >
                   {pin.label}
                 </button>
@@ -333,66 +380,126 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
             className="stage-exploded-caption"
             data-active="false"
           >
-            Every part is something I built. Pick one, or keep scrolling.
+            Click any component to see how it works, or keep scrolling.
           </p>
 
-          {/* 5 Flagship Close-Up Inspection Scenes */}
-          {FLAGSHIP_PROJECTS.map((project, idx) => (
-            <article
-              key={project.slug}
-              ref={(el) => {
-                if (el) sceneRefs.current.set(project.slug, el);
-                else sceneRefs.current.delete(project.slug);
-              }}
-              className="stage-scene"
-              data-active="false"
-              aria-label={`${project.name} close-up`}
-            >
-              <p className="stage-scene__slot">
-                0{idx + 1} / 05 · {project.hardwareName}
-              </p>
-              <GradientHeading
-                as="h2"
-                surface="studio"
-                speed="section"
-                className="stage-scene__title"
+          {/* 4 Project Close-Up Inspection Scenes with In-Place Live Demo | How It Works */}
+          {FLAGSHIP_PROJECTS.map((project) => {
+            const viewMode: SceneViewMode = sceneModes[project.slug] ?? 'demo';
+            return (
+              <article
+                key={project.slug}
+                ref={(el) => {
+                  if (el) sceneRefs.current.set(project.slug, el);
+                  else sceneRefs.current.delete(project.slug);
+                }}
+                className="stage-scene"
+                data-active="false"
+                data-view={viewMode}
+                aria-label={`${project.name} close-up`}
               >
-                {project.name}
-              </GradientHeading>
-              <p className="stage-scene__lead">{project.tagline}</p>
-
-              <ProjectSceneWidget slug={project.slug} />
-
-              <div className="stage-scene__links">
-                <button
-                  type="button"
-                  className="action-link action-link--studio"
-                  onClick={() => onOpenHowItWorks(project)}
+                <GradientHeading
+                  as="h2"
+                  surface="studio"
+                  speed="section"
+                  className="stage-scene__title"
                 >
-                  How it works
-                </button>
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="action-link action-link--studio"
+                  {project.name}
+                </GradientHeading>
+                <p className="stage-scene__lead">{project.tagline}</p>
+
+                <div
+                  className="scene-view-tabs"
+                  role="tablist"
+                  aria-label={`${project.name} inspection mode`}
                 >
-                  <Github size={16} />
-                  <span>GitHub ({project.githubLabel})</span>
-                </a>
-                {project.liveUrl && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={viewMode === 'demo'}
+                    data-active={viewMode === 'demo' ? 'true' : 'false'}
+                    className={`scene-view-tab ${
+                      viewMode === 'demo' ? 'scene-view-tab--active' : ''
+                    }`}
+                    onClick={() => setProjectViewMode(project.slug, 'demo')}
+                  >
+                    <span className="scene-view-tab__dot" aria-hidden="true" />
+                    <span>Live Demo</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={viewMode === 'how'}
+                    data-active={viewMode === 'how' ? 'true' : 'false'}
+                    className={`scene-view-tab ${
+                      viewMode === 'how' ? 'scene-view-tab--active' : ''
+                    }`}
+                    onClick={() => setProjectViewMode(project.slug, 'how')}
+                  >
+                    <span className="scene-view-tab__dot" aria-hidden="true" />
+                    <span>How it works</span>
+                  </button>
+                </div>
+
+                {viewMode === 'demo' ? (
+                  <ProjectSceneWidget slug={project.slug} />
+                ) : (
+                  <div
+                    className="scene-how-panel"
+                    role="tabpanel"
+                    aria-label={`How ${project.name} works`}
+                  >
+                    <div className="scene-how-panel__head">
+                      <h3 className="scene-how-panel__title">How it works</h3>
+                      <span className="scene-how-panel__stack">
+                        {project.stack.slice(0, 4).join(' / ')}
+                      </span>
+                    </div>
+                    <ol className="scene-how-steps">
+                      {project.howItWorks.map((step, i) => (
+                        <li key={step.title} className="scene-how-step">
+                          <span className="scene-how-step__num">0{i + 1}</span>
+                          <div>
+                            <h4 className="scene-how-step__title">{step.title}</h4>
+                            <code className="scene-how-step__file">{step.fileRef}</code>
+                            <p className="scene-how-step__detail">{step.detail}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                    {project.cliCommand && (
+                      <div className="scene-how-panel__cli">
+                        <span>$ {project.cliCommand}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="stage-scene__links">
                   <a
-                    href={project.liveUrl}
+                    href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="action-link action-link--studio"
                   >
-                    {project.liveLabel ?? 'Live site'}
+                    <Github size={16} />
+                    <span>github.com/{project.githubLabel}</span>
                   </a>
-                )}
-              </div>
-            </article>
-          ))}
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="action-link action-link--studio"
+                    >
+                      <ExternalLink size={15} />
+                      <span>{project.liveLabel ?? 'Live site'}</span>
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })}
 
           {/* Clickable Screen Hitbox in Night Mode */}
           <button
@@ -415,8 +522,8 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
               It still works.
             </GradientHeading>
             <p className="stage-night__copy">
-              Type a command or click the 3D keys directly. Then keep scrolling for
-              the full bench.
+              Type a command or click the 3D keys directly. Keep scrolling for the
+              full breakdown.
             </p>
 
             <div className="stage-night__chips">

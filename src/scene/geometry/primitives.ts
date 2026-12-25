@@ -19,6 +19,11 @@ export function createRoundedRectShape(w: number, h: number, r: number): THREE.S
   return shape;
 }
 
+export interface BevelSegmentOptions {
+  bevelSegments?: number;
+  curveSegments?: number;
+}
+
 /** Creates a centered beveled rounded box using ExtrudeGeometry */
 export function createBeveledBoxGeometry(
   w: number,
@@ -26,6 +31,7 @@ export function createBeveledBoxGeometry(
   d: number,
   cornerRadius: number,
   bevel = 0.02,
+  opts?: BevelSegmentOptions,
 ): THREE.ExtrudeGeometry {
   const innerD = Math.max(0.005, d - bevel * 2);
   const shape = createRoundedRectShape(w - bevel * 2, h - bevel * 2, cornerRadius);
@@ -34,8 +40,8 @@ export function createBeveledBoxGeometry(
     bevelEnabled: true,
     bevelThickness: bevel,
     bevelSize: bevel,
-    bevelSegments: 3,
-    curveSegments: 12,
+    bevelSegments: opts?.bevelSegments ?? 2,
+    curveSegments: opts?.curveSegments ?? 6,
   });
   geo.center();
   return geo;
@@ -51,6 +57,7 @@ export function createWindowFrameGeometry(
   outerR: number,
   innerR: number,
   bevel = 0.018,
+  opts?: BevelSegmentOptions,
 ): THREE.ExtrudeGeometry {
   const shape = createRoundedRectShape(outerW - bevel * 2, outerH - bevel * 2, outerR);
   const hole = new THREE.Path();
@@ -73,8 +80,8 @@ export function createWindowFrameGeometry(
     bevelEnabled: true,
     bevelThickness: bevel,
     bevelSize: bevel,
-    bevelSegments: 3,
-    curveSegments: 12,
+    bevelSegments: opts?.bevelSegments ?? 2,
+    curveSegments: opts?.curveSegments ?? 6,
   });
   geo.center();
   return geo;
@@ -85,12 +92,12 @@ export function createFanRotor(
   radius: number,
   hubMat: THREE.Material,
   bladeMat: THREE.Material,
+  trackGeo?: (g: THREE.BufferGeometry) => THREE.BufferGeometry,
 ): THREE.Group {
   const rotor = new THREE.Group();
-  const hub = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius * 0.3, radius * 0.32, 0.055, 20),
-    hubMat,
-  );
+  const rawHubGeo = new THREE.CylinderGeometry(radius * 0.3, radius * 0.32, 0.055, 14);
+  const hubGeo = trackGeo ? trackGeo(rawHubGeo) : rawHubGeo;
+  const hub = new THREE.Mesh(hubGeo, hubMat);
   hub.rotation.x = Math.PI / 2;
   rotor.add(hub);
 
@@ -101,11 +108,13 @@ export function createFanRotor(
   bladeShape.quadraticCurveTo(radius * 0.42, 0.052, 0, 0.024);
   bladeShape.closePath();
 
-  const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, {
+  const rawBladeGeo = new THREE.ExtrudeGeometry(bladeShape, {
     depth: 0.012,
     bevelEnabled: false,
+    curveSegments: 4,
   });
-  bladeGeo.center();
+  rawBladeGeo.center();
+  const bladeGeo = trackGeo ? trackGeo(rawBladeGeo) : rawBladeGeo;
 
   const bladeCount = 7;
   for (let i = 0; i < bladeCount; i++) {
@@ -114,7 +123,6 @@ export function createFanRotor(
     const blade = new THREE.Mesh(bladeGeo, bladeMat);
     blade.position.x = radius * 0.54;
     blade.rotation.x = 0.48;
-    blade.castShadow = true;
     holder.add(blade);
     rotor.add(holder);
   }
@@ -123,7 +131,7 @@ export function createFanRotor(
 
 /** Creates a precision CNC hex-socket thumbscrew geometry */
 export function createHexScrewGeometry(): THREE.BufferGeometry {
-  const shaft = new THREE.CylinderGeometry(0.022, 0.022, 0.14, 10);
+  const shaft = new THREE.CylinderGeometry(0.022, 0.022, 0.14, 8);
   shaft.translate(0, -0.05, 0);
   const head = new THREE.CylinderGeometry(0.05, 0.05, 0.045, 6);
   head.translate(0, 0.04, 0);

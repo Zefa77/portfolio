@@ -8,7 +8,6 @@ html {
   background-color: var(--studio);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-feature-settings: 'cv02', 'cv03', 'cv04';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
@@ -26,7 +25,14 @@ body {
   overflow-x: clip;
   background-color: var(--studio);
   color: var(--ink);
-  line-height: 1.5;
+  line-height: 1.54;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
 }
 
 img,
@@ -56,66 +62,60 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--phosphor);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-/* ─── Flowing Gradient Titles ─── */
-@keyframes title-gradient-flow {
-  0% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+/* ─── Static Tactile Paper / Anodized Grain Layer Helpers (Zero Repaint) ─── */
+.surface-grain {
+  position: relative;
+  isolation: isolate;
 }
 
-.title-gradient {
-  display: inline-block;
-  background-size: 200% 100%;
-  background-repeat: repeat-x;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  /* Descender-safe paint box without shifting layout */
-  padding-block: 0.06em 0.14em;
-  margin-block: -0.06em -0.14em;
-  padding-inline: 0.03em;
-  margin-inline: -0.03em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  contain: layout style paint;
-  animation: title-gradient-flow 8s linear infinite;
-  animation-play-state: paused;
+.surface-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: var(--grain-url);
+  background-size: 220px 220px;
+  background-repeat: repeat;
+  opacity: 0.075;
+  mix-blend-mode: multiply;
 }
 
-.title-gradient[data-inview='true'] {
-  animation-play-state: running;
+.surface-grain > * {
+  position: relative;
+  z-index: 1;
 }
 
-.title-gradient--studio {
-  background-image: var(--gradient-studio);
+.surface-grain--dark::before {
+  opacity: 0.12;
+  mix-blend-mode: soft-light;
 }
 
-.title-gradient--shell {
-  background-image: var(--gradient-shell);
+/* ─── Crisp Solid Editorial Headings (Zero Gradients) ─── */
+.editorial-heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink);
 }
 
-.title-gradient--night {
-  background-image: var(--gradient-night);
+.editorial-heading--studio {
+  color: var(--studio-ink);
 }
 
-.title-gradient--hero {
-  animation-duration: 9s;
+.editorial-heading--shell {
+  color: var(--ink);
 }
 
-.title-gradient--section {
-  animation-duration: 8s;
+.editorial-heading--charcoal {
+  color: var(--bone);
 }
 
-.title-gradient--accordion {
-  animation-duration: 6.5s;
+.editorial-heading--night {
+  color: var(--night-ink);
 }
 
 /* ─── Architectural Underlined Links ─── */
@@ -123,8 +123,9 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: clamp(0.9375rem, 1vw, 1.0625rem);
-  font-weight: 650;
+  font-family: var(--font-sans);
+  font-size: clamp(0.92rem, 0.98vw, 1.02rem);
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -140,21 +141,33 @@ a {
   transform: scale(0.97);
 }
 
+.action-link--studio,
+.action-link--shell {
+  color: var(--ink);
+}
+
+.action-link--charcoal,
+.action-link--night {
+  color: var(--bone);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .action-link--studio:hover,
+  .action-link--shell:hover {
+    color: var(--accent-ink);
+    border-bottom-color: var(--accent-ink);
+  }
+
+  .action-link--charcoal:hover,
   .action-link--night:hover {
     color: var(--phosphor);
     border-bottom-color: var(--phosphor);
   }
-
-  .action-link--shell:hover {
-    color: var(--link);
-    border-bottom-color: var(--link);
-  }
 }
 
-.action-link--shell:focus-visible {
-  outline-color: var(--accent);
+.action-link--charcoal:focus-visible,
+.action-link--night:focus-visible {
+  outline-color: var(--phosphor);
 }
 
 /* ─── Fixed Top Navigation ─── */
@@ -171,8 +184,8 @@ a {
     clamp(20px, 4vw, 56px) 14px;
   pointer-events: none;
   color: var(--studio-ink);
-  transition: color 200ms ease, opacity 220ms var(--ease-out),
-    visibility 220ms var(--ease-out);
+  transition: color 180ms var(--ease-out), opacity 200ms var(--ease-out),
+    visibility 200ms var(--ease-out);
 }
 
 .top-nav__brand {
@@ -180,10 +193,14 @@ a {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   text-decoration: none;
-  opacity: 0.92;
-  transition: color 150ms ease, opacity 150ms ease;
+  color: inherit;
+  transition: color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+.top-nav__brand:active {
+  transform: scale(0.97);
 }
 
 .top-nav__links {
@@ -194,17 +211,28 @@ a {
 }
 
 .top-nav__link {
-  font-size: clamp(0.9rem, 0.96vw, 1.05rem);
+  font-family: var(--font-sans);
+  font-size: clamp(0.89rem, 0.96vw, 1rem);
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
   padding-block: 4px;
-  transition: color 150ms ease, opacity 150ms ease;
+  color: inherit;
+  transition: color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+.top-nav__link:active {
+  transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .top-nav__link:hover,
   .top-nav__brand:hover {
+    color: var(--accent-ink);
+  }
+
+  html[data-film='night'] .top-nav__link:hover,
+  html[data-film='night'] .top-nav__brand:hover {
     color: var(--phosphor);
   }
 }
@@ -230,7 +258,7 @@ html[data-past='true'] .top-nav {
   }
 
   .top-nav__links {
-    gap: 16px;
+    gap: 18px;
   }
 
   .top-nav__link {
@@ -240,11 +268,6 @@ html[data-past='true'] .top-nav {
 
 /* ─── Reduced Motion Overrides ─── */
 @media (prefers-reduced-motion: reduce) {
-  .title-gradient {
-    animation: none !important;
-    background-position: 34% 50%;
-  }
-
   *,
   *::before,
   *::after {

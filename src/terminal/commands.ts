@@ -24,21 +24,12 @@ const SLUG_ALIASES: Record<string, string> = {
   'agent-rewind': 'foxback',
   lynxpace: 'lynxpace',
   'ai-eta': 'lynxpace',
-  globe: 'cozy-twilight-globe',
-  twilight: 'cozy-twilight-globe',
-  neichie: 'cozy-twilight-globe',
-  'cozy-twilight-globe': 'cozy-twilight-globe',
   ghostcheck: 'ghostcheck',
   footprint: 'ghostcheck',
   osint: 'ghostcheck',
   vocab: 'vocab-ai',
   'vocab-ai': 'vocab-ai',
   prompter: 'vocab-ai',
-  nulan: 'nulan',
-  'mission-control': 'mission-control',
-  mission: 'mission-control',
-  luck: 'token-luck-checker',
-  'token-luck-checker': 'token-luck-checker',
 };
 
 function resolveProject(arg: string | undefined): ProjectItem | undefined {
@@ -83,11 +74,11 @@ export function executeTerminalCommand(raw: string): CommandResult {
     return {
       lines: [
         'Commands:',
-        '  projects         list all 8 builds',
+        '  projects         list all 4 builds',
         '  how <slug>       explain how a project works',
         '  open <slug>      open GitHub repo for project',
-        '  github           open @Zefa77 on GitHub',
-        '  whoami           about Gretzky & stack',
+        '  github           open github.com/Zefa77',
+        '  whoami           about Zefa77 & stack',
         '  bench            scroll to full project bench',
         '  clear            reset screen',
       ],
@@ -97,11 +88,11 @@ export function executeTerminalCommand(raw: string): CommandResult {
   if (cmd === 'projects' || cmd === 'ls') {
     return {
       lines: [
-        'ZEFA-01 Modules (5):',
-        '  foxback · lynxpace · cozy-twilight-globe',
-        '  ghostcheck · vocab-ai',
-        'Bench Builds (3):',
-        '  nulan · mission-control · token-luck-checker',
+        'ZEFA-01 Modules (4):',
+        '  foxback     github.com/Zefa77/foxback',
+        '  lynxpace    github.com/Zefa77/lynxpace',
+        '  ghostcheck  github.com/Zefa77/ghostcheck',
+        '  vocab-ai    github.com/Zefa77/vocab-ai',
         'Try: how foxback  |  open ghostcheck',
       ],
     };
@@ -110,10 +101,10 @@ export function executeTerminalCommand(raw: string): CommandResult {
   if (cmd === 'whoami') {
     return {
       lines: [
-        `${OWNER.name} (@${OWNER.handle})`,
-        'Local-first AI agent tools, TUIs & privacy apps.',
-        'TypeScript · Node.js 22+ · Three.js · Python',
-        'Zero cloud dependencies. $0 to run.',
+        `${OWNER.handle} (${OWNER.githubUrl})`,
+        'Local-first AI agent tools, TUIs & privacy software.',
+        'TypeScript · Node.js 22+ · React 19 · Python',
+        'Zero cloud accounts. Zero telemetry. $0 to run.',
       ],
     };
   }
@@ -127,7 +118,7 @@ export function executeTerminalCommand(raw: string): CommandResult {
 
   if (cmd === 'bench' || cmd === 'work') {
     return {
-      lines: ['Scrolling to the full bench...'],
+      lines: ['Scrolling to the project bench...'],
       scrollToBench: true,
     };
   }
@@ -138,13 +129,13 @@ export function executeTerminalCommand(raw: string): CommandResult {
       return {
         lines: [
           'Usage: how <slug>  (e.g. how foxback)',
-          'Slugs: foxback, lynxpace, ghostcheck, vocab-ai, nulan',
+          'Slugs: foxback, lynxpace, ghostcheck, vocab-ai',
         ],
       };
     }
     return {
       lines: [
-        `[${proj.name}] ${proj.githubLabel}`,
+        `[${proj.name}] github.com/${proj.githubLabel}`,
         ...proj.howItWorks.map((s, idx) => `  0${idx + 1}. ${s.title}`),
         `Opened full architecture spec for ${proj.name}.`,
       ],
@@ -158,7 +149,7 @@ export function executeTerminalCommand(raw: string): CommandResult {
       return {
         lines: [
           `Unknown project "${arg || ''}".`,
-          'Try: open foxback  |  open lynxpace  |  open ghostcheck',
+          'Try: open foxback  |  open lynxpace  |  open ghostcheck  |  open vocab-ai',
         ],
       };
     }

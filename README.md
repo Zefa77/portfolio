@@ -1,18 +1,15 @@
-# Gretzky (`@Zefa77`) — `ZEFA-01` Disassembling Workstation Portfolio
+# `Zefa77` — `ZEFA-01` Disassembling Workstation Portfolio
 
 **[Live Portfolio](https://zefa77.github.io/portfolio/)** · **[GitHub Profile](https://github.com/Zefa77)**
 
-Interactive scroll-driven 3D hardware portfolio built with **React 19**, **TypeScript**, **Vite**, and **Three.js (WebGL2 PBR)** in an **Atelier Cobalt** colorway with flowing gradient titles, interactive per-project mini-widgets, a night-mode live terminal, an overhead 3D knolling bench, and full **"How it works"** architectural breakdowns for all 8 builds.
+Interactive scroll-driven 3D hardware portfolio built with **React 19**, **TypeScript**, **Vite**, and **Three.js (WebGL2 PBR)** featuring tactile studio-stone surfaces, click-to-inspect 3D hardware modules with in-place **"How it works"** breakdowns, auto-playing per-project live demos, an interactive night-mode terminal, and an overhead 3D knolling bench.
 
-## Hardware Modules Inside `ZEFA-01`
+## The 4 Shipped Modules Inside `ZEFA-01`
 
-1. **16:10 OLED Telemetry Display** — [Foxback](https://github.com/Zefa77/foxback) (interactive meltdown detector & secret-scrubbing rescue prompt simulator)
-2. **Workstation Motherboard & Clock PCB** — [Lynxpace](https://github.com/Zefa77/lynxpace) (live Work-to-ETA speedometer & scope-spike calculator)
-3. **Dual-Fan Spatial Compute GPU** — **Cozy Twilight Globe** (`16,000 km → 5 m` logarithmic altitude & `Float64` ENU handoff scrubber)
-4. **RF / OSINT Transceiver & Dipole Card** — [Ghostcheck](https://github.com/Zefa77/ghostcheck) (live 550-site NDJSON scan matrix)
-5. **65% Mechanical Control Deck** — [Vocab AI](https://github.com/Zefa77/vocab-ai) (protected-token prompt sharpener diff)
-
-Plus **Nulan**, **Mission Control**, and **Token Luck Checker** in the expandable full-bleed Cobalt bench ledger.
+1. **16:10 OLED Telemetry Display** — [Foxback](https://github.com/Zefa77/foxback) (auto-playing meltdown detector & secret-scrubbing `[r]` rescue prompt simulator)
+2. **Workstation Motherboard & Clock PCB** — [Lynxpace](https://github.com/Zefa77/lynxpace) (live 1 Hz Work-to-ETA speedometer & automatic `+24s` scope-spike demo)
+3. **RF / OSINT Transceiver & Dipole Card** — [Ghostcheck](https://github.com/Zefa77/ghostcheck) (auto-sweeping 550-site NDJSON dot-matrix scanner on `127.0.0.1` with `0` DB rows)
+4. **65% Mechanical Control Deck** — [Vocab AI](https://github.com/Zefa77/vocab-ai) (auto-cycling 0.8B LoRA prompt sharpener with protected verbatim token locking)
 
 ## Local Development
 

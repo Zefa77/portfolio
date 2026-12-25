@@ -9,6 +9,13 @@ export interface PcbTextureSet {
   dispose: () => void;
 }
 
+export interface AnodizedTextureSet {
+  map: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+  dispose: () => void;
+}
+
 function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas');
   canvas.width = w;
@@ -18,18 +25,112 @@ function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCo
   return [canvas, ctx];
 }
 
-function toTexture(canvas: HTMLCanvasElement, isColor: boolean): THREE.CanvasTexture {
+function toTexture(canvas: HTMLCanvasElement, isColor: boolean, repeat = false): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 4;
+  if (repeat) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1.25, 1.25);
+  }
   tex.needsUpdate = true;
   return tex;
 }
 
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  const n = parseInt(clean, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/**
+ * Generates seamless tileable bead-blasted anodized graphite PBR textures
+ * (albedo + roughness + bump) so the ZEFA-01 chassis carries genuine tactile
+ * industrial grain under studio light with zero runtime cost.
+ */
+export function createAnodizedChassisTextures(palette: WorkstationPalette): AnodizedTextureSet {
+  const S = 256;
+  const [albedoC, aCtx] = makeCanvas(S, S);
+  const [roughC, rCtx] = makeCanvas(S, S);
+  const [bumpC, bCtx] = makeCanvas(S, S);
+
+  const [baseR, baseG, baseB] = hexToRgb(palette.chassisPrimary);
+  const aImg = aCtx.createImageData(S, S);
+  const rImg = rCtx.createImageData(S, S);
+  const bImg = bCtx.createImageData(S, S);
+
+  const aData = aImg.data;
+  const rData = rImg.data;
+  const bData = bImg.data;
+
+  // Deterministic fast 2D spatial hash for tileable bead-blasted grain + faint horizontal machining lines
+  let seed = 0x5f3759df;
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967295;
+  };
+
+  // Precompute subtle per-row anodized brushing variation
+  const rowStreak = new Float32Array(S);
+  for (let y = 0; y < S; y++) {
+    rowStreak[y] = (nextRand() - 0.5) * 7;
+  }
+
+  for (let y = 0; y < S; y++) {
+    const streak = rowStreak[y] ?? 0;
+    for (let x = 0; x < S; x++) {
+      const idx = (y * S + x) * 4;
+      const fine = (nextRand() - 0.5) * 14;
+      const microSpeck = nextRand() > 0.965 ? 9 : nextRand() < 0.035 ? -8 : 0;
+      const delta = fine * 0.65 + streak * 0.45 + microSpeck * 0.5;
+
+      // Albedo: rich matte anodized graphite micro-grain
+      aData[idx] = Math.max(0, Math.min(255, Math.round(baseR + delta)));
+      aData[idx + 1] = Math.max(0, Math.min(255, Math.round(baseG + delta)));
+      aData[idx + 2] = Math.max(0, Math.min(255, Math.round(baseB + delta * 1.04)));
+      aData[idx + 3] = 255;
+
+      // Roughness: centered ~132 (~0.52) with bead-blast variation for organic specular breakup
+      const rv = Math.max(92, Math.min(182, Math.round(132 - fine * 1.7 + streak * 1.1)));
+      rData[idx] = rv;
+      rData[idx + 1] = rv;
+      rData[idx + 2] = rv;
+      rData[idx + 3] = 255;
+
+      // Bump: subtle micro-pitted anodized aluminum relief
+      const bv = Math.max(64, Math.min(196, Math.round(128 + fine * 2.4 + microSpeck * 2.0)));
+      bData[idx] = bv;
+      bData[idx + 1] = bv;
+      bData[idx + 2] = bv;
+      bData[idx + 3] = 255;
+    }
+  }
+
+  aCtx.putImageData(aImg, 0, 0);
+  rCtx.putImageData(rImg, 0, 0);
+  bCtx.putImageData(bImg, 0, 0);
+
+  const map = toTexture(albedoC, true, true);
+  const roughnessMap = toTexture(roughC, false, true);
+  const bumpMap = toTexture(bumpC, false, true);
+
+  return {
+    map,
+    roughnessMap,
+    bumpMap,
+    dispose: () => {
+      map.dispose();
+      roughnessMap.dispose();
+      bumpMap.dispose();
+    },
+  };
+}
+
 /**
  * Generates a detailed 1024x1024 4-map PBR Motherboard texture suite
- * (albedo + metalness + roughness + bump) with gold routed buses, pads,
- * silkscreen annotations, and labeled agent port buses.
+ * (albedo + metalness + roughness + bump) with deep moss solder mask,
+ * gold routed buses, pads, silkscreen annotations, and labeled agent port buses.
  */
 export function createMotherboardTextures(palette: WorkstationPalette): PcbTextureSet {
   const S = 1024;
@@ -38,18 +139,18 @@ export function createMotherboardTextures(palette: WorkstationPalette): PcbTextu
   const [roughC, rCtx] = makeCanvas(S, S);
   const [bumpC, bCtx] = makeCanvas(S, S);
 
-  // Base solder mask
+  // Base moss-green solder mask
   aCtx.fillStyle = palette.pcbSolderMask;
   aCtx.fillRect(0, 0, S, S);
   mCtx.fillStyle = '#161616';
   mCtx.fillRect(0, 0, S, S);
-  rCtx.fillStyle = '#8e8e8e';
+  rCtx.fillStyle = '#929292';
   rCtx.fillRect(0, 0, S, S);
   bCtx.fillStyle = '#404040';
   bCtx.fillRect(0, 0, S, S);
 
-  // Subtle woven FR4 grid micro-texture
-  aCtx.strokeStyle = 'rgba(255,255,255,0.035)';
+  // Subtle woven FR4 fiberglass grid micro-texture
+  aCtx.strokeStyle = 'rgba(242, 239, 233, 0.038)';
   aCtx.lineWidth = 1;
   for (let i = 0; i < S; i += 16) {
     aCtx.beginPath();
@@ -74,7 +175,7 @@ export function createMotherboardTextures(palette: WorkstationPalette): PcbTextu
       ctx.lineJoin = 'round';
       ctx.stroke();
     };
-    aCtx.strokeStyle = gold ? '#D4AF5A' : '#167063';
+    aCtx.strokeStyle = gold ? '#D8B35A' : '#2D5C49';
     drawPath(aCtx);
     mCtx.strokeStyle = gold ? '#e8e8e8' : '#303030';
     drawPath(mCtx);
@@ -171,7 +272,7 @@ export function createMotherboardTextures(palette: WorkstationPalette): PcbTextu
     aCtx.fill();
     aCtx.beginPath();
     aCtx.arc(vx, vy, 4, 0, Math.PI * 2);
-    aCtx.fillStyle = '#071c19';
+    aCtx.fillStyle = '#0D1F18';
     aCtx.fill();
 
     mCtx.beginPath();
@@ -194,7 +295,7 @@ export function createMotherboardTextures(palette: WorkstationPalette): PcbTextu
     aCtx.fill();
     aCtx.beginPath();
     aCtx.arc(cx, cy, 18, 0, Math.PI * 2);
-    aCtx.fillStyle = '#061311';
+    aCtx.fillStyle = '#0A1712';
     aCtx.fill();
     mCtx.beginPath();
     mCtx.arc(cx, cy, 34, 0, Math.PI * 2);
@@ -202,27 +303,27 @@ export function createMotherboardTextures(palette: WorkstationPalette): PcbTextu
     mCtx.fill();
   });
 
-  // Crisp White Silkscreen Legends
-  aCtx.fillStyle = 'rgba(240, 248, 255, 0.9)';
-  aCtx.font = '700 26px "JetBrains Mono", monospace';
+  // Crisp Warm Bone Silkscreen Legends
+  aCtx.fillStyle = 'rgba(242, 239, 233, 0.92)';
+  aCtx.font = '600 26px "IBM Plex Mono", monospace';
   aCtx.fillText('ZEFA77 // LYNX-REV 2.4', 110, 748);
-  aCtx.font = '600 20px "JetBrains Mono", monospace';
-  aCtx.fillStyle = 'rgba(240, 248, 255, 0.78)';
+  aCtx.font = '500 20px "IBM Plex Mono", monospace';
+  aCtx.fillStyle = 'rgba(242, 239, 233, 0.78)';
   aCtx.fillText('U1 LYNXHORIZON', 420, 275);
   aCtx.fillText('CLK 24.000M', 710, 185);
   aCtx.fillText('SQLITE WAL', 110, 185);
 
   // Port silkscreens below the 3 front sockets
   aCtx.textAlign = 'center';
-  aCtx.font = '700 24px "JetBrains Mono", monospace';
-  aCtx.fillStyle = '#EAF7FF';
+  aCtx.font = '600 24px "IBM Plex Mono", monospace';
+  aCtx.fillStyle = '#F2EFE9';
   aCtx.fillText('CLAUDE', 220, 976);
   aCtx.fillText('CODEX', 512, 976);
   aCtx.fillText('GEMINI', 804, 976);
   aCtx.textAlign = 'left';
 
-  // White silkscreen border lines
-  aCtx.strokeStyle = 'rgba(240, 248, 255, 0.45)';
+  // Warm bone silkscreen border lines
+  aCtx.strokeStyle = 'rgba(242, 239, 233, 0.42)';
   aCtx.lineWidth = 3;
   aCtx.strokeRect(356, 292, 312, 278);
 
@@ -249,25 +350,25 @@ export function createMotherboardTextures(palette: WorkstationPalette): PcbTextu
 export function createCpuIhsTexture(): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(512, 512);
   const grad = ctx.createLinearGradient(0, 0, 512, 512);
-  grad.addColorStop(0, '#E4EBF5');
-  grad.addColorStop(0.5, '#CFD8E6');
-  grad.addColorStop(1, '#BAC5D6');
+  grad.addColorStop(0, '#E4E6EA');
+  grad.addColorStop(0.5, '#D2D6DC');
+  grad.addColorStop(1, '#BCC1C9');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
 
   // Subtle horizontal brushed lines
-  ctx.fillStyle = 'rgba(10, 15, 30, 0.035)';
+  ctx.fillStyle = 'rgba(22, 23, 26, 0.04)';
   for (let y = 0; y < 512; y += 3) {
     ctx.fillRect(0, y, 512, 1);
   }
 
   // Border etch
-  ctx.strokeStyle = 'rgba(10, 15, 30, 0.22)';
+  ctx.strokeStyle = 'rgba(22, 23, 26, 0.24)';
   ctx.lineWidth = 4;
   ctx.strokeRect(26, 26, 460, 460);
 
-  // Pin 1 triangle
-  ctx.fillStyle = '#1442D4';
+  // Pin 1 signal-amber triangle
+  ctx.fillStyle = '#E05A2B';
   ctx.beginPath();
   ctx.moveTo(42, 470);
   ctx.lineTo(74, 470);
@@ -276,16 +377,16 @@ export function createCpuIhsTexture(): THREE.CanvasTexture {
   ctx.fill();
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#0A0F1E';
-  ctx.font = '800 66px "Archivo", sans-serif';
+  ctx.fillStyle = '#16171A';
+  ctx.font = '700 66px "Space Grotesk", sans-serif';
   ctx.fillText('Lynxpace', 256, 248);
 
-  ctx.fillStyle = '#2B354B';
-  ctx.font = '600 24px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#333740';
+  ctx.font = '600 24px "IBM Plex Mono", monospace';
   ctx.fillText('lynxhorizon-1 · ETA', 256, 298);
 
-  ctx.fillStyle = '#4E5B75';
-  ctx.font = '500 18px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#555A65';
+  ctx.font = '500 18px "IBM Plex Mono", monospace';
   ctx.fillText('Zefa77 // 50.4ms CPU', 256, 420);
 
   return toTexture(c, true);
@@ -314,7 +415,7 @@ export function createRfPcbTexture(palette: WorkstationPalette): THREE.CanvasTex
   ctx.stroke();
 
   // Keepout dotted line
-  ctx.strokeStyle = 'rgba(245, 248, 255, 0.55)';
+  ctx.strokeStyle = 'rgba(242, 239, 233, 0.55)';
   ctx.lineWidth = 3;
   ctx.setLineDash([10, 8]);
   ctx.beginPath();
@@ -329,18 +430,18 @@ export function createRfPcbTexture(palette: WorkstationPalette): THREE.CanvasTex
     ctx.beginPath();
     ctx.arc(62 + i * 35, 718, 10, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#071c19';
+    ctx.fillStyle = '#0D1F18';
     ctx.beginPath();
     ctx.arc(62 + i * 35, 718, 4.5, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // Traces & silkscreen
-  ctx.fillStyle = '#F5F8FF';
-  ctx.font = '700 22px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#F2EFE9';
+  ctx.font = '600 22px "IBM Plex Mono", monospace';
   ctx.fillText('OSINT-RF // 550', 48, 658);
-  ctx.font = '500 18px "JetBrains Mono", monospace';
-  ctx.fillStyle = '#38F2E6';
+  ctx.font = '500 18px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#F4C97A';
   ctx.fillText('127.0.0.1 LOOPBACK', 48, 686);
 
   return toTexture(c, true);
@@ -350,13 +451,13 @@ export function createRfPcbTexture(palette: WorkstationPalette): THREE.CanvasTex
 export function createRfShieldTexture(): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(512, 512);
   const grad = ctx.createLinearGradient(0, 0, 512, 512);
-  grad.addColorStop(0, '#DCE4F0');
-  grad.addColorStop(0.55, '#C4CFDF');
-  grad.addColorStop(1, '#AEB9CC');
+  grad.addColorStop(0, '#E2E4E8');
+  grad.addColorStop(0.55, '#CBCFD6');
+  grad.addColorStop(1, '#B6BBC4');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
 
-  ctx.strokeStyle = 'rgba(10, 15, 30, 0.24)';
+  ctx.strokeStyle = 'rgba(22, 23, 26, 0.24)';
   ctx.lineWidth = 6;
   ctx.strokeRect(20, 20, 472, 472);
 
@@ -366,58 +467,58 @@ export function createRfShieldTexture(): THREE.CanvasTexture {
     d.forEach((y) => {
       ctx.beginPath();
       ctx.arc(x, y, 12, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(10, 15, 30, 0.22)';
+      ctx.fillStyle = 'rgba(22, 23, 26, 0.22)';
       ctx.fill();
     }),
   );
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#0A0F1E';
-  ctx.font = '800 58px "Archivo", sans-serif';
+  ctx.fillStyle = '#16171A';
+  ctx.font = '700 58px "Space Grotesk", sans-serif';
   ctx.fillText('Ghostcheck', 256, 232);
 
-  ctx.fillStyle = '#1442D4';
-  ctx.font = '700 23px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#E05A2B';
+  ctx.font = '600 23px "IBM Plex Mono", monospace';
   ctx.fillText('550 SITES · 0 DB', 256, 282);
 
-  ctx.fillStyle = '#2B354B';
-  ctx.font = '600 18px "JetBrains Mono", monospace';
+  ctx.fillStyle = '#333740';
+  ctx.font = '600 18px "IBM Plex Mono", monospace';
   ctx.fillText('NDJSON STREAM // Zefa77', 256, 392);
 
   return toTexture(c, true);
 }
 
-/** GPU Anodized Backplate & Shroud Accent Texture */
+/** GPU Anodized Backplate & Shroud Accent Texture (ZEFA-01 Local Compute) */
 export function createGpuPlateTexture(palette: WorkstationPalette): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(1024, 512);
-  ctx.fillStyle = '#141B2D';
+  ctx.fillStyle = palette.chassisSecondary;
   ctx.fillRect(0, 0, 1024, 512);
 
   // Diagonal architectural ventilation graphics
-  ctx.strokeStyle = 'rgba(215, 224, 238, 0.14)';
+  ctx.strokeStyle = 'rgba(210, 214, 220, 0.14)';
   ctx.lineWidth = 10;
-  for (let x = 640; x < 980; x += 28) {
+  for (let x = 660; x < 980; x += 28) {
     ctx.beginPath();
     ctx.moveTo(x, 60);
     ctx.lineTo(x - 60, 452);
     ctx.stroke();
   }
 
-  // Accent stripe
+  // Signal amber precision bar
   ctx.fillStyle = palette.accentPrimary;
   ctx.fillRect(44, 44, 936, 12);
 
-  ctx.fillStyle = '#F5F8FF';
-  ctx.font = '800 54px "Archivo", sans-serif';
-  ctx.fillText('COZY GLOBE', 56, 210);
+  ctx.fillStyle = '#F2EFE9';
+  ctx.font = '700 52px "Space Grotesk", sans-serif';
+  ctx.fillText('ZEFA-01 · LOCAL COMPUTE', 56, 206);
 
-  ctx.fillStyle = '#38F2E6';
-  ctx.font = '600 26px "JetBrains Mono", monospace';
-  ctx.fillText('WEBGL2 · FLOAT64 ENU · 16,000KM -> 5M', 56, 266);
+  ctx.fillStyle = palette.accentGlow;
+  ctx.font = '600 25px "IBM Plex Mono", monospace';
+  ctx.fillText('VOCAB AI · 0.8B GGUF · Q4_K_M · 509.9 MiB', 56, 266);
 
-  ctx.fillStyle = '#9FB3D8';
-  ctx.font = '500 22px "JetBrains Mono", monospace';
-  ctx.fillText('ZEFA-GPU // SPATIAL COMPUTE CORE', 56, 434);
+  ctx.fillStyle = '#B8B2A6';
+  ctx.font = '500 22px "IBM Plex Mono", monospace';
+  ctx.fillText('ZERO CLOUD · LOCAL INFERENCE CORE // Zefa77', 56, 434);
 
   return toTexture(c, true);
 }
@@ -429,19 +530,19 @@ export function createSerialPlaqueTexture(
   dark = true,
 ): THREE.CanvasTexture {
   const [c, ctx] = makeCanvas(512, 160);
-  ctx.fillStyle = dark ? '#0A0F1E' : '#F5F8FF';
+  ctx.fillStyle = dark ? '#17191D' : '#EFECE5';
   ctx.fillRect(0, 0, 512, 160);
 
-  ctx.strokeStyle = dark ? 'rgba(245,248,255,0.28)' : '#0A0F1E';
+  ctx.strokeStyle = dark ? 'rgba(242, 239, 233, 0.28)' : '#16171A';
   ctx.lineWidth = 6;
   ctx.strokeRect(8, 8, 496, 144);
 
-  ctx.fillStyle = dark ? '#F5F8FF' : '#0A0F1E';
-  ctx.font = '800 54px "JetBrains Mono", monospace';
+  ctx.fillStyle = dark ? '#F2EFE9' : '#16171A';
+  ctx.font = '600 52px "IBM Plex Mono", monospace';
   ctx.fillText(title, 34, 82);
 
-  ctx.fillStyle = dark ? '#38F2E6' : '#1442D4';
-  ctx.font = '600 24px "JetBrains Mono", monospace';
+  ctx.fillStyle = dark ? '#F4C97A' : '#E05A2B';
+  ctx.font = '600 24px "IBM Plex Mono", monospace';
   ctx.fillText(subtitle, 34, 124);
 
   return toTexture(c, true);

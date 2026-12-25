@@ -39,7 +39,7 @@ function BenchRow({ project, isOpen, onToggle }: BenchRowProps) {
     } else {
       const currentH = panel.scrollHeight;
       panel.style.height = `${currentH}px`;
-      void panel.offsetHeight; // commit height before collapsing
+      void panel.offsetHeight;
       panel.style.height = '0px';
       panel.style.opacity = '0';
     }
@@ -73,26 +73,20 @@ function BenchRow({ project, isOpen, onToggle }: BenchRowProps) {
           >
             <span className="bench-title-wrap">
               <span className="bench-title">{project.name}</span>
-              <span className="bench-slot-meta">
-                {project.hardwareName
-                  ? `ZEFA-01 · ${project.hardwareName}`
-                  : 'Workbench Build'}
-              </span>
             </span>
             <span className="bench-tagline">{project.tagline}</span>
           </button>
         </h3>
 
-        {/* Always-visible GitHub tag on every project row (valid sibling <a> outside <button>) */}
         <a
           href={project.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="bench-gh-link"
-          aria-label={`View ${project.name} on GitHub (${project.githubLabel})`}
+          aria-label={`View ${project.name} on GitHub (github.com/${project.githubLabel})`}
         >
           <Github size={15} />
-          <span>{project.githubLabel}</span>
+          <span>github.com/{project.githubLabel}</span>
         </a>
       </div>
 
@@ -137,17 +131,17 @@ function BenchRow({ project, isOpen, onToggle }: BenchRowProps) {
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="action-link action-link--studio"
+                className="action-link action-link--charcoal"
               >
                 <Github size={16} />
-                <span>GitHub ({project.githubLabel})</span>
+                <span>github.com/{project.githubLabel}</span>
               </a>
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="action-link action-link--studio"
+                  className="action-link action-link--charcoal"
                 >
                   <ExternalLink size={15} />
                   <span>{project.liveLabel ?? 'Live site'}</span>
@@ -181,7 +175,7 @@ function BenchRow({ project, isOpen, onToggle }: BenchRowProps) {
 }
 
 export function BenchAccordion() {
-  // Default open the first row so visitors immediately feel the Cobalt flood + How it works depth
+  // Foxback opens first by default so visitors immediately see all 4 repos + How it works depth
   const [openSlug, setOpenSlug] = useState<string | null>('foxback');
 
   return (

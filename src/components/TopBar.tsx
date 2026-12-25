@@ -15,7 +15,7 @@ export function TopBar({ onJumpTop }: TopBarProps) {
           onJumpTop();
         }}
       >
-        ZEFA-01 // @{OWNER.handle}
+        {OWNER.handle}
       </a>
       <nav className="top-nav__links" aria-label="Primary navigation">
         <a href="#work" className="top-nav__link">

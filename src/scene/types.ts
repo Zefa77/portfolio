@@ -1,6 +1,12 @@
 import type * as THREE from 'three';
 import type { HardwareSlotId } from '../data/projects';
 
+export type PinnedSlotId =
+  | 'display_module'
+  | 'motherboard_module'
+  | 'rf_module'
+  | 'keyboard_module';
+
 export interface WorkstationPalette {
   studioDay: string;
   studioNight: string;
@@ -15,19 +21,22 @@ export interface WorkstationPalette {
   keycapDark: string;
 }
 
-export const ATELIER_COBALT_PALETTE: WorkstationPalette = {
-  studioDay: '#1442D4',
-  studioNight: '#060B18',
-  shadowTint: '#06144D',
-  chassisPrimary: '#1A4AE0',
-  chassisSecondary: '#141B2D',
-  aluminumTrim: '#D7E0EE',
-  accentPrimary: '#38F2E6',
-  accentGlow: '#38F2E6',
-  pcbSolderMask: '#0E4D45',
-  keycapLight: '#F0F4FA',
-  keycapDark: '#141B2D',
+export const STUDIO_STONE_PALETTE: WorkstationPalette = {
+  studioDay: '#D8D3C8',
+  studioNight: '#111215',
+  shadowTint: '#2A251D',
+  chassisPrimary: '#26292E',
+  chassisSecondary: '#17191D',
+  aluminumTrim: '#D2D6DC',
+  accentPrimary: '#E05A2B',
+  accentGlow: '#F4C97A',
+  pcbSolderMask: '#1C3B2F',
+  keycapLight: '#EFECE5',
+  keycapDark: '#202328',
 };
+
+/** Backwards-compatible alias for STUDIO_STONE_PALETTE */
+export const ATELIER_COBALT_PALETTE: WorkstationPalette = STUDIO_STONE_PALETTE;
 
 export interface KeyboardRig {
   group: THREE.Group;
@@ -37,6 +46,11 @@ export interface KeyboardRig {
   triggerRipple: (time: number) => void;
   update: (dt: number) => void;
   dispose: () => void;
+}
+
+export interface InteractiveHighlight {
+  object: THREE.LineSegments;
+  material: THREE.LineBasicMaterial;
 }
 
 export interface WorkstationRig {
@@ -56,6 +70,8 @@ export interface WorkstationRig {
     rf_antenna: THREE.Group;
     power_cable: THREE.Group;
   };
+  interactiveHitboxes: THREE.Mesh[];
+  hoverHighlights: Record<PinnedSlotId, InteractiveHighlight>;
   spinningFans: THREE.Object3D[];
   screwsMesh: THREE.InstancedMesh;
   screwBaseTransforms: Array<{

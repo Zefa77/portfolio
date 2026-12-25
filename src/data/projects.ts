@@ -23,9 +23,9 @@ export interface ProjectItem {
   liveUrl?: string;
   liveLabel?: string;
   cliCommand?: string;
-  hardwareSlot?: HardwareSlotId;
-  hardwareName?: string;
-  sceneTargetT?: number;
+  hardwareSlot: HardwareSlotId;
+  hardwareName: string;
+  sceneTargetT: number;
   metrics: string[];
   stack: string[];
   howItWorks: ArchitectureStep[];
@@ -33,58 +33,54 @@ export interface ProjectItem {
 }
 
 export const OWNER = {
-  name: 'Gretzky',
+  name: 'Zefa77',
   handle: 'Zefa77',
   githubUrl: 'https://github.com/Zefa77',
   pagesUrl: 'https://zefa77.github.io/',
   tagline:
-    'I build local-first AI agent tools, terminal interfaces, and privacy software. This computer is made of them.',
+    'Local-first AI agent tools, terminal interfaces, and privacy software. This computer is made of them.',
   bioParagraphs: [
-    'I build local-first developer tools, terminal UIs, local neural utilities, and privacy software in TypeScript, Node.js, and Python. Everything I ship runs directly on your machine—zero cloud accounts, zero telemetry, and $0 to run.',
-    'My recent focus is local observability for AI coding agents. Foxback and Lynxpace read the exact same five agent log streams (Claude Code, Codex CLI, Cursor, Gemini CLI, and Antigravity) read-only with zero hooks—one catches retry spirals and risky deletions, the other predicts remaining tokens, steps, and finish time on CPU.',
-    'Outside agent tooling, I build self-hosted privacy auditors like Ghostcheck (550 sites from 127.0.0.1 with zero database), fine-tuned 0.8B GGUF models like Vocab AI, and precision WebGL2 engines like Cozy Twilight Globe.',
+    'I build local-first developer tools, terminal UIs, compact local models, and privacy software in TypeScript, Node.js, and Python. Everything runs directly on your machine—zero cloud accounts, zero telemetry, and $0 to run.',
+    'Foxback and Lynxpace watch the exact same five local coding-agent log streams (Claude Code, Codex CLI, Cursor, Gemini CLI, and Antigravity) read-only with zero hooks—one catches retry spirals and destructive edits, while the other forecasts remaining tokens, steps, and finish time on CPU.',
+    'Ghostcheck audits public digital footprints across 550 sites and parses Google Takeout .mbox archives from 127.0.0.1 with zero database, and Vocab AI ships a LoRA fine-tuned 0.8B GGUF model (509.9 MiB) that sharpens prompts while keeping code and paths locked verbatim.',
   ],
   pillars: [
     {
-      title: 'AI Coding Agent Suite',
+      title: 'AI Coding Agent Observability',
       description:
-        'Foxback and Lynxpace watch the same five local JSONL agent logs read-only with zero hooks—catching meltdowns and forecasting ETAs offline.',
+        'Foxback and Lynxpace read five local JSONL agent log streams read-only with zero hooks—catching meltdowns and predicting live ETAs offline.',
     },
     {
-      title: 'Local Privacy & OSINT',
+      title: 'Local Privacy & OSINT Auditing',
       description:
-        'Ghostcheck audits public digital footprints across 550 sites and parses Google Takeout .mbox archives entirely in-browser from 127.0.0.1.',
+        'Ghostcheck checks 550 sites from 127.0.0.1 with zero database and parses Google Takeout .mbox archives entirely inside the browser.',
     },
     {
-      title: 'Small Local Models & 3D WebGL',
+      title: 'On-Device Specialist Models',
       description:
-        'LoRA fine-tuned 0.8B GGUF prompt rewriting (509.9 MiB on 8 GB CPU laptops) and Float64 floating-origin WebGL2 spatial engines.',
+        'Vocab AI runs a 12-layer LoRA fine-tuned 0.8B Q4_K_M GGUF (509.9 MiB) on 8 GB CPU laptops with 100% verbatim code and URL preservation.',
     },
   ],
   stackLedger: [
     {
-      tech: 'TypeScript and Node.js 22+',
-      role: 'for zero-hook CLI/TUIs, built-in node:sqlite stores, and local servers',
+      tech: 'TypeScript & Node.js 22+',
+      role: 'zero-hook CLI/TUIs, built-in node:sqlite WAL stores, and zero-dep loopback servers',
     },
     {
-      tech: 'React 19, Vite and Next.js',
-      role: 'for live telemetry dashboards, streaming UIs, and static builds',
+      tech: 'React 19 & Vite',
+      role: 'live telemetry HUDs, streaming scan UIs, and static GitHub Pages builds',
     },
     {
-      tech: 'Three.js and WebGL2',
-      role: 'for procedural 3D hardware rigs, Fresnel shaders, and orbital scenes',
+      tech: 'Python, PyTorch & PEFT',
+      role: '12-layer LoRA fine-tuning, GGUF quantization, and XGBoost / RWKV-7 CPU inference',
     },
     {
-      tech: 'Python, PyTorch and PEFT',
-      role: 'for LoRA fine-tuning, GGUF quantization, XGBoost/RWKV-7 inference, and FastAPI',
+      tech: 'SQLite WAL, WebSockets & NDJSON',
+      role: 'local-first history persistence, live session broadcast, and batched HTTP streaming',
     },
     {
-      tech: 'SQLite WAL and NDJSON',
-      role: 'for local-first persistence, streaming scans, and WebSocket hubs',
-    },
-    {
-      tech: 'Vitest, node:test and pytest',
-      role: '183 automated tests across flagship and bench systems',
+      tech: 'Vitest, node:test & eval suites',
+      role: '124 automated unit tests plus fixed multi-mode model benchmarks across all 4 repos',
     },
   ],
 } as const;
@@ -106,7 +102,7 @@ export const PROJECTS: ProjectItem[] = [
     cliCommand: 'npx foxback-cli',
     hardwareSlot: 'display_module',
     hardwareName: '16:10 OLED Telemetry Display',
-    sceneTargetT: 0.30,
+    sceneTargetT: 0.3,
     metrics: ['62 Vitest tests', '5 coding agents', '6 meltdown detectors', '1 runtime dep'],
     stack: ['TypeScript', 'Node.js 22+', 'chokidar', 'ANSI TUI', 'Vitest'],
     whyItMatters:
@@ -154,7 +150,7 @@ export const PROJECTS: ProjectItem[] = [
     cliCommand: 'npx lynxpace --demo',
     hardwareSlot: 'motherboard_module',
     hardwareName: 'Workstation Motherboard & Clock PCB',
-    sceneTargetT: 0.42,
+    sceneTargetT: 0.45,
     metrics: ['31 automated tests', '50.4 ms CPU latency', '23.8 s median error', 'node:sqlite WAL'],
     stack: ['TypeScript', 'Node.js 22+', 'node:sqlite', 'React 19', 'WebSockets', 'XGBoost / RWKV-7'],
     whyItMatters:
@@ -187,51 +183,6 @@ export const PROJECTS: ProjectItem[] = [
     ],
   },
   {
-    slug: 'cozy-twilight-globe',
-    name: 'Cozy Twilight Globe',
-    shortLabel: 'Twilight Globe',
-    tagline:
-      'Continuous 16,000 km to 5 m Three.js WebGL2 Earth-to-doorstep engine with zero map tiles.',
-    summary:
-      'Zooms continuously from an orbital twilight globe down to a 5-meter procedural neighborhood without external tile servers or Float32 vertex jitter—handing off seamlessly from spherical coordinates to a Float64 East-North-Up local meter frame.',
-    githubUrl: 'https://github.com/Zefa77',
-    githubLabel: '@Zefa77 on GitHub',
-    isRepoDirect: false,
-    hardwareSlot: 'gpu_module',
-    hardwareName: 'Dual-Fan Spatial Compute GPU',
-    sceneTargetT: 0.54,
-    metrics: ['21 Vitest tests', '16,000 km → 5 m', '133 real cities', '9-tier cluster tree'],
-    stack: ['Three.js', 'WebGL2', 'TypeScript', 'React 19', 'Natural Earth TopoJSON', 'Vitest'],
-    whyItMatters:
-      'Solves WebGL floating-point jitter across six orders of spatial magnitude while generating 100% deterministic cities, split filaments, and 5-meter neighborhoods offline.',
-    howItWorks: [
-      {
-        title: 'Logarithmic Float64 camera controller',
-        fileRef: 'src/scene/GlobeEngine.ts · src/geo/projection.ts',
-        detail:
-          'Maintains canonical targetLat, targetLon, viewportWidthMeters, pitchDeg, and bearingDeg in IEEE-754 Float64 across 16,000,000 m down to 5 m, smoothly ramping camera pitch (0 to 40 deg) below 25 km with strict zero-drift damping.',
-      },
-      {
-        title: 'Curved globe to floating-origin ENU handoff',
-        fileRef: 'src/scene/GlobeLayer.ts · LocalEnuLayer.ts',
-        detail:
-          'Renders Natural Earth 50m landmasses onto a custom warm canvas texture with a Fresnel atmosphere shader at macro scale; below 80 km it crossfades into a camera-anchored East-North-Up meter frame (1 unit = 1 m) with dynamic near/far planes.',
-      },
-      {
-        title: '9-tier lazy spatial cluster tree',
-        fileRef: 'src/data/spatialTree.ts · ClusterBloomLayer.ts',
-        detail:
-          'Partitions 133 population centers deterministically through [300K, 100K, 50K, 20K, 5K, 2K, 350, 50, 1] using seeded golden-angle Poisson spacing (strictly conserving parent totals) inside a 6,000-entry frustum LRU cache.',
-      },
-      {
-        title: 'Procedural 5 m lots & persistent state',
-        fileRef: 'src/scene/LocalEnuLayer.ts · wishListStore.ts',
-        detail:
-          'Synthesizes deterministic pitched-roof houses (9.4-12.5 m footprints), roads, and trees at street zoom, paired with localStorage-backed curated (1-150) and procedurally seeded (#151+) entries.',
-      },
-    ],
-  },
-  {
     slug: 'ghostcheck',
     name: 'Ghostcheck',
     shortLabel: 'Ghostcheck',
@@ -247,7 +198,7 @@ export const PROJECTS: ProjectItem[] = [
     cliCommand: 'node source/server/server.mjs',
     hardwareSlot: 'rf_module',
     hardwareName: 'RF / OSINT Transceiver & Dipole Card',
-    sceneTargetT: 0.66,
+    sceneTargetT: 0.6,
     metrics: ['550 site checks', '31 automated tests', '0 server deps', '127.0.0.1 only'],
     stack: ['Node.js 22+', 'Vanilla JS', 'Three.js', 'NDJSON', 'React 19', 'node:test'],
     whyItMatters:
@@ -295,7 +246,7 @@ export const PROJECTS: ProjectItem[] = [
     cliCommand: 'ollama run prompter-v1',
     hardwareSlot: 'keyboard_module',
     hardwareName: '65% Mechanical Control Deck',
-    sceneTargetT: 0.78,
+    sceneTargetT: 0.75,
     metrics: ['509.9 MiB GGUF', '-55.1% perplexity', '100% token lock', '8 rewrite modes'],
     stack: ['PyTorch', 'Transformers / PEFT LoRA', 'GGUF / Ollama', 'React 19', 'TypeScript', 'Three.js'],
     whyItMatters:
@@ -327,138 +278,9 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
   },
-  {
-    slug: 'nulan',
-    name: 'Nulan',
-    shortLabel: 'Nulan',
-    tagline:
-      'Local Solana token discovery scanner and 4-score evidence terminal with paper-trading outcome tracking.',
-    summary:
-      'Runs background discovery cycles across DexScreener, RugCheck, and GeckoTerminal, computing four independent evidence-traced scores (Opportunity, Risk, Momentum, Confidence) in local SQLite WAL with a React 19 PWA dashboard. Never executes real trades.',
-    githubUrl: 'https://github.com/Zefa77',
-    githubLabel: '@Zefa77 on GitHub',
-    isRepoDirect: false,
-    metrics: ['38 pytest tests', '10-worker pool', '4 evidence scores', 'SQLite WAL'],
-    stack: ['Python', 'FastAPI', 'SQLite (WAL)', 'React 19', 'TanStack Query', 'Recharts', 'pytest'],
-    whyItMatters:
-      'Every single score point carries an auditable evidence trace—missing provider data never pads a score, it explicitly lowers Confidence and flags the gap.',
-    howItWorks: [
-      {
-        title: '10-worker multi-provider discovery loop',
-        fileRef: 'api.py · scanner/loop.py · scanner/clients.py',
-        detail:
-          'A daemon thread runs serialized discovery pulls from DexScreener boosts/profiles and GeckoTerminal new pools, fanning out across a 10-worker ThreadPoolExecutor to enrich each mint with pair stats, RugCheck security reports, and SOL route checks.',
-      },
-      {
-        title: 'Evidence-traced 4-score engine',
-        fileRef: 'scanner/scoring_v2.py',
-        detail:
-          'Computes Opportunity, Risk, Momentum, and Confidence (0-100) where every contribution stores { factor, points, direction, evidence, source }, including wash-trading and identical-percentage split-wallet cluster heuristics.',
-      },
-      {
-        title: 'Paper-trading track record & WAL storage',
-        fileRef: 'scanner/analysis.py',
-        detail:
-          'Stores rolling 24h baselines and hypothetical entry/take-profit/invalidation signals in local SQLite WAL mode without ever holding keys or signing transactions.',
-      },
-      {
-        title: 'React 19 + Recharts PWA terminal',
-        fileRef: 'web/',
-        detail:
-          'Streams FastAPI views into TanStack Query tabs (Overview, Discover, Watchlist, Investigations, Alerts, Track Record) with interactive score attribution breakdowns.',
-      },
-    ],
-  },
-  {
-    slug: 'mission-control',
-    name: 'Mission Control',
-    shortLabel: 'Mission Control',
-    tagline:
-      'Zero-dependency interactive orbital 8-agent workspace with live Canvas pointer trails and SVG performance curves.',
-    summary:
-      'Lightweight studio prototype built in 247 lines of dependency-free vanilla JS: places 8 production agents on CSS custom-property orbits, renders DPR-clamped Canvas pointer trails, and drives dynamic SVG Bezier charts plus native dialog modals.',
-    githubUrl: 'https://github.com/Zefa77',
-    githubLabel: '@Zefa77 on GitHub',
-    isRepoDirect: false,
-    metrics: ['0 dependencies', '247 lines JS', '8 orbital agents', 'Native <dialog>'],
-    stack: ['HTML5', 'CSS3', 'Vanilla JS', 'Canvas 2D', 'SVG'],
-    whyItMatters:
-      'Demonstrates clean progressive-enhancement UI engineering with zero build step, native browser primitives, and live reduced-motion awareness.',
-    howItWorks: [
-      {
-        title: 'CSS custom-property orbital layout',
-        fileRef: 'index.html · style.css',
-        detail:
-          'Positions 8 agents (Scout, Scribe, Stage, Render, Pulse, Seam, Relay, Signal) on --x / --y orbital coordinates with pause/resume orbit toggles and a static roster fallback when JS is unavailable.',
-      },
-      {
-        title: 'DPR-clamped Canvas 2D pointer trail',
-        fileRef: 'dashboard.js (enablePointerTrail)',
-        detail:
-          'Tracks pointer movement on a ResizeObserver-backed overlay canvas with 220 ms point decay, devicePixelRatio clamping, and live prefers-reduced-motion subscriptions.',
-      },
-      {
-        title: 'Multi-series SVG Bezier switcher',
-        fileRef: 'dashboard.js',
-        detail:
-          'Dynamically swaps SVG cubic Bezier performance paths across Views, Watch time, and Subscribers metrics without pulling in a charting library.',
-      },
-      {
-        title: 'Native <dialog> queue & reveal observers',
-        fileRef: 'dashboard.js',
-        detail:
-          'Uses native HTML <dialog> modals for episode inspection and IntersectionObserver section reveals with accessible keyboard escape handling.',
-      },
-    ],
-  },
-  {
-    slug: 'token-luck-checker',
-    name: 'Token Luck Checker',
-    shortLabel: 'Luck Checker',
-    tagline:
-      'Deterministic Next.js 15 seeded PRNG simulator with shareable per-username routes and client-side PNG card export.',
-    summary:
-      'Hashes any handle through a dual-lane 32-bit avalanche function into a mulberry32 seeded PRNG so the same username always yields the exact same score and rarity tier with zero backend—exporting shareable cards straight to PNG.',
-    githubUrl: 'https://github.com/Zefa77',
-    githubLabel: '@Zefa77 on GitHub',
-    isRepoDirect: false,
-    metrics: ['0 backend calls', 'mulberry32 PRNG', 'Shareable routes', 'Instant PNG export'],
-    stack: ['Next.js 15', 'React 19', 'TypeScript', 'Tailwind CSS v4', 'Framer Motion', 'html-to-image'],
-    whyItMatters:
-      'Turns stateless deterministic hashing into reproducible, shareable per-user pages and downloadable social cards without needing a database.',
-    howItWorks: [
-      {
-        title: 'Deterministic avalanche hash & seeded PRNG',
-        fileRef: 'src/lib/luck.ts',
-        detail:
-          'Normalizes handle input (trim + lowercase) through a dual-lane 32-bit avalanche hash (hashUsername) feeding a mulberry32 PRNG to produce reproducible scores (0-100) and rarity tiers (Common through Mythic).',
-      },
-      {
-        title: 'Animated scan choreography',
-        fileRef: 'src/app/page.tsx',
-        detail:
-          'Runs a ~3-second Framer Motion scan reveal sequence and caches recent lookups cleanly in browser localStorage.',
-      },
-      {
-        title: 'Deep-linkable App Router pages',
-        fileRef: 'src/app/luck/[username]/page.tsx',
-        detail:
-          'Serves deterministic /luck/[username] routes that reconstruct identical score cards on any device directly from the URL segment.',
-      },
-      {
-        title: 'Client-side PNG card rasterization',
-        fileRef: 'src/app/luck/[username]/page.tsx',
-        detail:
-          'Captures the styled rarity card DOM node into a crisp downloadable PNG directly in the browser via html-to-image.',
-      },
-    ],
-  },
 ];
 
-export const FLAGSHIP_PROJECTS = PROJECTS.filter(
-  (p): p is ProjectItem & { hardwareSlot: HardwareSlotId; hardwareName: string; sceneTargetT: number } =>
-    Boolean(p.hardwareSlot),
-);
+export const FLAGSHIP_PROJECTS = PROJECTS;
 
 export const PROJECT_BY_SLUG = new Map<string, ProjectItem>(
   PROJECTS.map((project) => [project.slug, project]),

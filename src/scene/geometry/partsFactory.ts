@@ -1,6 +1,12 @@
 import * as THREE from 'three';
-import type { WorkstationPalette, WorkstationRig } from '../types';
+import type {
+  InteractiveHighlight,
+  PinnedSlotId,
+  WorkstationPalette,
+  WorkstationRig,
+} from '../types';
 import {
+  createAnodizedChassisTextures,
   createCpuIhsTexture,
   createGpuPlateTexture,
   createMotherboardTextures,
@@ -45,19 +51,29 @@ export function createWorkstationRig(
     return t;
   };
 
+  // ─── Tactile Anodized Micro-Grain PBR Maps ───
+  const chassisTex = createAnodizedChassisTextures(palette);
+
   // ─── Shared PBR Material Pool ───
   const chassisMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: palette.chassisPrimary,
-      roughness: 0.36,
-      metalness: 0.14,
+      color: '#ffffff',
+      map: chassisTex.map,
+      roughnessMap: chassisTex.roughnessMap,
+      bumpMap: chassisTex.bumpMap,
+      bumpScale: 0.0045,
+      roughness: 0.78,
+      metalness: 0.22,
     }),
   );
 
   const darkMetalMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: palette.chassisSecondary,
-      roughness: 0.38,
+      roughnessMap: chassisTex.roughnessMap,
+      bumpMap: chassisTex.bumpMap,
+      bumpScale: 0.003,
+      roughness: 0.74,
       metalness: 0.42,
     }),
   );
@@ -65,7 +81,10 @@ export function createWorkstationRig(
   const aluminumMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: palette.aluminumTrim,
-      roughness: 0.26,
+      roughnessMap: chassisTex.roughnessMap,
+      bumpMap: chassisTex.bumpMap,
+      bumpScale: 0.002,
+      roughness: 0.56,
       metalness: 0.82,
     }),
   );
@@ -73,61 +92,107 @@ export function createWorkstationRig(
   const brassMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: '#D8B35A',
-      roughness: 0.25,
-      metalness: 0.88,
+      roughness: 0.28,
+      metalness: 0.86,
     }),
   );
 
   const copperMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: '#C8764C',
-      roughness: 0.28,
-      metalness: 0.88,
+      roughness: 0.3,
+      metalness: 0.86,
     }),
   );
 
-  const accentCyanMat = trackMat(
+  const accentMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: palette.accentPrimary,
-      roughness: 0.24,
-      metalness: 0.2,
-      emissive: new THREE.Color(palette.accentGlow),
-      emissiveIntensity: 0.28,
+      roughness: 0.26,
+      metalness: 0.18,
+      emissive: new THREE.Color(palette.accentPrimary),
+      emissiveIntensity: 0.32,
     }),
   );
 
   const matteBlackMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: '#101624',
-      roughness: 0.56,
-      metalness: 0.15,
+      color: '#141518',
+      roughness: 0.58,
+      metalness: 0.14,
     }),
   );
 
   const siliconDieMat = trackMat(
     new THREE.MeshStandardMaterial({
-      color: '#192130',
-      roughness: 0.4,
-      metalness: 0.25,
+      color: '#1D1F24',
+      roughness: 0.42,
+      metalness: 0.24,
     }),
   );
 
+  // Fast smoked glass without extra refraction render pass (0% extra GPU overhead)
   const glassMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: '#0D172B',
-      transmission: 0.52,
+      color: '#171B22',
       transparent: true,
-      opacity: 0.68,
+      opacity: 0.28,
       roughness: 0.08,
-      metalness: 0.06,
-      ior: 1.52,
-      reflectivity: 0.92,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
+      metalness: 0.15,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.08,
+      depthWrite: false,
+    }),
+  );
+
+  // Invisible material for layer-2 bounding hitboxes (never rendered by layer-0 camera)
+  const hitboxMat = trackMat(
+    new THREE.MeshBasicMaterial({
+      colorWrite: false,
+      depthWrite: false,
     }),
   );
 
   const spinningFans: THREE.Object3D[] = [];
+  const interactiveHitboxes: THREE.Mesh[] = [];
+  const hoverHighlights = {} as Record<PinnedSlotId, InteractiveHighlight>;
+
+  const attachInteractiveBounds = (
+    parent: THREE.Group,
+    slotId: PinnedSlotId,
+    slug: string,
+    targetT: number,
+    size: [number, number, number],
+    offset: [number, number, number] = [0, 0, 0],
+  ) => {
+    // 12-triangle raycast hitbox placed exclusively on layer 2 (0 render/shadow cost)
+    const boxGeo = trackGeo(new THREE.BoxGeometry(size[0], size[1], size[2]));
+    const hitbox = new THREE.Mesh(boxGeo, hitboxMat);
+    hitbox.position.set(offset[0], offset[1], offset[2]);
+    hitbox.layers.set(2);
+    hitbox.userData.slotId = slotId;
+    hitbox.userData.slug = slug;
+    hitbox.userData.targetT = targetT;
+    parent.add(hitbox);
+    interactiveHitboxes.push(hitbox);
+
+    // Crisp CAD signal-amber perimeter highlight frame shown only while hovered
+    const edgesGeo = trackGeo(new THREE.EdgesGeometry(boxGeo));
+    const lineMat = trackMat(
+      new THREE.LineBasicMaterial({
+        color: palette.accentPrimary,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      }),
+    );
+    const outline = new THREE.LineSegments(edgesGeo, lineMat);
+    outline.position.set(offset[0], offset[1], offset[2]);
+    outline.visible = false;
+    parent.add(outline);
+
+    hoverHighlights[slotId] = { object: outline, material: lineMat };
+  };
 
   // ═══════════════════════════════════════════════════════════════════
   // 1. DISPLAY MODULE (Widescreen 16:10 Telemetry OLED Panel -> Foxback)
@@ -167,14 +232,14 @@ export function createWorkstationRig(
   tcon.position.set(0, -0.92, -0.01);
   display_module.add(tcon);
 
-  // Active OLED glass quad (anti-glare matte coating so night screen spill never blooms a specular dot)
+  // Active OLED glass quad (anti-glare matte carbon coating)
   const screenMaterial = trackMat(
     new THREE.MeshStandardMaterial({
-      color: screenTexture ? 0xffffff : 0x070d19,
+      color: screenTexture ? 0xffffff : 0x0d0e11,
       map: screenTexture ?? undefined,
-      emissive: new THREE.Color(screenTexture ? '#ffffff' : '#08182a'),
+      emissive: new THREE.Color(screenTexture ? '#ffffff' : '#18140d'),
       emissiveMap: screenTexture ?? undefined,
-      emissiveIntensity: screenTexture ? 0.96 : 0.25,
+      emissiveIntensity: screenTexture ? 0.96 : 0.2,
       roughness: 0.62,
       metalness: 0.0,
     }),
@@ -183,6 +248,8 @@ export function createWorkstationRig(
   const screenQuadMesh = new THREE.Mesh(screenQuadGeo, screenMaterial);
   screenQuadMesh.position.z = 0.031;
   display_module.add(screenQuadMesh);
+
+  attachInteractiveBounds(display_module, 'display_module', 'foxback', 0.3, [3.16, 1.94, 0.24]);
   root.add(display_module);
 
   // ═══════════════════════════════════════════════════════════════════
@@ -208,15 +275,15 @@ export function createWorkstationRig(
   monitor_front_bezel.add(trimMesh);
 
   // Top sensor camera pill
-  const camGeo = trackGeo(new THREE.CapsuleGeometry(0.018, 0.09, 6, 10));
+  const camGeo = trackGeo(new THREE.CapsuleGeometry(0.018, 0.09, 4, 8));
   const camPill = new THREE.Mesh(camGeo, darkMetalMat);
   camPill.rotation.z = Math.PI / 2;
   camPill.position.set(0, 0.92, 0.038);
   monitor_front_bezel.add(camPill);
 
   // Subtle status LED on bezel bottom right
-  const dispLedGeo = trackGeo(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 12));
-  const dispLed = new THREE.Mesh(dispLedGeo, accentCyanMat);
+  const dispLedGeo = trackGeo(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 10));
+  const dispLed = new THREE.Mesh(dispLedGeo, accentMat);
   dispLed.rotation.x = Math.PI / 2;
   dispLed.position.set(1.24, -0.92, 0.036);
   monitor_front_bezel.add(dispLed);
@@ -255,7 +322,7 @@ export function createWorkstationRig(
   // Rear serial spec plaque
   const rearPlaqueTex = trackTex(createSerialPlaqueTexture('ZEFA-01', 'LOCAL WORKSTATION', true));
   const rearPlaqueMat = trackMat(
-    new THREE.MeshStandardMaterial({ map: rearPlaqueTex, roughness: 0.4, metalness: 0.2 }),
+    new THREE.MeshStandardMaterial({ map: rearPlaqueTex, roughness: 0.42, metalness: 0.2 }),
   );
   const rearPlaque = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(0.76, 0.24)), rearPlaqueMat);
   rearPlaque.position.set(0.96, -0.68, -0.104);
@@ -277,7 +344,7 @@ export function createWorkstationRig(
       roughnessMap: pcbSet.roughnessMap,
       bumpMap: pcbSet.bumpMap,
       bumpScale: 0.012,
-      metalness: 0.85,
+      metalness: 0.82,
       roughness: 0.58,
     }),
   );
@@ -337,7 +404,7 @@ export function createWorkstationRig(
 
     const bar = new THREE.Mesh(
       trackGeo(new THREE.BoxGeometry(0.057, 0.022, 0.62)),
-      accentCyanMat,
+      accentMat,
     );
     bar.position.set(rx, 0.175, -0.06);
     motherboard_module.add(bar);
@@ -354,7 +421,7 @@ export function createWorkstationRig(
 
   // CMOS coin cell battery + brass retainer clip
   const cmos = new THREE.Mesh(
-    trackGeo(new THREE.CylinderGeometry(0.11, 0.11, 0.036, 20)),
+    trackGeo(new THREE.CylinderGeometry(0.11, 0.11, 0.036, 16)),
     aluminumMat,
   );
   cmos.position.set(-0.52, 0.038, 0.25);
@@ -364,9 +431,9 @@ export function createWorkstationRig(
   clip.rotation.y = 0.55;
   motherboard_module.add(clip);
 
-  // 3 Front labeled white I/O connector sockets (CLAUDE, CODEX, GEMINI)
+  // 3 Front labeled warm-bone I/O connector sockets (CLAUDE, CODEX, GEMINI)
   const socketShellMat = trackMat(
-    new THREE.MeshStandardMaterial({ color: '#EAF0FA', roughness: 0.4, metalness: 0.05 }),
+    new THREE.MeshStandardMaterial({ color: '#EFECE5', roughness: 0.44, metalness: 0.04 }),
   );
   const socketGeo = trackGeo(new THREE.BoxGeometry(0.36, 0.1, 0.14));
   const pinRowGeo = trackGeo(new THREE.BoxGeometry(0.28, 0.05, 0.05));
@@ -382,7 +449,7 @@ export function createWorkstationRig(
   });
 
   // Instanced SMD capacitors (1 draw call)
-  const capCylGeo = trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.072, 12));
+  const capCylGeo = trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.072, 10));
   const smdPositions: Array<[number, number]> = [
     [-0.36, -0.34], [-0.36, -0.22], [-0.36, -0.1], [-0.36, 0.02], [-0.36, 0.14],
     [-0.66, 0.12], [-0.66, 0.28], [0.32, -0.42], [0.42, -0.42], [0.68, 0.22],
@@ -399,10 +466,19 @@ export function createWorkstationRig(
   });
   smdCaps.instanceMatrix.needsUpdate = true;
   motherboard_module.add(smdCaps);
+
+  attachInteractiveBounds(
+    motherboard_module,
+    'motherboard_module',
+    'lynxpace',
+    0.45,
+    [1.82, 0.32, 1.5],
+    [0, 0.08, 0],
+  );
   root.add(motherboard_module);
 
   // ═══════════════════════════════════════════════════════════════════
-  // 4. DUAL-FAN SPATIAL COMPUTE GPU CARD (-> Cozy Twilight Globe)
+  // 4. DUAL-FAN LOCAL COMPUTE GPU CARD (Unpinned internal workstation core)
   // ═══════════════════════════════════════════════════════════════════
   const gpu_module = new THREE.Group();
   gpu_module.name = 'gpu_module';
@@ -413,10 +489,10 @@ export function createWorkstationRig(
   gpuShroud.receiveShadow = true;
   gpu_module.add(gpuShroud);
 
-  // Top laser-etched anodized shroud / backplate accent
+  // Top laser-etched anodized shroud / backplate accent (ZEFA-01 Local Compute)
   const gpuTex = trackTex(createGpuPlateTexture(palette));
   const gpuPlateMat = trackMat(
-    new THREE.MeshStandardMaterial({ map: gpuTex, roughness: 0.32, metalness: 0.55 }),
+    new THREE.MeshStandardMaterial({ map: gpuTex, roughness: 0.34, metalness: 0.52 }),
   );
   const gpuBackPlate = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(1.48, 0.76)), gpuPlateMat);
   gpuBackPlate.rotation.x = Math.PI / 2;
@@ -424,8 +500,8 @@ export function createWorkstationRig(
   gpu_module.add(gpuBackPlate);
 
   // Twin recessed circular fan bays + live spinning 7-blade axial rotors
-  const fanWellGeo = trackGeo(new THREE.CylinderGeometry(0.32, 0.32, 0.03, 28));
-  const fanRingGeo = trackGeo(new THREE.TorusGeometry(0.32, 0.018, 10, 32));
+  const fanWellGeo = trackGeo(new THREE.CylinderGeometry(0.32, 0.32, 0.03, 20));
+  const fanRingGeo = trackGeo(new THREE.TorusGeometry(0.32, 0.018, 8, 24));
   [-0.38, 0.38].forEach((fx, idx) => {
     const well = new THREE.Mesh(fanWellGeo, matteBlackMat);
     well.position.set(fx, 0.086, 0);
@@ -436,7 +512,7 @@ export function createWorkstationRig(
     ring.position.set(fx, 0.095, 0);
     gpu_module.add(ring);
 
-    const rotor = createFanRotor(0.3, aluminumMat, matteBlackMat);
+    const rotor = createFanRotor(0.3, aluminumMat, matteBlackMat, trackGeo);
     rotor.rotation.x = -Math.PI / 2;
     rotor.position.set(fx, 0.1, 0);
     rotor.userData.spinDir = idx === 0 ? 1 : -1;
@@ -445,12 +521,12 @@ export function createWorkstationRig(
     spinningFans.push(rotor);
   });
 
-  // 28 Instanced exposed aluminum heatsink fins along GPU front edge (1 draw call)
+  // 24 Instanced exposed aluminum heatsink fins along GPU front edge (1 draw call)
   const finGeo = trackGeo(new THREE.BoxGeometry(0.016, 0.12, 0.78));
-  const finCount = 28;
+  const finCount = 24;
   const finInst = new THREE.InstancedMesh(finGeo, aluminumMat, finCount);
   for (let i = 0; i < finCount; i++) {
-    dummy.position.set(-0.66 + i * 0.049, 0, 0.02);
+    dummy.position.set(-0.66 + i * 0.057, 0, 0.02);
     dummy.rotation.set(0, 0, 0);
     dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
@@ -459,10 +535,10 @@ export function createWorkstationRig(
   finInst.instanceMatrix.needsUpdate = true;
   gpu_module.add(finInst);
 
-  // Accent light bar along GPU front edge
+  // Signal amber light bar along GPU front edge
   const gpuLedBar = new THREE.Mesh(
     trackGeo(new THREE.BoxGeometry(1.38, 0.026, 0.02)),
-    accentCyanMat,
+    accentMat,
   );
   gpuLedBar.position.set(0, 0.03, 0.422);
   gpu_module.add(gpuLedBar);
@@ -482,7 +558,7 @@ export function createWorkstationRig(
 
   const rfPcbTex = trackTex(createRfPcbTexture(palette));
   const rfPcbMat = trackMat(
-    new THREE.MeshStandardMaterial({ map: rfPcbTex, roughness: 0.48, metalness: 0.3 }),
+    new THREE.MeshStandardMaterial({ map: rfPcbTex, roughness: 0.48, metalness: 0.28 }),
   );
   const rfBoard = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.68, 0.036, 0.96)), [
     pcbEdgeMat,
@@ -499,7 +575,7 @@ export function createWorkstationRig(
   // Stamped brushed-nickel EMI shield can
   const rfShieldTex = trackTex(createRfShieldTexture());
   const rfShieldTopMat = trackMat(
-    new THREE.MeshStandardMaterial({ map: rfShieldTex, roughness: 0.24, metalness: 0.78 }),
+    new THREE.MeshStandardMaterial({ map: rfShieldTex, roughness: 0.26, metalness: 0.76 }),
   );
   const shieldCan = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.5, 0.08, 0.46)), [
     aluminumMat,
@@ -513,12 +589,12 @@ export function createWorkstationRig(
   shieldCan.castShadow = true;
   rf_module.add(shieldCan);
 
-  // Pulsing TX/RX LED
+  // Pulsing TX/RX LED (warm amber signal)
   const txLedMaterial = trackMat(
     new THREE.MeshStandardMaterial({
       color: palette.accentPrimary,
       emissive: new THREE.Color(palette.accentGlow),
-      emissiveIntensity: 1.6,
+      emissiveIntensity: 1.4,
       roughness: 0.2,
     }),
   );
@@ -533,27 +609,29 @@ export function createWorkstationRig(
   );
   smaNut.position.set(0.2, 0.06, -0.44);
   rf_module.add(smaNut);
+
+  attachInteractiveBounds(rf_module, 'rf_module', 'ghostcheck', 0.6, [0.92, 0.28, 1.18], [0, 0.06, 0]);
   root.add(rf_module);
 
   // Articulated Dipole Antenna (separate part for dramatic exploded silhouette)
   const rf_antenna = new THREE.Group();
   rf_antenna.name = 'rf_antenna';
   const antBase = new THREE.Mesh(
-    trackGeo(new THREE.CylinderGeometry(0.065, 0.08, 0.14, 16)),
+    trackGeo(new THREE.CylinderGeometry(0.065, 0.08, 0.14, 12)),
     darkMetalMat,
   );
   antBase.position.y = 0.07;
   rf_antenna.add(antBase);
 
   const antRod = new THREE.Mesh(
-    trackGeo(new THREE.CylinderGeometry(0.022, 0.034, 1.48, 14)),
+    trackGeo(new THREE.CylinderGeometry(0.022, 0.034, 1.48, 10)),
     aluminumMat,
   );
   antRod.position.y = 0.84;
   antRod.castShadow = true;
   rf_antenna.add(antRod);
 
-  const antTip = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.048, 14, 14)), accentCyanMat);
+  const antTip = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.048, 10, 10)), accentMat);
   antTip.position.y = 1.6;
   rf_antenna.add(antTip);
   root.add(rf_antenna);
@@ -563,6 +641,14 @@ export function createWorkstationRig(
   // ═══════════════════════════════════════════════════════════════════
   const keyboard = createMechanicalKeyboard(palette, chassisMat, darkMetalMat, brassMat);
   const keyboard_module = keyboard.group;
+  attachInteractiveBounds(
+    keyboard_module,
+    'keyboard_module',
+    'vocab-ai',
+    0.75,
+    [2.82, 0.32, 1.18],
+    [0, 0.1, 0],
+  );
   root.add(keyboard_module);
 
   // ═══════════════════════════════════════════════════════════════════
@@ -582,7 +668,7 @@ export function createWorkstationRig(
   chassis_tub.add(tubFloor);
 
   // 4 silicone feet
-  const footGeo = trackGeo(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 16));
+  const footGeo = trackGeo(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 12));
   const footCoords: Array<[number, number]> = [
     [-1.08, -0.58],
     [1.08, -0.58],
@@ -637,10 +723,10 @@ export function createWorkstationRig(
   innerFloor.position.set(0, 0.145, 0);
   chassis_tub.add(innerFloor);
 
-  // Front I/O detail: serial plate, dual USB-C, knurled rotary dial, speaker grille
-  const frontPlaqueTex = trackTex(createSerialPlaqueTexture('ZEFA-01', '@Zefa77', true));
+  // Front I/O detail: serial plate, dual USB-C, knurled rotary dial
+  const frontPlaqueTex = trackTex(createSerialPlaqueTexture('ZEFA-01', 'Zefa77', true));
   const frontPlaqueMat = trackMat(
-    new THREE.MeshStandardMaterial({ map: frontPlaqueTex, roughness: 0.35, metalness: 0.25 }),
+    new THREE.MeshStandardMaterial({ map: frontPlaqueTex, roughness: 0.36, metalness: 0.25 }),
   );
   const frontPlaque = new THREE.Mesh(
     trackGeo(new THREE.PlaneGeometry(0.56, 0.175)),
@@ -651,7 +737,7 @@ export function createWorkstationRig(
 
   // Tactile knurled rotary encoder dial
   const dialBase = new THREE.Mesh(
-    trackGeo(new THREE.CylinderGeometry(0.135, 0.145, 0.06, 24)),
+    trackGeo(new THREE.CylinderGeometry(0.135, 0.145, 0.06, 20)),
     aluminumMat,
   );
   dialBase.rotation.x = Math.PI / 2;
@@ -661,7 +747,7 @@ export function createWorkstationRig(
 
   const dialIndicator = new THREE.Mesh(
     trackGeo(new THREE.BoxGeometry(0.022, 0.06, 0.02)),
-    accentCyanMat,
+    accentMat,
   );
   dialIndicator.position.set(0.28, 0.48, 0.855);
   chassis_tub.add(dialIndicator);
@@ -677,8 +763,8 @@ export function createWorkstationRig(
   });
 
   const pwrLed = new THREE.Mesh(
-    trackGeo(new THREE.CylinderGeometry(0.024, 0.024, 0.02, 12)),
-    accentCyanMat,
+    trackGeo(new THREE.CylinderGeometry(0.024, 0.024, 0.02, 10)),
+    accentMat,
   );
   pwrLed.rotation.x = Math.PI / 2;
   pwrLed.position.set(0.06, 0.42, 0.803);
@@ -700,7 +786,7 @@ export function createWorkstationRig(
   exhaustHousing.position.set(0.84, 0.44, -0.66);
   chassis_tub.add(exhaustHousing);
 
-  const exhaustRotor = createFanRotor(0.24, aluminumMat, aluminumMat);
+  const exhaustRotor = createFanRotor(0.24, aluminumMat, aluminumMat, trackGeo);
   exhaustRotor.position.set(0.84, 0.44, -0.65);
   exhaustRotor.userData.spinDir = 1;
   exhaustRotor.userData.spinBase = 2.4;
@@ -708,7 +794,7 @@ export function createWorkstationRig(
   spinningFans.push(exhaustRotor);
   root.add(chassis_tub);
 
-  // Smoked tempered-glass top lid with perimeter aluminum bezel
+  // Smoked tempered-glass top lid with perimeter anodized bezel
   const glass_panel = new THREE.Group();
   glass_panel.name = 'glass_panel';
 
@@ -742,8 +828,8 @@ export function createWorkstationRig(
       new THREE.Vector3(-0.56, -0.22, -0.02 + i * 0.04),
     ]);
     const wire = new THREE.Mesh(
-      trackGeo(new THREE.TubeGeometry(curve, 12, 0.014, 8, false)),
-      i === 0 ? accentCyanMat : matteBlackMat,
+      trackGeo(new THREE.TubeGeometry(curve, 10, 0.014, 6, false)),
+      i === 0 ? accentMat : matteBlackMat,
     );
     psu_block.add(wire);
   }
@@ -761,7 +847,7 @@ export function createWorkstationRig(
 
   const nvmeTab = new THREE.Mesh(
     trackGeo(new THREE.BoxGeometry(0.24, 0.07, 0.028)),
-    accentCyanMat,
+    accentMat,
   );
   nvmeTab.position.y = 0.34;
   nvme_blade.add(nvmeTab);
@@ -807,15 +893,15 @@ export function createWorkstationRig(
   ]);
   const powerCableMaterial = trackMat(
     new THREE.MeshStandardMaterial({
-      color: '#0D1322',
-      roughness: 0.72,
+      color: '#181A1F',
+      roughness: 0.76,
       metalness: 0.08,
       transparent: true,
       opacity: 1,
     }),
   );
   const cableMesh = new THREE.Mesh(
-    trackGeo(new THREE.TubeGeometry(cableCurve, 36, 0.036, 10, false)),
+    trackGeo(new THREE.TubeGeometry(cableCurve, 24, 0.036, 8, false)),
     powerCableMaterial,
   );
   cableMesh.castShadow = true;
@@ -839,6 +925,8 @@ export function createWorkstationRig(
       rf_antenna,
       power_cable,
     },
+    interactiveHitboxes,
+    hoverHighlights,
     spinningFans,
     screwsMesh,
     screwBaseTransforms,
@@ -848,6 +936,7 @@ export function createWorkstationRig(
     keyboard,
     powerCableMaterial,
     dispose: () => {
+      chassisTex.dispose();
       pcbSet.dispose();
       keyboard.dispose();
       geometries.forEach((g) => g.dispose());

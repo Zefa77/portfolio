@@ -6,12 +6,12 @@ interface KeySpec {
   code: string;
   char: string;
   widthU: number;
-  kind: 'light' | 'dark' | 'cobalt' | 'cyan';
+  kind: 'light' | 'dark' | 'accent' | 'glow';
 }
 
 const KEY_ROWS: KeySpec[][] = [
   [
-    { code: 'Escape', char: 'ESC', widthU: 1, kind: 'cobalt' },
+    { code: 'Escape', char: 'ESC', widthU: 1, kind: 'accent' },
     { code: 'Digit1', char: '1', widthU: 1, kind: 'light' },
     { code: 'Digit2', char: '2', widthU: 1, kind: 'light' },
     { code: 'Digit3', char: '3', widthU: 1, kind: 'light' },
@@ -55,7 +55,7 @@ const KEY_ROWS: KeySpec[][] = [
     { code: 'KeyL', char: 'l', widthU: 1, kind: 'light' },
     { code: 'Semicolon', char: ';', widthU: 1, kind: 'light' },
     { code: 'Quote', char: "'", widthU: 1, kind: 'light' },
-    { code: 'Enter', char: 'ENTER', widthU: 2.25, kind: 'cyan' },
+    { code: 'Enter', char: 'ENTER', widthU: 2.25, kind: 'accent' },
   ],
   [
     { code: 'ShiftLeft', char: 'SHIFT', widthU: 2.25, kind: 'dark' },
@@ -78,7 +78,7 @@ const KEY_ROWS: KeySpec[][] = [
     { code: 'Space', char: ' ', widthU: 6.25, kind: 'light' },
     { code: 'AltRight', char: 'FN', widthU: 1.25, kind: 'dark' },
     { code: 'ArrowLeft', char: 'RUN', widthU: 1.25, kind: 'dark' },
-    { code: 'ArrowRight', char: 'SHARPEN', widthU: 2.5, kind: 'cyan' },
+    { code: 'ArrowRight', char: 'SHARPEN', widthU: 2.5, kind: 'glow' },
   ],
 ];
 
@@ -141,16 +141,20 @@ export function createMechanicalKeyboard(
     });
   });
 
-  // Single InstancedMesh for all 61 keycaps (1 draw call!)
-  const capGeo = createBeveledBoxGeometry(1, 0.056, 0.144, 0.022, 0.008);
+  // Single low-poly InstancedMesh for all 61 sculpted keycaps (1 draw call, crisp chamfered silhouette)
+  const capGeo = createBeveledBoxGeometry(1, 0.056, 0.144, 0.022, 0.008, {
+    bevelSegments: 1,
+    curveSegments: 3,
+  });
   const capMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: 0.42,
-    metalness: 0.05,
+    roughness: 0.46,
+    metalness: 0.04,
   });
 
   const keycapsMesh = new THREE.InstancedMesh(capGeo, capMat, flatKeys.length);
-  keycapsMesh.castShadow = true;
+  // Tray casts shadow onto desk; skipping 61 tiny recessed caps saves vertex work in shadow pass
+  keycapsMesh.castShadow = false;
   keycapsMesh.receiveShadow = true;
   keycapsMesh.name = 'keyboard_keycaps';
 
@@ -161,8 +165,8 @@ export function createMechanicalKeyboard(
 
   const colorLight = new THREE.Color(palette.keycapLight);
   const colorDark = new THREE.Color(palette.keycapDark);
-  const colorCobalt = new THREE.Color(palette.studioDay);
-  const colorCyan = new THREE.Color(palette.accentPrimary);
+  const colorAccent = new THREE.Color(palette.accentPrimary);
+  const colorGlow = new THREE.Color(palette.accentGlow);
 
   const writeMatrix = (idx: number) => {
     const key = flatKeys[idx];
@@ -179,10 +183,10 @@ export function createMechanicalKeyboard(
     codeToIndex.set(fk.spec.code, idx);
     writeMatrix(idx);
     const col =
-      fk.spec.kind === 'cyan'
-        ? colorCyan
-        : fk.spec.kind === 'cobalt'
-          ? colorCobalt
+      fk.spec.kind === 'accent'
+        ? colorAccent
+        : fk.spec.kind === 'glow'
+          ? colorGlow
           : fk.spec.kind === 'dark'
             ? colorDark
             : colorLight;
@@ -215,18 +219,20 @@ export function createMechanicalKeyboard(
       return fk.spec.char;
     },
     triggerRipple: (time: number) => {
+      let changed = false;
       for (let i = 0; i < flatKeys.length; i++) {
         const fk = flatKeys[i];
         if (!fk) continue;
         const wave = Math.sin(time * 4.2 - fk.x * 2.4 - fk.z * 2.0);
         const depth = wave > 0.72 ? (wave - 0.72) / 0.28 : 0;
-        if (Math.abs((pressDepth[i] ?? 0) - depth) > 0.01) {
+        if (Math.abs((pressDepth[i] ?? 0) - depth) > 0.015) {
           pressDepth[i] = depth;
           writeMatrix(i);
+          changed = true;
           anyActive = true;
         }
       }
-      if (anyActive) keycapsMesh.instanceMatrix.needsUpdate = true;
+      if (changed) keycapsMesh.instanceMatrix.needsUpdate = true;
     },
     update: (dt: number) => {
       if (!anyActive) return;

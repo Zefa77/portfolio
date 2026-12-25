@@ -13,7 +13,7 @@ export function AboutSection() {
             speed="section"
             className="about-title"
           >
-            <span id="about-heading">Who built it</span>
+            <span id="about-heading">{OWNER.handle}</span>
           </GradientHeading>
         </div>
 
@@ -48,7 +48,7 @@ export function AboutSection() {
               className="action-link action-link--shell"
             >
               <Github size={16} />
-              <span>GitHub (@{OWNER.handle})</span>
+              <span>github.com/{OWNER.handle}</span>
             </a>
             <a
               href={OWNER.pagesUrl}
