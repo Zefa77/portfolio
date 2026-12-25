@@ -128,20 +128,20 @@ function createKeycapLegendAtlas(flatKeys: FlatKey[], totalCols: number): THREE.
 
       const inkColor =
         spec.kind === 'light'
-          ? '#1B1E24'
+          ? '#F0F5FF'
           : spec.kind === 'glow'
-            ? '#16171A'
+            ? '#08101C'
             : spec.kind === 'accent'
-              ? '#FAF8F4'
-              : '#EFECE5';
+              ? '#FFFFFF'
+              : '#B8C6DF';
       const subInkColor =
-        spec.kind === 'light' ? 'rgba(27, 30, 36, 0.52)' : 'rgba(239, 236, 229, 0.55)';
+        spec.kind === 'light' ? 'rgba(184, 204, 240, 0.58)' : 'rgba(184, 204, 240, 0.45)';
 
       if (spec.code === 'Space') {
-        // Tactile minimalist center bar + subtle ZEFA-01 wordmark on spacebar
-        ctx.fillStyle = 'rgba(27, 30, 36, 0.22)';
-        ctx.fillRect(cx - 110, cy + 20, 220, 6);
-        ctx.fillStyle = 'rgba(27, 30, 36, 0.36)';
+        // Tactile minimalist center bar + subtle ZEFA-01 wordmark on dark matte-PBT spacebar
+        ctx.fillStyle = 'rgba(167, 139, 250, 0.36)';
+        ctx.fillRect(cx - 110, cy + 20, 220, 5);
+        ctx.fillStyle = 'rgba(220, 232, 255, 0.56)';
         ctx.font = '600 22px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         ctx.fillText('ZEFA-01 // 0.8B LOCAL', cx, cy - 12);
@@ -160,7 +160,7 @@ function createKeycapLegendAtlas(flatKeys: FlatKey[], totalCols: number): THREE.
         ctx.textAlign = 'center';
         ctx.fillText(spec.legend, cx, cy0 + rowH * 0.64);
       } else if (spec.legend.length === 1) {
-        // Single-character alpha keycap (crisp top-left / center industrial dye-sub style)
+        // Single-character alpha keycap (crisp high-contrast dye-sub style)
         ctx.fillStyle = inkColor;
         ctx.font = '700 50px "Satoshi", "JetBrains Mono", sans-serif';
         ctx.textAlign = 'center';
@@ -168,7 +168,7 @@ function createKeycapLegendAtlas(flatKeys: FlatKey[], totalCols: number): THREE.
 
         if (spec.homing) {
           // Precision tactile homing bar under F and J
-          ctx.fillStyle = 'rgba(27, 30, 36, 0.62)';
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.72)';
           ctx.fillRect(cx - 20, cy0 + rowH * 0.78, 40, 5);
         }
       } else {
@@ -182,7 +182,7 @@ function createKeycapLegendAtlas(flatKeys: FlatKey[], totalCols: number): THREE.
 
         // Subtle violet accent pip on SHARPEN (Vocab AI signature action key)
         if (spec.code === 'ArrowRight') {
-          ctx.fillStyle = '#7C3AED';
+          ctx.fillStyle = '#1E1B4B';
           ctx.beginPath();
           ctx.arc(cx0 + cw - 30, cy0 + 30, 8, 0, Math.PI * 2);
           ctx.fill();

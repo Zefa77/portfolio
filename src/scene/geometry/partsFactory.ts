@@ -19,7 +19,6 @@ import {
   createBeveledBoxGeometry,
   createFanRotor,
   createHexScrewGeometry,
-  createRoundedRectShape,
   createWindowFrameGeometry,
 } from './primitives';
 import { createMechanicalKeyboard } from './keyboardMesh';
@@ -209,16 +208,34 @@ export function createWorkstationRig(
     }),
   );
 
+  const darkTitaniumMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#465064',
+      roughness: 0.3,
+      metalness: 0.86,
+    }),
+  );
+
+  const cyanStripMat = trackMat(
+    new THREE.MeshStandardMaterial({
+      color: '#38BDF8',
+      emissive: new THREE.Color('#38BDF8'),
+      emissiveIntensity: 1.35,
+      roughness: 0.22,
+      metalness: 0.1,
+    }),
+  );
+
   // Fast smoked glass without extra refraction render pass (0% extra GPU overhead)
   const glassMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: '#171B22',
+      color: '#0D1524',
       transparent: true,
-      opacity: 0.28,
-      roughness: 0.08,
-      metalness: 0.15,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.08,
+      opacity: 0.22,
+      roughness: 0.06,
+      metalness: 0.14,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
       depthWrite: false,
     }),
   );
@@ -417,16 +434,16 @@ export function createWorkstationRig(
   tconStrip.position.set(0, -0.87, -0.02);
   display_module.add(tconStrip);
 
-  // Active OLED glass quad (anti-glare matte carbon coating)
+  // Active glossy OLED glass quad (true deep OLED black + subtle studio specular sheen)
   const screenMaterial = trackMat(
     new THREE.MeshStandardMaterial({
-      color: screenTexture ? 0xffffff : 0x0d0e11,
+      color: screenTexture ? 0x050810 : 0x070a12,
       map: screenTexture ?? undefined,
-      emissive: new THREE.Color(screenTexture ? '#ffffff' : '#18140d'),
+      emissive: new THREE.Color(screenTexture ? '#ffffff' : '#0d1526'),
       emissiveMap: screenTexture ?? undefined,
-      emissiveIntensity: screenTexture ? 0.96 : 0.2,
-      roughness: 0.62,
-      metalness: 0.0,
+      emissiveIntensity: screenTexture ? 1.18 : 0.2,
+      roughness: 0.16,
+      metalness: 0.08,
     }),
   );
   const screenQuadGeo = trackGeo(new THREE.PlaneGeometry(2.84, 1.66));
@@ -434,7 +451,7 @@ export function createWorkstationRig(
   screenQuadMesh.position.z = 0.015;
   display_module.add(screenQuadMesh);
 
-  attachInteractiveBounds(display_module, 'display_module', 'foxback', 0.3, [3.16, 1.94, 0.24]);
+  attachInteractiveBounds(display_module, 'display_module', 'foxback', 0.3, [3.08, 1.88, 0.22]);
   root.add(display_module);
 
   // ═══════════════════════════════════════════════════════════════════
@@ -443,42 +460,51 @@ export function createWorkstationRig(
   const monitor_front_bezel = new THREE.Group();
   monitor_front_bezel.name = 'monitor_front_bezel';
 
+  // Sleek ultra-slim Pro Display anodized unibody bezel
   const bezelGeo = trackGeo(
-    createWindowFrameGeometry(3.22, 2.02, 2.86, 1.68, 0.088, 0.13, 0.07, 0.022),
+    createWindowFrameGeometry(3.08, 1.88, 2.86, 1.68, 0.078, 0.082, 0.048, 0.016),
   );
   const bezelMesh = new THREE.Mesh(bezelGeo, chassisMat);
   bezelMesh.castShadow = true;
   bezelMesh.receiveShadow = true;
   monitor_front_bezel.add(bezelMesh);
 
-  // Hairline anodized aluminum inner trim bezel
-  const trimGeo = trackGeo(
-    createWindowFrameGeometry(2.94, 1.76, 2.84, 1.66, 0.03, 0.09, 0.06, 0.008),
+  // Precision machined outer titanium chamfer rim (catches crisp studio rim highlights)
+  const outerRimGeo = trackGeo(
+    createWindowFrameGeometry(3.105, 1.905, 3.03, 1.83, 0.044, 0.086, 0.072, 0.008),
   );
-  const trimMesh = new THREE.Mesh(trimGeo, aluminumMat);
-  trimMesh.position.z = 0.038;
+  const outerRimMesh = new THREE.Mesh(outerRimGeo, aluminumMat);
+  outerRimMesh.position.z = -0.006;
+  monitor_front_bezel.add(outerRimMesh);
+
+  // Recessed matte dark-titanium inner optical gasket
+  const trimGeo = trackGeo(
+    createWindowFrameGeometry(2.91, 1.73, 2.84, 1.66, 0.024, 0.056, 0.042, 0.005),
+  );
+  const trimMesh = new THREE.Mesh(trimGeo, darkTitaniumMat);
+  trimMesh.position.z = 0.033;
   monitor_front_bezel.add(trimMesh);
 
   // Top sensor camera pill
-  const camGeo = trackGeo(new THREE.CapsuleGeometry(0.018, 0.09, 4, 8));
+  const camGeo = trackGeo(new THREE.CapsuleGeometry(0.015, 0.08, 4, 8));
   const camPill = new THREE.Mesh(camGeo, darkMetalMat);
   camPill.rotation.z = Math.PI / 2;
-  camPill.position.set(0, 0.92, 0.044);
+  camPill.position.set(0, 0.885, 0.038);
   monitor_front_bezel.add(camPill);
 
   // Subtle status LED on bezel bottom right
-  const dispLedGeo = trackGeo(new THREE.CylinderGeometry(0.016, 0.016, 0.02, 10));
-  const dispLed = new THREE.Mesh(dispLedGeo, accentMat);
+  const dispLedGeo = trackGeo(new THREE.CylinderGeometry(0.014, 0.014, 0.018, 10));
+  const dispLed = new THREE.Mesh(dispLedGeo, cyanStripMat);
   dispLed.rotation.x = Math.PI / 2;
-  dispLed.position.set(1.24, -0.92, 0.042);
+  dispLed.position.set(1.26, -0.885, 0.038);
   monitor_front_bezel.add(dispLed);
   root.add(monitor_front_bezel);
 
-  // Monitor back shell + collision-free machined aluminum rear L-stand
+  // Monitor back shell + collision-free machined dark-titanium rear cantilever stand
   const monitor_back_shell = new THREE.Group();
   monitor_back_shell.name = 'monitor_back_shell';
 
-  const backShellGeo = trackGeo(createBeveledBoxGeometry(3.22, 2.02, 0.2, 0.13, 0.03));
+  const backShellGeo = trackGeo(createBeveledBoxGeometry(3.08, 1.88, 0.16, 0.082, 0.024));
   const backShellMesh = new THREE.Mesh(backShellGeo, chassisMat);
   backShellMesh.castShadow = true;
   backShellMesh.receiveShadow = true;
@@ -530,65 +556,40 @@ export function createWorkstationRig(
   monitor_back_shell.add(hingeBolts);
 
   // Rear horizontal CNC cantilever bridge clearing well behind chassis rear wall
-  const armBridgeGeo = trackGeo(createBeveledBoxGeometry(0.34, 0.13, 0.66, 0.04, 0.012));
-  const armBridge = new THREE.Mesh(armBridgeGeo, aluminumMat);
+  const armBridgeGeo = trackGeo(createBeveledBoxGeometry(0.24, 0.11, 0.66, 0.032, 0.01));
+  const armBridge = new THREE.Mesh(armBridgeGeo, darkTitaniumMat);
   armBridge.position.set(0, -0.04, -0.5);
   armBridge.castShadow = true;
   armBridge.receiveShadow = true;
   monitor_back_shell.add(armBridge);
 
-  // Vertical machined aluminum spine (extended +0.26 to 2.36 for raised assembled display)
-  // with genuine CNC pill-shaped cable-routing cutout channel carved cleanly through the aluminum!
-  const spineShape = createRoundedRectShape(0.36 - 0.028, 2.36 - 0.028, 0.04);
-  const cableSlot = new THREE.Path();
-  const slotHw = 0.055;
-  const slotHh = 0.22;
-  const slotCy = -0.36;
-  const slotR = 0.048;
-  cableSlot.moveTo(-slotHw + slotR, slotCy - slotHh);
-  cableSlot.lineTo(slotHw - slotR, slotCy - slotHh);
-  cableSlot.quadraticCurveTo(slotHw, slotCy - slotHh, slotHw, slotCy - slotHh + slotR);
-  cableSlot.lineTo(slotHw, slotCy + slotHh - slotR);
-  cableSlot.quadraticCurveTo(slotHw, slotCy + slotHh, slotHw - slotR, slotCy + slotHh);
-  cableSlot.lineTo(-slotHw + slotR, slotCy + slotHh);
-  cableSlot.quadraticCurveTo(-slotHw, slotCy + slotHh, -slotHw, slotCy + slotHh - slotR);
-  cableSlot.lineTo(-slotHw, slotCy - slotHh + slotR);
-  cableSlot.quadraticCurveTo(-slotHw, slotCy - slotHh, -slotHw + slotR, slotCy - slotHh);
-  spineShape.holes.push(cableSlot);
-
-  const armSpineGeo = trackGeo(
-    new THREE.ExtrudeGeometry(spineShape, {
-      depth: 0.1 - 0.028,
-      bevelEnabled: true,
-      bevelThickness: 0.014,
-      bevelSize: 0.014,
-      bevelSegments: 2,
-      curveSegments: 6,
-    }),
-  );
-  armSpineGeo.center();
-  const armSpine = new THREE.Mesh(armSpineGeo, aluminumMat);
+  // Sleek tapered dark-titanium CNC blade spine with brushed titanium chamfer side rails (no cartoon oval cutout!)
+  const armSpineGeo = trackGeo(createBeveledBoxGeometry(0.22, 2.36, 0.088, 0.03, 0.012));
+  const armSpine = new THREE.Mesh(armSpineGeo, darkTitaniumMat);
   armSpine.position.set(0, -1.161, -0.864);
   armSpine.rotation.x = 0.05;
   armSpine.castShadow = true;
   armSpine.receiveShadow = true;
   monitor_back_shell.add(armSpine);
 
-  // Dark anodized cable-channel grommet rim inside spine cutout (parented to armSpine for exact alignment)
-  const cableGrommetGeo = trackGeo(
-    createWindowFrameGeometry(0.145, 0.47, 0.105, 0.43, 0.106, 0.056, 0.046, 0.005, {
-      bevelSegments: 1,
-      curveSegments: 4,
-    }),
+  // Brushed machined aluminum flank chamfer strips + recessed dark center spine groove
+  const railGeo = trackGeo(new THREE.BoxGeometry(0.018, 2.24, 0.094));
+  [-0.106, 0.106].forEach((rx) => {
+    const rail = new THREE.Mesh(railGeo, aluminumMat);
+    rail.position.set(rx, 0, 0);
+    armSpine.add(rail);
+  });
+  const centerGroove = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(0.036, 2.08, 0.012)),
+    matteBlackMat,
   );
-  const cableGrommet = new THREE.Mesh(cableGrommetGeo, darkMetalMat);
-  cableGrommet.position.set(0, slotCy, 0);
-  armSpine.add(cableGrommet);
+  centerGroove.position.set(0, -0.02, 0.042);
+  armSpine.add(centerGroove);
 
-  // Weighted machined aluminum base foot resting flush on desk floor (world Y[0.000, 0.056] at y=2.433, z=-0.666)
-  const armFootGeo = trackGeo(createBeveledBoxGeometry(1.26, 0.056, 0.34, 0.05, 0.012));
-  const armFoot = new THREE.Mesh(armFootGeo, aluminumMat);
-  armFoot.position.set(0, -2.356, -1.033);
+  // Weighted machined dark-titanium base foot resting flush on desk floor (world Y[0.000, 0.056])
+  const armFootGeo = trackGeo(createBeveledBoxGeometry(1.18, 0.048, 0.34, 0.045, 0.01));
+  const armFoot = new THREE.Mesh(armFootGeo, darkTitaniumMat);
+  armFoot.position.set(0, -2.36, -1.033);
   armFoot.rotation.x = 0.05;
   armFoot.castShadow = true;
   armFoot.receiveShadow = true;
@@ -1671,15 +1672,15 @@ export function createWorkstationRig(
   rf_antenna.add(antKnurlCollar);
 
   const antRod = new THREE.Mesh(
-    trackGeo(new THREE.CylinderGeometry(0.022, 0.034, 1.48, 10)),
-    aluminumMat,
+    trackGeo(new THREE.CylinderGeometry(0.02, 0.032, 1.04, 10)),
+    darkMetalMat,
   );
-  antRod.position.y = 0.84;
+  antRod.position.y = 0.68;
   antRod.castShadow = true;
   rf_antenna.add(antRod);
 
-  const antTip = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.048, 10, 10)), accentMat);
-  antTip.position.y = 1.6;
+  const antTip = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.034, 10, 10)), linkLedMat);
+  antTip.position.y = 1.22;
   rf_antenna.add(antTip);
   root.add(rf_antenna);
 
@@ -2069,22 +2070,30 @@ export function createWorkstationRig(
   chassis_tub.add(iecProngs);
   root.add(chassis_tub);
 
-  // Smoked tempered-glass top lid with perimeter anodized bezel
+  // Smoked tempered-glass top lid with perimeter anodized bezel + crisp titanium edge trim & internal cyan micro-LED
   const glass_panel = new THREE.Group();
   glass_panel.name = 'glass_panel';
 
   const glassSheet = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(2.44, 0.03, 1.44)),
+    trackGeo(new THREE.BoxGeometry(2.44, 0.028, 1.44)),
     glassMat,
   );
   glass_panel.add(glassSheet);
 
   const glassFrame = new THREE.Mesh(
-    trackGeo(createWindowFrameGeometry(2.54, 1.54, 2.28, 1.28, 0.042, 0.08, 0.04, 0.01)),
-    darkMetalMat,
+    trackGeo(createWindowFrameGeometry(2.56, 1.56, 2.3, 1.3, 0.042, 0.075, 0.038, 0.009)),
+    darkTitaniumMat,
   );
   glassFrame.rotation.x = Math.PI / 2;
   glass_panel.add(glassFrame);
+
+  // Subtle internal cyan accent micro-LED bar recessed along front inner lip of glass lid
+  const chassisLedBar = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(1.78, 0.012, 0.016)),
+    cyanStripMat,
+  );
+  chassisLedBar.position.set(0, -0.02, 0.655);
+  glass_panel.add(chassisLedBar);
   root.add(glass_panel);
 
   // Compact GaN PSU block + ventilation slots + modular connector sockets + braided cables
@@ -2207,38 +2216,37 @@ export function createWorkstationRig(
   nvme_blade.add(nvmeGoldRight);
   root.add(nvme_blade);
 
-  // 8 Hex-Socket Thumbscrews (1 InstancedMesh — synced to +0.26 Y display & -0.33 Z chassis spacing!)
+  // 8 Precision Dark-Titanium Hex-Socket Thumbscrews (1 InstancedMesh — sleek dark anodized finish!)
   const screwGeo = trackGeo(createHexScrewGeometry());
-  const screwsMesh = new THREE.InstancedMesh(screwGeo, aluminumMat, 8);
+  const screwsMesh = new THREE.InstancedMesh(screwGeo, darkTitaniumMat, 8);
   screwsMesh.castShadow = true;
 
   const quatBezel = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2 - 0.05, 0, 0));
   const bezelAxis = new THREE.Vector3(0, Math.sin(0.05), Math.cos(0.05));
   const quatY = new THREE.Quaternion();
   const screwBaseTransforms = [
-    // 4 Monitor Bezel corner screws (shifted +0.26 Y and -0.33 Z for raised/spaced display)
-    { pos: new THREE.Vector3(-1.5, 3.34, -0.538), axis: bezelAxis.clone(), quat: quatBezel.clone() },
-    { pos: new THREE.Vector3(1.5, 3.34, -0.538), axis: bezelAxis.clone(), quat: quatBezel.clone() },
-    { pos: new THREE.Vector3(-1.5, 1.542, -0.448), axis: bezelAxis.clone(), quat: quatBezel.clone() },
-    { pos: new THREE.Vector3(1.5, 1.542, -0.448), axis: bezelAxis.clone(), quat: quatBezel.clone() },
+    // 4 Monitor Bezel corner screws (recessed cleanly on sleek 3.08x1.88 bezel)
+    { pos: new THREE.Vector3(-1.45, 3.29, -0.535), axis: bezelAxis.clone(), quat: quatBezel.clone() },
+    { pos: new THREE.Vector3(1.45, 3.29, -0.535), axis: bezelAxis.clone(), quat: quatBezel.clone() },
+    { pos: new THREE.Vector3(-1.45, 1.59, -0.451), axis: bezelAxis.clone(), quat: quatBezel.clone() },
+    { pos: new THREE.Vector3(1.45, 1.59, -0.451), axis: bezelAxis.clone(), quat: quatBezel.clone() },
     // 4 Glass Top Lid corner screws (shifted -0.33 Z for spaced chassis, keeping y = 0.795)
-    { pos: new THREE.Vector3(-1.205, 0.795, -1.285), axis: new THREE.Vector3(0, 1, 0), quat: quatY.clone() },
-    { pos: new THREE.Vector3(1.205, 0.795, -1.285), axis: new THREE.Vector3(0, 1, 0), quat: quatY.clone() },
-    { pos: new THREE.Vector3(-1.205, 0.795, 0.125), axis: new THREE.Vector3(0, 1, 0), quat: quatY.clone() },
-    { pos: new THREE.Vector3(1.205, 0.795, 0.125), axis: new THREE.Vector3(0, 1, 0), quat: quatY.clone() },
+    { pos: new THREE.Vector3(-1.21, 0.795, -1.29), axis: new THREE.Vector3(0, 1, 0), quat: quatY.clone() },
+    { pos: new THREE.Vector3(1.21, 0.795, -1.29), axis: new THREE.Vector3(0, 1, 0), quat: quatY.clone() },
+    { pos: new THREE.Vector3(-1.21, 0.795, 0.13), axis: new THREE.Vector3(0, 1, 0), quat: quatY.clone() },
+    { pos: new THREE.Vector3(1.21, 0.795, 0.13), axis: new THREE.Vector3(0, 1, 0), quat: quatY.clone() },
   ];
   root.add(screwsMesh);
 
-  // Braided Power Cable exiting rear IEC boot & resting tangent to desk floor (shifted -0.33 Z)
+  // Braided Power Cable sweeping gracefully backward into studio depth (never poking off right edge!)
   const power_cable = new THREE.Group();
   power_cable.name = 'power_cable';
   const cableCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0.96, 0.24, -1.39),
-    new THREE.Vector3(1.38, 0.1, -1.45),
-    new THREE.Vector3(2.05, 0.036, -1.25),
-    new THREE.Vector3(3.4, 0.036, -0.95),
-    new THREE.Vector3(5.8, 0.036, -0.78),
-    new THREE.Vector3(7.5, 0.036, -0.71),
+    new THREE.Vector3(1.18, 0.09, -1.78),
+    new THREE.Vector3(1.52, 0.036, -2.35),
+    new THREE.Vector3(1.88, 0.036, -3.2),
+    new THREE.Vector3(2.12, 0.036, -4.4),
   ]);
   const powerCableMaterial = trackMat(
     new THREE.MeshStandardMaterial({

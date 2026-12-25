@@ -51,36 +51,37 @@ export function createScreenRenderer(): ScreenRenderer {
 
   const drawScanlinesAndVignette = (isNight: boolean) => {
     const grad = ctx.createRadialGradient(
-      width * 0.5,
-      height * 0.45,
-      60,
+      width * 0.48,
+      height * 0.42,
+      40,
       width * 0.5,
       height * 0.5,
-      width * 0.64,
+      width * 0.66,
     );
-    grad.addColorStop(0, isNight ? '#17191F' : '#15171C');
-    grad.addColorStop(1, '#0D0E11');
+    grad.addColorStop(0, isNight ? '#0B1222' : '#091020');
+    grad.addColorStop(0.65, '#060A14');
+    grad.addColorStop(1, '#04060C');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
-    // Subtle warm OLED scanlines
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+    // Subtle precision OLED scanlines
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
     for (let y = 0; y < height; y += 5) {
       ctx.fillRect(0, y, width, 2);
     }
 
-    // Phosphor bezel edge sheen (warm amber-cream) + crisp corner registration ticks
+    // Crisp luminous cyan/amber inner screen edge frame + corner registration ticks
     ctx.strokeStyle = isNight
-      ? 'rgba(244, 201, 122, 0.28)'
-      : 'rgba(244, 201, 122, 0.16)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(10, 10, width - 20, height - 20);
+      ? 'rgba(244, 201, 122, 0.34)'
+      : 'rgba(56, 189, 248, 0.28)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(12, 12, width - 24, height - 24);
 
     // Precision micro L-ticks at all 4 screen corners
-    ctx.strokeStyle = 'rgba(242, 239, 233, 0.22)';
+    ctx.strokeStyle = 'rgba(226, 238, 255, 0.36)';
     ctx.lineWidth = 2;
-    const tLen = 14;
-    const pad = 20;
+    const tLen = 16;
+    const pad = 22;
     const corners: Array<[number, number, number, number]> = [
       [pad, pad, 1, 1],
       [width - pad, pad, -1, 1],
@@ -101,28 +102,34 @@ export function createScreenRenderer(): ScreenRenderer {
   const renderHero = (chars: number, cursorOn: boolean, elapsedSec: number) => {
     drawScanlinesAndVignette(false);
 
-    // Subtle status bar at top of workstation OLED
-    ctx.fillStyle = 'rgba(244, 201, 122, 0.82)';
-    ctx.font = '600 22px "JetBrains Mono", monospace';
-    ctx.fillText('ZEFA-01 // Zefa77', 54, 66);
+    // Subtle translucent OLED top telemetry bar
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+    ctx.fillRect(28, 28, width - 56, 54);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(28, 28, width - 56, 54);
 
-    // 4 subtle module signature status dots (Foxback coral, Lynxpace cyan, Ghostcheck emerald, Vocab violet)
+    ctx.fillStyle = '#E2ECFF';
+    ctx.font = '600 22px "JetBrains Mono", monospace';
+    ctx.fillText('ZEFA-01 // Zefa77', 50, 62);
+
+    // 4 signature module status dots (Foxback coral, Lynxpace cyan, Ghostcheck emerald, Vocab violet)
     MODULE_ACCENTS.forEach((col, i) => {
       ctx.beginPath();
-      ctx.arc(width - 282 + i * 20, 58, 5, 0, Math.PI * 2);
+      ctx.arc(width - 282 + i * 20, 55, 5.5, 0, Math.PI * 2);
       ctx.fillStyle = col;
       ctx.fill();
     });
 
     ctx.fillStyle = '#34D399';
-    ctx.fillText('● ONLINE', width - 190, 66);
+    ctx.fillText('● ONLINE', width - 190, 62);
 
     const visible = HERO_FULL_TEXT.slice(0, chars);
     const lines = visible.split('\n');
 
-    ctx.fillStyle = '#F2EFE9';
-    ctx.font = '700 72px "Satoshi", sans-serif';
-    const startY = 226;
+    ctx.fillStyle = '#F8FAFF';
+    ctx.font = '700 74px "Satoshi", sans-serif';
+    const startY = 236;
     const lineH = 92;
 
     lines.forEach((line, idx) => {
@@ -132,30 +139,32 @@ export function createScreenRenderer(): ScreenRenderer {
     if (cursorOn) {
       const lastLine = lines[lines.length - 1] ?? '';
       const lastWidth = ctx.measureText(lastLine).width;
-      const cy = startY + (lines.length - 1) * lineH - 58;
-      ctx.fillStyle = '#FF6B4A';
-      ctx.fillRect(54 + lastWidth + 10, cy, 24, 66);
+      const cy = startY + (lines.length - 1) * lineH - 60;
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillRect(54 + lastWidth + 10, cy, 22, 68);
     }
 
-    // Automatic subtle live telemetry sparkline bars with crisp 4-module accent bands
+    // Vibrant 4-module live telemetry equalizer bars
     const barCount = 24;
-    const barBaseY = height - 116;
-    ctx.fillStyle = 'rgba(242, 239, 233, 0.14)';
+    const barBaseY = height - 114;
+    ctx.fillStyle = 'rgba(186, 208, 255, 0.16)';
     ctx.fillRect(54, barBaseY + 2, barCount * 16 - 7, 2);
 
     for (let i = 0; i < barCount; i++) {
       const wave =
         0.28 +
-        0.52 * Math.abs(Math.sin(elapsedSec * 1.65 + i * 0.42)) *
+        0.58 * Math.abs(Math.sin(elapsedSec * 1.65 + i * 0.42)) *
           (0.65 + 0.35 * Math.cos(elapsedSec * 0.9 - i * 0.25));
-      const bh = Math.round(8 + wave * 30);
+      const bh = Math.round(10 + wave * 34);
       const bandColor = MODULE_ACCENTS[Math.floor(i / 6) % 4]!;
-      ctx.fillStyle = i % 6 === 0 ? bandColor : 'rgba(244, 201, 122, 0.5)';
+      ctx.fillStyle = bandColor;
+      ctx.globalAlpha = i % 3 === 0 ? 0.96 : 0.62;
       ctx.fillRect(54 + i * 16, barBaseY - bh, 9, bh);
     }
+    ctx.globalAlpha = 1;
 
-    // Subtle live micro-telemetry readout beside sparkline
-    ctx.font = '500 18px "JetBrains Mono", monospace';
+    // Live micro-telemetry readout beside sparkline
+    ctx.font = '600 18px "JetBrains Mono", monospace';
     ctx.fillStyle = '#38BDF8';
     ctx.fillText('ETA 50.4ms', 476, barBaseY - 12);
     ctx.fillStyle = '#34D399';
@@ -163,10 +172,10 @@ export function createScreenRenderer(): ScreenRenderer {
     ctx.fillStyle = '#A78BFA';
     ctx.fillText('0.8B LOCAL', 768, barBaseY - 12);
 
-    // Bottom quiet hint
-    ctx.fillStyle = 'rgba(242, 239, 233, 0.7)';
+    // Bottom status hint
+    ctx.fillStyle = 'rgba(216, 228, 255, 0.72)';
     ctx.font = '500 22px "JetBrains Mono", monospace';
-    ctx.fillText('4 MODULES · LOCAL-FIRST · github.com/Zefa77', 54, height - 52);
+    ctx.fillText('4 MODULES · LOCAL-FIRST · github.com/Zefa77', 54, height - 50);
   };
 
   const renderFoxbackHud = (phase: number) => {

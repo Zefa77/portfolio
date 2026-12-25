@@ -348,12 +348,16 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
             <div ref={nightBackdropRef} className="stage-backdrop__night" />
           </div>
 
-          {/* Unified Centered-Left Hero Lockup: Zefa77 + Intro Subtitle + CTAs */}
+          {/* Unified Centered-Left Hero Lockup: Status Pill + Zefa77 + Module Strip + CTAs */}
           <div className="stage-hero-lockup">
             <div ref={wallTitleRef} className="stage-wall-title" data-active="true">
+              <div className="hero-status-pill">
+                <span className="hero-status-pill__dot" aria-hidden="true" />
+                <span>ZEFA-01 · 4 local-first builds · zero cloud</span>
+              </div>
               <EditorialHeading
                 as="h1"
-                surface="studio"
+                surface="obsidian"
                 className="hero-wall-name"
               >
                 {OWNER.handle}
@@ -362,6 +366,21 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
             </div>
 
             <div ref={openingRef} className="stage-opening" data-active="true">
+              <div className="hero-module-strip" aria-label="Jump directly to a 3D build module">
+                {FLAGSHIP_PROJECTS.map((project) => (
+                  <button
+                    key={project.slug}
+                    type="button"
+                    className="hero-module-chip"
+                    data-project={project.slug}
+                    onClick={() => focusComponentInternal(project.slug, 'demo')}
+                  >
+                    <span className="hero-module-chip__dot" aria-hidden="true" />
+                    <span className="hero-module-chip__name">{project.shortLabel}</span>
+                  </button>
+                ))}
+              </div>
+
               <div className="stage-opening__actions">
                 <button
                   type="button"
@@ -371,7 +390,8 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                     stageCtrlRef.current?.scrollToProgress(EXPLODED_CENTER_T);
                   }}
                 >
-                  Take it apart
+                  <span>Take it apart</span>
+                  <ArrowUpRight size={19} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -379,9 +399,9 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                   onClick={() => stageCtrlRef.current?.toggleAutoTour()}
                 >
                   {tourActive ? (
-                    <Pause size={19} aria-hidden="true" />
+                    <Pause size={18} aria-hidden="true" />
                   ) : (
-                    <Play size={19} aria-hidden="true" />
+                    <Play size={18} aria-hidden="true" />
                   )}
                   <span>{tourActive ? 'Pause tour' : 'Auto tour'}</span>
                 </button>
@@ -390,9 +410,9 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                 href={OWNER.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="action-link action-link--studio stage-opening__github"
+                className="action-link action-link--obsidian stage-opening__github"
               >
-                <Github size={18} aria-hidden="true" />
+                <Github size={17} aria-hidden="true" />
                 <span>github.com/{OWNER.handle}</span>
               </a>
             </div>
@@ -586,7 +606,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
               >
                 <EditorialHeading
                   as="h2"
-                  surface="studio"
+                  surface="obsidian"
                   className="stage-scene__title"
                 >
                   {project.name}
@@ -661,7 +681,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="action-link action-link--studio"
+                    className="action-link action-link--obsidian"
                   >
                     <Github size={16} aria-hidden="true" />
                     <span>github.com/{project.githubLabel}</span>
@@ -671,7 +691,7 @@ export const StickyStage = forwardRef<StickyStageHandle, StickyStageProps>(
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="action-link action-link--studio"
+                      className="action-link action-link--obsidian"
                     >
                       <ExternalLink size={15} aria-hidden="true" />
                       <span>{project.liveLabel ?? 'Live site'}</span>

@@ -5,8 +5,8 @@
 }
 
 html {
-  background-color: var(--studio);
-  color: var(--ink);
+  background-color: var(--obsidian-canvas);
+  color: var(--bone);
   font-family: var(--font-sans);
   font-size: 100%;
   font-optical-sizing: auto;
@@ -17,7 +17,7 @@ html {
   overscroll-behavior-y: none;
   scroll-behavior: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(20, 19, 17, 0.36) var(--studio-deep);
+  scrollbar-color: rgba(129, 140, 248, 0.38) var(--obsidian-canvas);
 }
 
 html[data-film='night'],
@@ -30,8 +30,8 @@ body {
   margin: 0;
   min-width: 320px;
   overflow-x: clip;
-  background-color: var(--studio);
-  color: var(--ink);
+  background-color: var(--obsidian-canvas);
+  color: var(--bone);
   font-size: var(--type-body);
   line-height: 1.6;
 }
@@ -302,7 +302,7 @@ html[data-past='true'] ::-webkit-scrollbar-thumb:hover {
   outline-color: var(--accent-lynxpace);
 }
 
-/* ─── Fixed Top Navigation (Persistent & Multi-Hue Hairline on Dark Scroll) ─── */
+/* ─── Fixed Top Navigation (Persistent Light-on-Dark with Multi-Hue Hairline) ─── */
 .top-nav {
   position: fixed;
   top: 0;
@@ -312,9 +312,9 @@ html[data-past='true'] ::-webkit-scrollbar-thumb:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(13px + env(safe-area-inset-top, 0px)) clamp(20px, 4vw, 56px) 13px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) clamp(20px, 4vw, 56px) 14px;
   pointer-events: none;
-  color: var(--studio-ink);
+  color: var(--bone);
   border-bottom: 1px solid transparent;
   transition: color 180ms var(--ease-out), background-color 200ms var(--ease-out),
     border-color 200ms var(--ease-out);
@@ -334,7 +334,7 @@ html[data-past='true'] ::-webkit-scrollbar-thumb:hover {
     rgba(167, 139, 250, 0.52) 86%,
     transparent 98%
   );
-  opacity: 0;
+  opacity: 0.28;
   pointer-events: none;
   transition: opacity 220ms var(--ease-out);
 }
@@ -358,8 +358,13 @@ html[data-past='true'] ::-webkit-scrollbar-thumb:hover {
   width: 9px;
   height: 9px;
   border-radius: 3px;
-  background: var(--accent);
-  box-shadow: 0 0 0 1px rgba(20, 19, 17, 0.18);
+  background: linear-gradient(
+    135deg,
+    var(--accent-foxback) 0%,
+    var(--accent-lynxpace) 52%,
+    var(--accent-vocab) 100%
+  );
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
   transition: background 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
 }
 
@@ -382,7 +387,7 @@ html[data-past='true'] ::-webkit-scrollbar-thumb:hover {
   letter-spacing: -0.008em;
   text-decoration: none;
   padding-block: 4px;
-  color: inherit;
+  color: rgba(236, 242, 255, 0.86);
   transition: color 150ms var(--ease-out), transform 120ms var(--ease-out);
 }
 
@@ -393,13 +398,6 @@ html[data-past='true'] ::-webkit-scrollbar-thumb:hover {
 @media (hover: hover) and (pointer: fine) {
   .top-nav__link:hover,
   .top-nav__brand:hover {
-    color: var(--accent-ink);
-  }
-
-  html[data-film='night']:not([data-past='true']) .top-nav__link:hover,
-  html[data-film='night']:not([data-past='true']) .top-nav__brand:hover,
-  html[data-past='true'] .top-nav__link:hover,
-  html[data-past='true'] .top-nav__brand:hover {
     color: var(--accent-lynxpace);
   }
 }

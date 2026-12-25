@@ -128,11 +128,13 @@ export class HeroWorkstationStage {
   private screenRenderer: ScreenRenderer;
   private rig: WorkstationRig;
 
-  // Lighting & Grounding
+  // Lighting & Grounding (5-Light Dark Product-Photography Studio Rig)
   private keyLight: THREE.DirectionalLight;
   private hemiLight: THREE.HemisphereLight;
   private rimLight: THREE.DirectionalLight;
+  private warmRimLight: THREE.DirectionalLight;
   private screenSpillLight: THREE.PointLight;
+  private chassisGlowLight: THREE.PointLight;
   private shadowMat: THREE.ShadowMaterial;
   private contactAoMat: THREE.MeshBasicMaterial;
   private nightSpillMat: THREE.MeshBasicMaterial;
@@ -221,14 +223,18 @@ export class HeroWorkstationStage {
   private resizeObserver: ResizeObserver;
   private intersectionObserver: IntersectionObserver;
 
-  private dayKeyColor = new THREE.Color('#FFF9F0');
-  private nightKeyColor = new THREE.Color('#F3DFC1');
-  private dayRimColor = new THREE.Color('#F0ECE4');
-  private nightRimColor = new THREE.Color('#F4C97A');
-  private dayHemiSky = new THREE.Color('#FFFDF8');
-  private nightHemiSky = new THREE.Color('#23242B');
-  private dayHemiGround = new THREE.Color(STUDIO_STONE_PALETTE.studioDay);
-  private nightHemiGround = new THREE.Color(STUDIO_STONE_PALETTE.studioNight);
+  private dayKeyColor = new THREE.Color('#F2F6FF');
+  private nightKeyColor = new THREE.Color('#E8C998');
+  private dayRimColor = new THREE.Color('#67D5FF');
+  private nightRimColor = new THREE.Color('#F5C97B');
+  private dayWarmRimColor = new THREE.Color('#FF9664');
+  private nightWarmRimColor = new THREE.Color('#FF7A45');
+  private dayHemiSky = new THREE.Color('#5A6F9E');
+  private nightHemiSky = new THREE.Color('#1B2235');
+  private dayHemiGround = new THREE.Color('#0B101D');
+  private nightHemiGround = new THREE.Color('#050811');
+  private dayScreenColor = new THREE.Color('#7DD3FC');
+  private nightScreenColor = new THREE.Color('#F5C97B');
 
   constructor(bindings: StageDomBindings, callbacks: HeroStageCallbacks = {}) {
     this.bindings = bindings;
@@ -264,9 +270,9 @@ export class HeroWorkstationStage {
     this.envRT = this.pmrem.fromScene(roomEnv, 0.04);
     roomEnv.dispose();
     this.scene.environment = this.envRT.texture;
-    this.scene.environmentIntensity = 0.65;
+    this.scene.environmentIntensity = 0.72;
 
-    // 3. Procedural 3D ZEFA-01 Workstation & Live Warm-Carbon OLED Screen
+    // 3. Procedural 3D ZEFA-01 Workstation & Live True-OLED Screen
     this.screenRenderer = createScreenRenderer();
     this.rig = createWorkstationRig(STUDIO_STONE_PALETTE, this.screenRenderer.texture);
     // Tint each module's 3D hover CAD outline with its project's signature accent color
@@ -275,11 +281,11 @@ export class HeroWorkstationStage {
     }
     this.scene.add(this.rig.root);
 
-    // 4. Four-Light Studio Rig (Warm Architectural Stone Day <-> Matte Carbon Night)
+    // 4. Five-Light Dark Product-Photography Studio Rig (Cool Cyan + Warm Coral Sculptural Rims)
     const isMobileInit = window.innerWidth <= 860;
     const shadowRes = isMobileInit ? 512 : 1024;
-    this.keyLight = new THREE.DirectionalLight('#FFF9F0', 2.45);
-    this.keyLight.position.set(-5.5, 8.8, 6.8);
+    this.keyLight = new THREE.DirectionalLight('#F2F6FF', 2.35);
+    this.keyLight.position.set(-5.2, 9.2, 7.0);
     this.keyLight.castShadow = true;
     this.keyLight.shadow.mapSize.set(shadowRes, shadowRes);
     this.keyLight.shadow.camera.left = -6.5;
@@ -290,26 +296,38 @@ export class HeroWorkstationStage {
     this.keyLight.shadow.camera.far = 28;
     this.keyLight.shadow.bias = -0.0005;
     this.keyLight.shadow.normalBias = 0.026;
-    this.keyLight.shadow.radius = 2.6;
+    this.keyLight.shadow.radius = 2.8;
     this.scene.add(this.keyLight);
 
-    this.hemiLight = new THREE.HemisphereLight('#FFFDF8', STUDIO_STONE_PALETTE.studioDay, 0.92);
+    this.hemiLight = new THREE.HemisphereLight('#5A6F9E', '#0B101D', 0.72);
     this.scene.add(this.hemiLight);
 
-    this.rimLight = new THREE.DirectionalLight('#F0ECE4', 1.15);
-    this.rimLight.position.set(6.0, 5.4, -5.5);
+    // Strong cool electric-cyan rim light carving left metallic chamfers
+    this.rimLight = new THREE.DirectionalLight('#67D5FF', 2.65);
+    this.rimLight.position.set(-7.5, 5.2, -5.8);
     this.scene.add(this.rimLight);
 
-    this.screenSpillLight = new THREE.PointLight(STUDIO_STONE_PALETTE.accentGlow, 0, 6.8, 1.6);
-    this.screenSpillLight.position.set(0.0, 1.45, 0.55);
+    // Warm coral-amber opposing rim light giving classic industrial warm-vs-cool contrast
+    this.warmRimLight = new THREE.DirectionalLight('#FF9664', 1.95);
+    this.warmRimLight.position.set(7.2, 4.6, -4.4);
+    this.scene.add(this.warmRimLight);
+
+    // Live OLED screen light spill bathing chassis glass & mechanical keycaps
+    this.screenSpillLight = new THREE.PointLight('#7DD3FC', 1.35, 7.0, 1.55);
+    this.screenSpillLight.position.set(0.0, 1.72, 0.75);
     this.scene.add(this.screenSpillLight);
 
-    // 5. Shadow Catcher Desk + Warm Stone Contact AO + Warm Amber Night Spill
+    // Subtle internal chassis glow illuminating copper heatpipe & GPU inside smoked glass
+    this.chassisGlowLight = new THREE.PointLight('#38BDF8', 0.95, 2.6, 1.6);
+    this.chassisGlowLight.position.set(-0.1, 0.56, -0.58);
+    this.scene.add(this.chassisGlowLight);
+
+    // 5. Shadow Catcher Desk + Soft Studio Contact Shadow + Luminous Desk Reflection Puddle
     const deskGeo = new THREE.PlaneGeometry(26, 22);
     this.extraGeos.push(deskGeo);
     this.shadowMat = new THREE.ShadowMaterial({
-      color: new THREE.Color(STUDIO_STONE_PALETTE.shadowTint),
-      opacity: 0.24,
+      color: new THREE.Color('#02040A'),
+      opacity: 0.42,
     });
     this.extraMats.push(this.shadowMat);
     const deskPlane = new THREE.Mesh(deskGeo, this.shadowMat);
@@ -318,37 +336,37 @@ export class HeroWorkstationStage {
     deskPlane.receiveShadow = true;
     this.scene.add(deskPlane);
 
-    const aoTex = createRadialGlowTexture('rgba(42, 37, 29, 0.34)', 'rgba(42, 37, 29, 0)');
+    const aoTex = createRadialGlowTexture('rgba(2, 5, 14, 0.62)', 'rgba(2, 5, 14, 0)');
     this.extraTex.push(aoTex);
-    const aoGeo = new THREE.PlaneGeometry(4.8, 4.4);
+    const aoGeo = new THREE.PlaneGeometry(5.2, 4.6);
     this.extraGeos.push(aoGeo);
     this.contactAoMat = new THREE.MeshBasicMaterial({
       map: aoTex,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.75,
       depthWrite: false,
     });
     this.extraMats.push(this.contactAoMat);
     const aoPlane = new THREE.Mesh(aoGeo, this.contactAoMat);
     aoPlane.rotation.x = -Math.PI / 2;
-    aoPlane.position.set(0, 0.002, 0.18);
+    aoPlane.position.set(0, 0.002, 0.14);
     this.scene.add(aoPlane);
 
-    const spillTex = createRadialGlowTexture('rgba(244, 201, 122, 0.28)', 'rgba(244, 201, 122, 0)');
+    const spillTex = createRadialGlowTexture('rgba(56, 189, 248, 0.16)', 'rgba(56, 189, 248, 0)');
     this.extraTex.push(spillTex);
-    const spillGeo = new THREE.PlaneGeometry(5.2, 4.2);
+    const spillGeo = new THREE.PlaneGeometry(6.4, 5.2);
     this.extraGeos.push(spillGeo);
     this.nightSpillMat = new THREE.MeshBasicMaterial({
       map: spillTex,
       transparent: true,
-      opacity: 0,
+      opacity: 0.45,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
     this.extraMats.push(this.nightSpillMat);
     const spillPlane = new THREE.Mesh(spillGeo, this.nightSpillMat);
     spillPlane.rotation.x = -Math.PI / 2;
-    spillPlane.position.set(0, 0.004, 0.45);
+    spillPlane.position.set(0, 0.004, 0.55);
     this.scene.add(spillPlane);
 
     // Sync initial theme-color meta tag
@@ -1063,20 +1081,24 @@ export class HeroWorkstationStage {
     this.rig.parts.power_cable.visible = ev.cableOpacity > 0.02;
     this.contactAoMat.opacity = 0.72 * ev.groundedWeight;
 
-    // Continuous Day <-> Night lighting crossfade (Warm Stone <-> Matte Carbon)
+    // Continuous Dark-Studio <-> Late-Night Desk Dimming Crossfade
     const nm = ev.nightMix;
-    this.keyLight.intensity = 2.45 + (0.34 - 2.45) * nm;
+    this.keyLight.intensity = 2.35 + (0.32 - 2.35) * nm;
     this.keyLight.color.copy(this.dayKeyColor).lerp(this.nightKeyColor, nm);
-    this.hemiLight.intensity = 0.92 + (0.16 - 0.92) * nm;
+    this.hemiLight.intensity = 0.72 + (0.18 - 0.72) * nm;
     this.hemiLight.color.copy(this.dayHemiSky).lerp(this.nightHemiSky, nm);
     this.hemiLight.groundColor.copy(this.dayHemiGround).lerp(this.nightHemiGround, nm);
-    this.rimLight.intensity = 1.15 + (0.88 - 1.15) * nm;
+    this.rimLight.intensity = 2.65 + (1.15 - 2.65) * nm;
     this.rimLight.color.copy(this.dayRimColor).lerp(this.nightRimColor, nm);
-    this.screenSpillLight.intensity = 3.2 * nm;
-    this.nightSpillMat.opacity = 0.42 * nm;
-    this.shadowMat.opacity = 0.24 * (1 - nm * 0.55);
-    this.scene.environmentIntensity = 0.65 + (0.16 - 0.65) * nm;
-    this.renderer.toneMappingExposure = 1.06 + (0.98 - 1.06) * nm;
+    this.warmRimLight.intensity = 1.95 + (1.45 - 1.95) * nm;
+    this.warmRimLight.color.copy(this.dayWarmRimColor).lerp(this.nightWarmRimColor, nm);
+    this.screenSpillLight.intensity = (1.35 + (3.6 - 1.35) * nm) * (1 - ev.explodeFactor * 0.65);
+    this.screenSpillLight.color.copy(this.dayScreenColor).lerp(this.nightScreenColor, nm);
+    this.chassisGlowLight.intensity = 0.95 * ev.groundedWeight;
+    this.nightSpillMat.opacity = (0.38 + 0.28 * nm) * ev.groundedWeight;
+    this.shadowMat.opacity = 0.42 * (1 - nm * 0.45);
+    this.scene.environmentIntensity = 0.72 + (0.22 - 0.72) * nm;
+    this.renderer.toneMappingExposure = 1.12 + (1.02 - 1.12) * nm;
 
     // Night CSS backdrop fade + theme-color sync (cached to avoid redundant DOM style writes)
     const nightOpStr = nm.toFixed(3);

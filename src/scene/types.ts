@@ -22,17 +22,17 @@ export interface WorkstationPalette {
 }
 
 export const STUDIO_STONE_PALETTE: WorkstationPalette = {
-  studioDay: '#D8D3C8',
-  studioNight: '#111215',
-  shadowTint: '#2A251D',
-  chassisPrimary: '#26292E',
-  chassisSecondary: '#17191D',
-  aluminumTrim: '#D2D6DC',
-  accentPrimary: '#E05A2B',
-  accentGlow: '#F4C97A',
-  pcbSolderMask: '#1C3B2F',
-  keycapLight: '#EFECE5',
-  keycapDark: '#202328',
+  studioDay: '#0B101D',
+  studioNight: '#050811',
+  shadowTint: '#03060E',
+  chassisPrimary: '#1E2432',
+  chassisSecondary: '#111622',
+  aluminumTrim: '#C5CFDF',
+  accentPrimary: '#FF6B4A',
+  accentGlow: '#38BDF8',
+  pcbSolderMask: '#173A2E',
+  keycapLight: '#283144',
+  keycapDark: '#161B28',
 };
 
 /** Backwards-compatible alias for STUDIO_STONE_PALETTE */
