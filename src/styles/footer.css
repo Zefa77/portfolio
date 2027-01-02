@@ -1,0 +1,122 @@
+.kinetic-footer {
+  position: relative;
+  background: radial-gradient(circle at 50% 0%, #10172b 0%, #070a12 68%, #040509 100%);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.footer-body {
+  max-width: 1460px;
+  margin: 0 auto;
+  min-height: 82svh;
+  padding: 28px 26px calc(24px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+}
+
+.footer-bar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  opacity: 0.9;
+  transition: opacity 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-link:hover {
+    opacity: 1;
+    text-decoration: underline;
+  }
+}
+
+.footer-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.footer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-pill:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.44);
+  }
+}
+
+.footer-stage {
+  position: relative;
+  flex: 1;
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+}
+
+.footer-canvas {
+  flex: 1;
+  width: 100%;
+  min-height: 400px;
+  cursor: crosshair;
+  display: block;
+}
+
+.footer-wordmark {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-variation-settings: 'wdth' 145, 'wght' 900;
+  font-size: clamp(3.6rem, 13vw, 11rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: rgba(255, 255, 255, 0.08);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.footer-hint {
+  position: relative;
+  z-index: 3;
+  margin: 8px 0 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.56);
+}

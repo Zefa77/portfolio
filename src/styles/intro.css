@@ -1,0 +1,182 @@
+.intro-track {
+  position: relative;
+  height: 460vh;
+  background: var(--shell-ground);
+  cursor: grab;
+}
+
+.intro-track:active {
+  cursor: grabbing;
+}
+
+.intro-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.intro-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: #183dff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: clip-path;
+}
+
+.intro-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.intro-gl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.intro-wordmark {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  padding: calc(54px + env(safe-area-inset-top, 0px)) 2vw calc(62px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 0.4vh;
+  align-items: center;
+  pointer-events: none;
+}
+
+.intro-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  height: 100%;
+  clip-path: inset(0 0 100% 0);
+  animation: bootSlice 720ms var(--ease-in-out) forwards;
+  animation-delay: calc(var(--row-idx) * 80ms + 50ms);
+  will-change: transform, opacity;
+}
+
+@keyframes bootSlice {
+  0% {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(24px) scale(0.95);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.intro-row__text {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-variation-settings: 'wdth' 142, 'wght' 900;
+  font-size: clamp(3rem, 13.4vw, 13rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  user-select: none;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: widthSnap 880ms var(--ease-out) both;
+  animation-delay: calc(var(--row-idx) * 80ms + 90ms);
+}
+
+@keyframes widthSnap {
+  from {
+    font-variation-settings: 'wdth' 62, 'wght' 900;
+  }
+  to {
+    font-variation-settings: 'wdth' 142, 'wght' 900;
+  }
+}
+
+.intro-row--foxback .intro-row__text {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 159, 10, 0.28) 0px,
+      rgba(255, 159, 10, 0.28) 2px,
+      transparent 2px,
+      transparent 6px
+    ),
+    linear-gradient(115deg, #fff7e6 0%, #ffb732 45%, #ff3b30 100%);
+}
+
+.intro-row--lynxpace .intro-row__text {
+  background-image:
+    radial-gradient(rgba(56, 189, 248, 0.48) 1.5px, transparent 1.5px),
+    linear-gradient(125deg, #ffffff 0%, #bae6fd 52%, #38bdf8 100%);
+  background-size: 9px 9px, 100% 100%;
+}
+
+.intro-row--ghostcheck .intro-row__text {
+  background-image:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      rgba(0, 245, 212, 0.34) 0px,
+      rgba(0, 245, 212, 0.34) 2px,
+      transparent 2px,
+      transparent 14px
+    ),
+    linear-gradient(115deg, #e0fff9 0%, #00f5d4 48%, #c084fc 100%);
+}
+
+.intro-row--vocab .intro-row__text {
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(157, 23, 77, 0.18) 25%, transparent 25%),
+    linear-gradient(120deg, #ffffff 0%, #f5d0fe 55%, #f472b6 100%);
+  background-size: 14px 14px, 14px 14px, 100% 100%;
+}
+
+/* Single ultra-clean dark pill button bottom-right (exact notnotnotnoone restraint!) */
+.intro-skip {
+  position: absolute;
+  right: max(22px, env(safe-area-inset-right, 0px));
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  z-index: 8;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .intro-skip:hover {
+    background: #222222;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-track {
+    height: 100svh;
+  }
+  .intro-row,
+  .intro-row__text {
+    clip-path: inset(0 0 0 0);
+    animation: none;
+  }
+}

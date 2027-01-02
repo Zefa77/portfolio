@@ -1,0 +1,233 @@
+.subdeck-section {
+  background: var(--shell-ground);
+  padding: 64px 24px;
+}
+
+.subdeck-head {
+  max-width: 1360px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.subdeck-head__label {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--shell-ink);
+}
+
+.subdeck-head__meta {
+  font-size: 14px;
+  color: var(--shell-muted);
+}
+
+.subdeck-stage {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  height: 600px;
+}
+
+.subdeck-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--sd-bg);
+  color: var(--sd-ink);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.06),
+    0 24px 52px rgba(0, 0, 0, 0.14);
+  transition:
+    flex-grow 520ms var(--ease-in-out),
+    flex-basis 520ms var(--ease-in-out);
+}
+
+.subdeck-panel:last-child {
+  border-right: 0;
+}
+
+.subdeck-panel--active {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.subdeck-panel--spine {
+  flex: 0 0 62px;
+  width: 62px;
+  background: var(--sd-spine-bg);
+}
+
+.subdeck-spine-btn {
+  width: 100%;
+  height: 100%;
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--sd-spine-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.subdeck-spine-title {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.subdeck-spine-dot {
+  width: 16px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--sd-accent);
+}
+
+.subdeck-body {
+  height: 100%;
+  padding: 36px 42px;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);
+  gap: 40px;
+  align-items: stretch;
+  animation: subdeckIn 360ms var(--ease-out) both;
+}
+
+@keyframes subdeckIn {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.subdeck-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.subdeck-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sd-accent);
+  margin-bottom: 18px;
+}
+
+.subdeck-title {
+  margin: 0 0 12px;
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  font-weight: 700;
+}
+
+.subdeck-lead {
+  margin: 0 0 14px;
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 600;
+  max-width: 38ch;
+}
+
+.subdeck-text {
+  margin: 0 0 24px;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--sd-muted);
+  max-width: 46ch;
+}
+
+.subdeck-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 0;
+  margin-bottom: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--sd-ink) 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--sd-ink) 14%, transparent);
+}
+
+.subdeck-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.subdeck-stats strong {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sd-accent);
+}
+
+.subdeck-stats span {
+  font-size: 11.5px;
+  color: var(--sd-muted);
+}
+
+.subdeck-chips {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.subdeck-chip {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--sd-ink) 18%, transparent);
+}
+
+.subdeck-viz {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 960px) {
+  .subdeck-stage {
+    flex-direction: column;
+    height: auto;
+  }
+  .subdeck-panel--spine {
+    flex: 0 0 54px;
+    width: 100%;
+    height: 54px;
+  }
+  .subdeck-spine-btn {
+    flex-direction: row;
+    padding: 0 20px;
+  }
+  .subdeck-spine-title {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+  .subdeck-body {
+    grid-template-columns: 1fr;
+    padding: 24px 20px;
+  }
+  .subdeck-viz {
+    min-height: 360px;
+  }
+}
